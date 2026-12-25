@@ -97,7 +97,7 @@ document bytes.
 contract (hash pinned) -> CHANNEL_OPEN, refund both signed -> funding mined
   -> per period: METER_SUMMARY both ways -> reconcile (lower settles)
   -> COMMITMENT (cumulative, floor <= c <= floor + cap)
-  -> settlement: token output 0 with PPF payload, change or next leg output 1
+  -> settlement: token output 0 with MCH payload, change or next leg output 1
 ```
 
 ### 3.2 The contract
@@ -264,7 +264,7 @@ direction, `units_cumulative`, `units_delta`, `leaf_count`, `leaf_root` and
 
 | Offset | Bytes | Field |
 |---|---|---|
-| 0 | 3 | `PPF` |
+| 0 | 3 | `MCH` |
 | 3 | 1 | payload version `0x03` |
 | 4 | 32 | `contract_hash` |
 | 36 | 4 | `seq`, big-endian; the period for a net settlement |
@@ -409,7 +409,7 @@ All provisional until first publish.
 | Protocol | `[2, "metered channel"]` |
 | Key ids | `<channel_id> <seq>`, `close`, `net <period>`, `fund <leg>`, `change <leg>`, `refund <leg>`, `lane` |
 | Domains | `channel-lane-v1`, `ip gateway site link v1` |
-| Payload | tag `PPF`, version `0x03`, 104 bytes |
+| Payload | tag `MCH`, version `0x03`, 104 bytes |
 | Contract versions | 3, 4 |
 | Disciplines | `prepay`, `net-settle` |
 | Leaf schemas | `flow5-v1`, `gateway-v1` |
