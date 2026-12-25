@@ -1,0 +1,708 @@
+# BRC draft: IP over BEEF
+
+Lightweb Inc.
+
+> **Status:** draft, unpublished. Document E of the BEEF over IP set (see
+> [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
+> frozen: every identifier is provisional until its first publish
+> (section 10).
+
+## Abstract
+
+This BRC defines how IP packets travel between gateways inside objects
+that prove themselves. A gateway puts a batch of packets in a signed
+record, on a carrier transaction that spends one stamp of a mined sheet.
+Any gateway that receives it checks, from block headers alone, that a
+funded key signed the batch and that its stamp was not used there before.
+Then it checks that the key may send from the packets' source addresses,
+by a grant the network's owner signed. Batches are sealed: on a link to
+one-time keys, on the network's multicast topic to a key for one period
+that only members are handed.
+
+## Copyright
+
+This BRC is licensed under the Apache License 2.0.
+
+## Motivation
+
+| Question a gateway asks | Answered by | Section |
+|---|---|---|
+| Who sent this batch? | the carrier's signature, on a stamp of a mined sheet | 3.1, 7.1 |
+| Which network is it for? | the network field of the signed record | 3.2 |
+| Was it seen here before? | the record of stamps used | 8 |
+| May this gateway send from this source? | the owner's member grant | 3.8, 6 |
+| Where does a destination live? | the route records of the owner's signed file | 3.8, 6 |
+| Can anyone between read it? | no: on a link the body is sealed to a one-time key, and on the topic to a key for one period that only members are handed, unless a network allows clear traffic | 3.4 to 3.6, 3.9 |
+
+Two carriers move a batch, with the same record on both:
+
+| Carrier | Reaches | Sealed |
+|---|---|---|
+| The unicast link: a stream between two gateways | one known gateway | always, at a site gateway |
+| The network's topic on the multicast network (BRC-148, BRC-149) | every member that asked for it (BRC-223) | by default, to a key for one period that each sender hands to the members |
+
+This document covers the encapsulation and the forwarding a site gateway
+does with a static signed file. Addresses are document C. The stamp and
+the sheet are document A, which is held; this document uses only their
+outward properties (section 3.1). Records that are looked up, not read
+from a file, are document F.
+
+The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+
+## 1. Terms
+
+| Term | Meaning |
+|---|---|
+| Gateway | a station that carries IP packets for a site: it signs batches and checks the batches of others |
+| Identity key | a gateway's long-lived public key, 33 bytes compressed |
+| Network | one virtual network, named by a topic whose owner is proven on chain; on the wire it is the TopicID, SHA-256 of the name |
+| Owner | the identity the topic's ownership proof names; it signs the static file |
+| Sheet | a mined transaction whose outputs are stamps |
+| Stamp | one output of a sheet, spendable by a key derived from its minter's identity |
+| Carrier | a transaction that is never mined: it spends one stamp and its output 0 holds the signed record |
+| Batch | one record: 1 to 256 inner packets, or one control body |
+| Inner, outer | the packet's own addresses; the addresses gateways reach each other at (locators) |
+| Offer | a one-time public key a gateway publishes so that one named peer can seal to it |
+| Link | a stream between two gateways of one network |
+| Topic | the network's one-to-many carrier on the multicast network |
+| Member grant | the owner's word that a member key may use given prefixes |
+| Route record | where a gateway's prefixes live: its locators, site and preference |
+| Static file | the owner's signed table of grants and route records, read at start |
+| Record of stamps used | a gateway's durable list of stamps it has taken, one per network |
+| Duplicate | the same carrier again on a stamp used here |
+| Double use | another carrier on a stamp used here |
+
+## 2. Encoding
+
+Every record below is a deterministic CBOR map with unsigned integer keys
+(RFC 8949 section 4.2.1). A reader MUST refuse anything that is not the
+exact deterministic encoding of what it decodes to: indefinite lengths,
+tags, floats, duplicate keys and trailing bytes are refused, and every
+bound is checked before anything is allocated.
+
+## 3. Formats
+
+### 3.1 The carrier and the stamp
+
+| Field | Value |
+|---|---|
+| Protocol | `[1, "ip gateway"]` |
+| Record key id | `batch`, counterparty anyone |
+| Stamp key id | the record's sheet key, 16 bytes as 32 lowercase hex characters, counterparty anyone |
+| Stamp tag | `gw` `0x01` |
+| Record magic | `gwr` `0x02` |
+| Made out to | no one: the stamp is open |
+| Largest sheet proof or carrier a verifier takes | 1 MiB plus 64 KiB |
+
+| Rule | Why |
+|---|---|
+| The stamp is open | every gateway that hears a batch checks it from headers, and each keeps its own record of stamps used. One batch reaches many receivers |
+| One stamp key per sheet, named in the record | a reader derives the stamp's key from the publisher's identity key and the sheet key, with nothing configured |
+| A carrier cannot be mined (a lock time of 4102444800 or later) | a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep |
+| A record of another version is refused, not passed over | version 1 (`gwr` `0x01`) is retired |
+
+### 3.2 The batch record
+
+| Key | Field | Type | Rule |
+|---|---|---|---|
+| 0 | magic | bytes 4 | `gwr` `0x02` |
+| 1 | publisher | bytes 33 | the sending gateway's identity key, in its one canonical encoding |
+| 2 | network | bytes 32 | the network's TopicID |
+| 3 | seq | uint | 1 or more; never repeats for a publisher and network while the publisher runs |
+| 4 | sheet key | bytes 16 | what the stamp's key is derived from |
+| 5 | payload type | uint, 0 to 255 | what the body is (section 3.3); 0 is refused |
+| 6 | suite | uint, 0 to 255 | how the body is sealed (section 3.4); 0 is not sealed |
+| 7 | key reference | bytes, 0 to 64 | the suite's; empty when the suite is 0 |
+| 8 | body | bytes, 1 or more | the payload, sealed or not |
+| 9 | created | uint | publisher clock, Unix microseconds |
+
+All ten keys MUST be present in every record.
+
+| Bound | Value |
+|---|---|
+| Encoded record | 1 MiB |
+| Packets in a batch, and elements of any array | 256 |
+| One inner packet | 1 to 9,000 bytes |
+| Pairs in any map | 64 |
+| Nesting | 8 levels |
+
+| Unknown key | A reader that does not know it |
+|---|---|
+| 10 to 63 | keeps it on decode, writes it back, ignores it |
+| 64 and above | refuses the record |
+
+So a later field a router must obey (a hop limit, a destination) can be
+added without old routers passing it over in silence. Key 10 is assigned
+on the record of an offer (section 3.5).
+
+**`seq`** is the nonce of a sealed body and nothing else. A number is used
+up when a body is sealed with it, sent or not. A gateway with several
+links and a topic on one network numbers them all from one count. It
+orders nothing.
+
+**`created`** is advisory, with one exception: the first offer on a stream
+is judged by it (section 4.1).
+
+### 3.3 Payload types
+
+| Value | Body, before sealing |
+|---|---|
+| 0 | reserved; refused |
+| 1 | packets: a CBOR array of 1 to 256 byte strings, each one packet of 1 to 9,000 bytes with no link header; after the array, zero or more zero bytes of padding and nothing else |
+| 2 | a key offer (section 3.5); its suite MUST be 0 |
+| 3 | a handover of a topic's period secret, 57 bytes (section 3.9); never suite 0; on a link only |
+| 4 | a probe of a quiet link, or its answer, 1 to 64 bytes (section 3.9); never suite 0; on a link only |
+| 5 | a hop carrier: one frame of an end-to-end link crossing a transit station (section 3.10); always suite 1; on a hop link only, skipped on a network's links |
+| 6 to 15 | reserved for this document |
+| 16 to 127 | first come, first served |
+| 128 to 255 | private or experimental |
+
+The record does not say which IP version a packet is. A site gateway
+carries IPv6 only and drops anything else, counted.
+
+### 3.4 Sealing suites
+
+| Value | Meaning |
+|---|---|
+| 0 | not sealed |
+| 1 | one-time keys on secp256k1, HKDF-SHA-256, AES-256-GCM; the key reference is 49 bytes, its first 33 a valid key; the body is longer than the 16-byte tag |
+| 2 | a period key handed out pairwise, HKDF-SHA-256, AES-256-GCM; the key reference is 20 bytes: run id, then a period number that is not zero; on the topic only |
+| 3 to 15 | reserved for this document |
+| 16 to 127 | first come, first served |
+| 128 to 255 | private or experimental |
+
+A record whose suite a reader does not know still decodes; the reader
+drops it and counts it.
+
+### 3.5 The key offer
+
+A gateway that will receive sealed traffic on a network publishes an
+offer: a batch record of payload type 2, suite 0, on its own stamp. The
+carrier's signature is the offer's signature. The body is 87 bytes:
+
+| Offset | Bytes | Field | Rule |
+|---|---|---|---|
+| 0 | 1 | version | `0x02` |
+| 1 | 33 | one-time key | a fresh secp256k1 public key, compressed; its private half is held in memory only |
+| 34 | 33 | receiver | the identity key of the one gateway the offer is made out to |
+| 67 | 16 | answers | the reference of the receiver's own one-time key that the offering end had taken on this stream when it made the offer, or zero |
+| 83 | 4 | not after | Unix seconds, big-endian; the offer, and every key made from it, ends here |
+
+The reference of a one-time key is the first 16 bytes of its SHA-256.
+
+| Rule for whoever is shown an offer | Why |
+|---|---|
+| An offer made out to another gateway is refused | one read off another stream is worth nothing elsewhere |
+| An offer that has ended, or ends more than two periods and one minute ahead of the holder's clock, is refused | a wrong clock, or a withheld offer, cannot pin a key for long |
+| Of a peer's offers, the one that ends last is sealed to | no counter to compare |
+| Sealing to an offer stops one minute before it ends | clocks differ |
+| An offer is dropped when it ends | nothing about a peer is remembered past that |
+| At most 16 keys are agreed under one offer | the peer makes one one-time key for an offer, and a few more only if it restarts |
+
+An offer lasts two periods and a new one is made every period (default
+one hour). Both ends MUST use the same period. Version 1 of the offer
+named no receiver and is refused.
+
+The record of an offer MAY state its sender's probe interval under key 10
+of the batch record: milliseconds; a reader MAY ignore it; one outside 5 s
+to 1 h is taken as none stated.
+
+### 3.6 The key and the sealed body (suite 1)
+
+For traffic from sender S to receiver R on network N, under R's offer:
+
+```text
+e       = a one-time key S makes for this offer
+point   = ECDH(e private, R one-time public)
+prk     = HKDF-Extract(salt = "ip gateway seal v1", input = point.x)
+key     = HKDF-Expand(prk, info = suite | e public | R one-time public
+                      | S identity | R identity | N, 32 bytes)
+key ref = e public | first 16 bytes of SHA-256(R one-time public)
+```
+
+HKDF is RFC 5869 with SHA-256. `suite` is one byte, `0x01`. Keys are the
+33-byte compressed form, each accepted only in its one canonical encoding.
+
+| Item | Value |
+|---|---|
+| Cipher | AES-256-GCM, 16-byte tag |
+| Nonce | 4 zero bytes, then `seq` as 8 bytes big-endian |
+| Associated data | `gwr` `0x02`, publisher, network, payload type (1 byte), suite (1 byte), key reference, in that order |
+| Sealed | the whole body |
+| A destroyed one-time key | derives nothing: a zeroed scalar is refused |
+
+| Event | What happens |
+|---|---|
+| A later offer of the peer's is taken | the sender destroys its one-time key and the key for the older offer |
+| An offer ends | the receiver destroys its one-time key and every key agreed under it |
+| A stream opens | both ends start clean and offer again |
+| The process stops | nothing on disk opens anything that was sent |
+
+### 3.7 Link frames
+
+A link is a stream of frames: a 4-byte big-endian length that counts the
+kind byte and the object; then the kind byte; then the object. The length
+is 1 to 1 MiB plus 64 KiB plus 1. A length outside that ends the stream.
+
+| Kind | Object |
+|---|---|
+| 1 | a sheet: Atomic BEEF (BRC-95) of the sheet alone, with its Merkle path |
+| 2 | a carrier: the raw transaction |
+| 3 | "send me this sheet": its 32-byte txid |
+| 4 | a certificate of an inner address of the sender's (document C), at most 16 KiB |
+| 5 | "show me your certificates again": no object; answered once on a stream |
+| 0, 6 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
+
+### 3.8 The static file
+
+The owner's signed list of member grants and route records for one
+network: an envelope around a table, at most 1 MiB.
+
+**Numbered fields.** Every field named kind, role, family or transport is
+one byte: 0 and 255 reserved and refused; 1 to 127 assigned by this
+document; 128 to 191 first come, first served; 192 to 254 private and
+experimental. A role, evidence kind or transport in range that a gateway
+does not know is kept, and the entry it marks grants or reaches nothing.
+A family other than 1 or 2 refuses the file.
+
+**Unknown keys.** Inside the signed body, a map key above the last one
+listed and below 64 is kept and ignored; 64 and above refuses the file.
+The envelope takes no key but its five. Every list is in ascending order
+of its elements' encodings, with no element twice.
+
+Envelope:
+
+| Key | Field | Form |
+|---|---|---|
+| 0 | magic | `gwf` `0x01` |
+| 1 | kind | 1 a table; 2 and above are single records (document F) |
+| 2 | body | bytes, 1 or more |
+| 3 | signer | 33-byte compressed key |
+| 4 | signature | DER, 8 to 72 bytes |
+
+The signature is over SHA-256 of the envelope magic, the kind as two
+bytes big-endian, and the body. The key is the signer's child key for
+protocol `[1, "ip gateway"]`, key id `grants`, counterparty anyone, so
+anyone computes it from the signer's identity key.
+
+Table (kind 1):
+
+| Key | Field | Form |
+|---|---|---|
+| 0 | magic | `gwt` `0x01` |
+| 1 | network | 32 bytes, the TopicID |
+| 2 | sequence | 1 or more |
+| 3 | issued | Unix seconds |
+| 4 | expiry | Unix seconds, after issued |
+| 5 | grants | list of 0 to 1024 |
+| 6 | routes | list of 0 to 1024 |
+
+The member grant (`gwg` `0x01`) and the route record (`gwo` `0x01`) are
+laid out in document F sections 3.2 and 3.3; their bodies in a table are
+byte for byte the same. A table's grant and route each carry the magic at
+key 0. Prefixes and locators are document F section 3.6.
+
+### 3.9 The topic's period key, the handover and the probe
+
+**The period key (suite 2).** A sender draws a fresh random secret for
+every period; no secret is derived from another. Each run of a sender has
+a random run id, and the sender counts its periods from 1.
+
+```text
+ctx     = suite (1 byte, 0x02) | publisher (33) | network (32) | run id (16) | period (4)
+key     = HKDF-Expand(PRK = the period's secret (32 bytes),
+                      info = "ip gateway topic seal v1" | ctx, 32 bytes)
+key ref = run id (16) | period (4)
+```
+
+| Item | Value |
+|---|---|
+| Cipher, nonce, associated data | as suite 1, with the 20-byte key reference |
+| Period | the network's, 2 minutes to 24 hours |
+| Secrets and keys | in memory only; destroyed when the period ends at the sender, and two minutes after it at a receiver |
+| A restart | a new run: a new run id and new secrets |
+
+**The handover (payload type 3).** A sender gives a member one period's
+secret over the link with it, sealed under suite 1. The receiver derives
+the key itself, with the publisher the carrier's signature proved. The
+body is 57 bytes: version `0x01` (1), run id (16), period (4, 1 or more),
+secret (32), not after (4, Unix seconds big-endian: the end of the
+period).
+
+**The probe (payload type 4).** A sealed batch on a quiet link, or its
+answer, 1 to 64 bytes. The first byte is `0x01` (asks) or `0x02`
+(answers); any other is skipped. The rest is ignored.
+
+### 3.10 The hop carrier (payload type 5)
+
+A gateway may reach another through a transit station (document F
+section 3.10). The two gateways' link is the link of section 4.1, sealed
+end to end; only its stream is carried another way. Each frame of it (a
+sheet, a carrier, "send me this sheet") rides one hop carrier on a hop
+link: a link between a gateway and the station, or between two stations,
+sealed under suite 1 with keys of its own. A gateway always opens its hop
+links. Certificate frames do not cross.
+
+| Offset | Size | Field | Rule |
+|---|---|---|---|
+| 0 | 1 | version | `0x01` |
+| 1 | 1 | hop limit | 1 to 255; 4 by default at the origin |
+| 2 | 33 | origin | the gateway the end-to-end stream is from |
+| 35 | 33 | destination | the gateway it is for; not the origin |
+| 68 | 33 | previous | whoever sent the frame to the station now sending it |
+| 101 | 8 | stream | big-endian, not zero: one end-to-end stream |
+| 109 | 1 | frame kind | 1 a sheet, 2 a carrier, 3 "send me this sheet" |
+| 110 | n | object | 1 or more bytes; exactly 32 for kind 3 |
+
+**At a station**, after the hop link's carrier passes as any link batch:
+
+| Check | Refused as |
+|---|---|
+| the body parses | `transit_refused_malformed` |
+| the station is not the origin, the destination or the previous key | `transit_refused_loop` |
+| a frame from the origin itself names the origin as previous | `transit_refused_malformed` |
+| the hop limit is above 1 | `transit_refused_hops` |
+| a sheet checks from headers; it is held once, by txid, under the neighbor that brought it | `transit_refused_origin` |
+| a carrier's publisher is the origin; its signature and stamp verify on a sheet that neighbor showed, against a record of stamps used apart from the hop links' | `transit_refused_origin`, `_sheet`, `_duplicate`, `_double_use` |
+| a neighbor is up toward the destination, and it is not the one the frame came from, the previous key or the origin | `transit_refused_no_path`, `transit_refused_loop` |
+| a paying station: the channel gate admits the neighbor it came from and the one it goes to, and the meter has room (document D) | `transit_refused_unfunded`, `_slow`, `_unmetered` |
+| the carrier's network is allowed for both neighbors | `transit_refused_network` |
+| the queues have room | `transit_queue_full` |
+
+The station sends it on in a hop carrier of its own, the hop limit one
+less and the neighbor it came from as previous. It checks stamps and
+signatures, never grants, and holds no key of the end-to-end link: it
+reads offers and carriers, no packet.
+
+**At the destination**, after the hop link's carrier:
+
+| Check | Refused as |
+|---|---|
+| the body parses | `transit_malformed` |
+| the destination is this gateway | `transit_not_ours` |
+| the origin and the previous key are not this gateway | `transit_loop` |
+| a carrier's publisher is the origin | `transit_origin` |
+| the origin has a route here | `transit_stranger` |
+| the stream is held, or a new one is within bounds (3 sheets a stream for 10 s; 16 streams) | `transit_stream`, `transit_unverified` |
+| the stream's queue has room | `transit_queue_full` |
+
+What passes is a frame of the end-to-end link, checked in full as in
+section 7.1.
+
+## 4. The two carriers
+
+### 4.1 The unicast link
+
+The stream is trusted for nothing. Everything is checked from the carrier,
+its sheet and headers.
+
+| Rule | Why |
+|---|---|
+| Of two gateways, the one with the lower identity key opens the stream | no negotiation |
+| The end that opens offers first. The end that answers spends nothing until that offer has verified, and ends a stream that brings none within 10 s | connecting costs a stranger's target no stamp |
+| The first offer on a stream MUST have been made within the last 70 s by its own `created`, and no more than one minute ahead | an offer names no stream; an old one would otherwise serve anyone who had read it |
+| A link carries traffic only once it is proven: the peer has sent an offer that answers one made on this stream, or a sealed batch that opens under one | the end that opens offers a second time, naming the answering end's offer, so both hold the proof |
+| A new stream starts clean | no key state on disk |
+| A sheet is sent before the first carrier on it; a carrier whose sheet is not held waits at most 30 s, among at most 64, while the sheet is asked for at most once a second | a stream may lose its start |
+| At most 64 sheets are held at each end, oldest dropped first | bounded state |
+| A write the peer does not take within 5 s ends the stream | the link is down and its flows move (section 6.3) |
+| An end with no stamp left stops | going on would only cost the other end stamps |
+
+Bounds at the answering end for streams it does not know yet: 16 awaited
+at once, each for at most 10 s, 2 from one source (an IPv4 address or an
+IPv6 /64); 4 openings verified at once, 64 more in line for at most 2 s; a
+verified stream takes the link from a running one at most once in 5 s.
+After three streams in a row that brought no offer back, the wait between
+tries doubles, up to 5 minutes.
+
+Locators and liveness:
+
+| Point | Rule |
+|---|---|
+| Which locator | for each new stream, the lowest priority that has a locator not in a wait; one drawn at random in proportion to weight |
+| A sign of life | a checked record only the peer could have made for this gateway on this stream |
+| The probe | an end that has sent no batch for one interval sends a probe, and the other end answers when it has sent nothing for an interval either. An answer is never answered |
+| The interval | each end states its own in its offers; both use the longer. Default 30 s, bounds 5 s to 1 h |
+| A peer that states no interval | is not probed and is never judged dead for its silence |
+| Dead | no sign of life for two intervals at the end that opened, three at the end that answers: the stream ends |
+| A dead locator | is left at once for another, and tried again after a wait that doubles, up to 5 minutes |
+
+### 4.2 The topic
+
+| Point | Rule |
+|---|---|
+| Object | a BEEF object (BRC-149) whose subject is the carrier. The first batch a gateway sends on a sheet in a run, and each batch whose stamp's output index is a multiple of 16, carries the sheet with its Merkle path; the others name the sheet by txid |
+| Sealing | suite 2 by default. Clear batches are sent and taken only where the network's owner and the gateway's operator both allow clear traffic (default off) |
+| A sealed batch whose key is not held | refused before its stamp is looked at (`no_key`), so it is taken once the key arrives |
+| Name on the plane | a carry name of at most 64 bytes. It only brings the object to the gateway; the network a batch belongs to is the one its signed record names |
+| Who is heard | a publisher with a live grant that is a member, other than the gateway itself |
+| Who sends | a gateway that is a member |
+| Sheets held | at most 4096, oldest dropped first |
+
+One verifier and one record of stamps used serve every link and the topic
+of a network, so a batch that arrives on both is delivered once.
+
+## 5. The site gateway's tenancy
+
+| Level | What keeps networks apart |
+|---|---|
+| On the wire | the record's network field, under the publisher's signature |
+| In a gateway | per network: one routing table, one data device, one identity and set of stamps, one static file, one verifier, one record of stamps used, one set of counters |
+| At the hand-off | an attachment bound to exactly one network: the data device itself, or an 802.1Q sub-interface |
+| Result | two networks may use the same inner prefix on one gateway; a packet never leaves the table of the network it arrived in |
+
+## 6. Forwarding
+
+### 6.1 A packet from the site
+
+Checked in this order; the first failure drops it under its own counter.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | it parses as a whole IP packet | `out_malformed` |
+| 2 | it is IPv6 | `out_not_ipv6` |
+| 3 | neither address is unspecified, loopback or link-local, the source is not a group, and a group destination has more than link-local scope | `out_scope` |
+| 4 | the source is inside a live grant of this gateway's | `out_source` |
+| 5 | it carries no routing header with segments left | `out_source_routed` |
+| 6 | it is no larger than the inner size limit | `out_too_big` |
+| 7 | the forwarding table gives it a path (below) | `out_local`, `out_no_path`, `out_no_route` |
+| 8 | the path's queue has room | `out_queue_full` |
+
+| The destination | Goes |
+|---|---|
+| a group | to the topic |
+| inside a live route of this gateway or of a gateway of its site | nowhere: the site carries its own |
+| inside a live route of another site, a gateway of it up | to that gateway, sealed, on its link |
+| inside a live route, no gateway of it up, or a route that has ended | nowhere (`out_no_path`) |
+| inside no route, inside a member's grant | nowhere |
+| inside no route and no grant | to the topic |
+
+The longest prefix with a live route decides. A route lives no longer than
+the table, its own expiry, or the grant that covers it.
+
+### 6.2 A packet from the network
+
+A batch that passed the checks of section 7 is opened, and each packet is
+checked on its own.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | it parses as a whole IP packet | `in_malformed` |
+| 2 | it is IPv6 | `in_not_ipv6` |
+| 3 | it is no larger than the inner size limit | `in_oversize` |
+| 4 | it carries no routing header with segments left | `in_source_routed` |
+| 5 | its source is a unicast address of more than link-local scope, inside a live grant of the gateway that signed the batch | `in_source` |
+| 6 | its destination is a group of more than link-local scope, or inside a live grant of this gateway's | `in_not_ours` |
+
+Steps 5 and 6 relax only for a gateway's border roles (section 6.5).
+Otherwise a gateway is never a hop for another site. The network's table
+ends in an unreachable default, so a packet with no route never falls
+through to the host's own table.
+
+### 6.3 More than one gateway for a prefix
+
+Among the gateways that hold the longest matching prefix and whose link is
+proven up, the highest preference wins. Among several with that
+preference, a seeded hash of the flow (inner source and destination,
+upper-layer protocol and, except for fragments, ports) picks one, scored
+per gateway so that when a gateway goes down only its flows move.
+Gateways of one site do not link to each other.
+
+### 6.4 The size limit
+
+The inner size limit is per network, 1280 by default, from 1280 to 9,000.
+A larger packet from the site is answered with ICMPv6 "packet too big"
+(RFC 4443, type 2) carrying the limit, at most 100 answers a second. A
+larger packet from the network is dropped.
+
+### 6.5 Border gateways
+
+A gateway is a hop between networks in two roles, each granted by an
+owner (document F). Neither carries a batch of the topic.
+
+**A border between two peered networks** runs a network block for each.
+A packet crosses from network X to network Y inside the gateway and leaves
+in a new batch signed with the gateway's stamp in Y: the first sender's
+proof ends there, and the border answers for what it passes. It crosses
+only when both owners' peering records are in force and name this
+gateway, the peering's prefixes do not clash, the source is its signer's
+own in X and inside what Y imports from X, and the destination is Y's own
+and inside Y's export list to X. Only unicast crosses; the hop limit goes
+down by one.
+
+**The Internet border** is a gateway the owner marks in its grant.
+
+| Rule | Effect |
+|---|---|
+| Outside | an address outside the space the network record declares, held by no grant and imported by no peering. A group is never outside |
+| The default route | only a marked border's route record may hold `::/0`, never by peering. It is used only for a destination outside the network |
+| From the site, at the border | a packet whose source is outside the network is signed for members only when its destination is inside the declared space (`out_internet`) |
+| From the network, at a member | a source outside the network passes step 5 only on a link and only from a marked border |
+| From the network, at the border | a member's packet for a destination outside the network goes out through the site (`in_internet`) |
+
+## 7. Checks, in order
+
+### 7.1 A batch on a link
+
+A receiver MUST stop at the first failure. A frame that breaks the
+framing ends the stream.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | at a site gateway: the carrier's record is for this network, and is not packets under any suite but 1. The stamp is not looked at | `link_screened` |
+| 2 | the carrier parses within bounds and its record output is a version 2 record | `refused` |
+| 3 | the record names the peer as publisher | `not_allowed` |
+| 4 | the sheet is held; if not, the carrier waits and the sheet is asked for | `park_full`, `park_aged` |
+| 5 | the carrier checks on its sheet: it cannot be mined, the record key and the stamp key derive from the publisher, the face value, the stamp was not used here, the signatures | `duplicates`, `double_use`, `stale`, `refused` |
+| 6 | the record is for this network | `wrong_network` |
+| 7 | the payload type is known: an offer goes to section 3.5, a handover and a probe to section 3.9 | `skipped`, `bad_offer`, `other_offer`, `bad_handover` |
+| 8 | packets are sealed, unless clear traffic is allowed (never on a site gateway's link) | `clear_refused` |
+| 9 | the body opens under a key agreed with one of this gateway's offers that has not ended | `unopened` |
+| 10 | the opened body is 1 to 256 packets of at most 9,000 bytes, then only zero padding | `bad_body` |
+| 11 | each packet passes section 6.2 | per packet |
+
+### 7.2 A batch on the topic
+
+The record is judged before the stamp: a copy shown under another name
+must leave the stamp unused, or anyone could spend a publisher's stamps.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | the delivery record parses and names this network's carry name | `topic_framing`, `topic_wrong_net` |
+| 2 | the object is within the bound and parses as BEEF | `oversize`, `malformed` |
+| 3 | its subject is a carrier: one input, no proof of its own, a version 2 record | `shape` |
+| 4 | the publisher holds a live grant, and is not this gateway | `not_allowed` |
+| 5 | the record decodes, is for this network and is packets; a clear batch is allowed here; a sealed one is suite 2 and its key is held | `wrong_network`, `type`, `topic_closed`, `sealed`, `no_key` |
+| 6 | a clear body is 1 to 256 packets, then only zero padding | `bad_body` |
+| 7 | the sheet is held, or came with the object and checks | `sheet_miss`, `bad_sheet`, `stale` |
+| 8 | the carrier checks on its sheet, as in 7.1 step 5 | `duplicate`, `double_use`, `stale`, `refused` |
+| 9 | a sealed body opens and is 1 to 256 packets, then only zero padding | `unopened`, `bad_body` |
+| 10 | at a site gateway: the signer is a member | `topic_not_member` |
+| 11 | each packet passes section 6.2 | per packet |
+
+### 7.3 The verifier's policy
+
+| Constraint | Default |
+|---|---|
+| Face value of a stamp | 1 satoshi |
+| How far below the tip a sheet may lie | 144 blocks |
+| Confirmations | 1 |
+| One use here | always: a durable record per network |
+| Unspent on chain | not checked: a gateway has headers, not a view of spends |
+
+### 7.4 The static file
+
+A file is good when, in this order: it fits 1 MiB and the envelope parses;
+the signature is the signer's under the `grants` key; the signer is the
+network's owner; the envelope kind is 1; the table and every entry parse
+and name the table's network; the table's network is this network; it was
+issued no more than five minutes ahead of the clock and has not expired;
+its sequence is not below the highest taken; no grant of evidence kind 1
+carries evidence bytes; every route's prefixes lie inside a prefix an
+owner's grant gives that route's gateway, no longer than the grant's
+maximum length. Anything else refuses the whole file. A gateway keeps the
+hash of the table it took and refuses a different table under the same
+sequence.
+
+## 8. The same batch twice
+
+| What arrived | Gateway does | Counter |
+|---|---|---|
+| The same carrier on a stamp used here | drops it, quietly | duplicates |
+| Another carrier on a stamp used here: the minter signed two | drops it | double use |
+| A stamp on a sheet too old or too young | drops it | stale |
+
+A duplicate is normal on a network with more than one path. A double use
+is a publisher misbehaving. A stamp is recorded when it is taken and
+reaches the disk at a short interval; after a crash a batch from the last
+interval may be delivered once more, which IP allows.
+
+## 9. Assigned numbers
+
+All provisional until first publish.
+
+| Kind | Value | Use |
+|---|---|---|
+| Protocol | `[1, "ip gateway"]` | every key below |
+| Key id | `batch` | the record's key |
+| Key id | 32 lowercase hex characters | a sheet's stamp key |
+| Key id | `grants` | the static file's signature |
+| Stamp tag | `gw` `0x01` | a batch stamp |
+| Record magic | `gwr` `0x02` | the batch record |
+| Record magic | `gwf` `0x01`, `gwt` `0x01`, `gwg` `0x01`, `gwo` `0x01` | envelope, table, grant, route record |
+| Domain string | `ip gateway seal v1` | suite 1 salt |
+| Domain string | `ip gateway topic seal v1` | suite 2 label |
+| Batch record keys | 0 to 9; 10 the probe interval on an offer's record; 11 to 63 may be ignored; 64 and above must be understood | sections 3.2, 3.5 |
+| Payload types | 1 packets, 2 key offer, 3 handover, 4 probe, 5 hop carrier | section 3.3 |
+| Sealing suites | 0 none, 1 one-time keys, 2 period keys | section 3.4 |
+| Versions | offer `0x02`, handover `0x01`, hop carrier `0x01` | sections 3.5, 3.9, 3.10 |
+| Probe | `0x01` ask, `0x02` answer | section 3.9 |
+| Link frame kinds | 1 to 5 | section 3.7 |
+| Ports | none claimed: a locator carries its port | - |
+
+## 10. What is frozen, and the seams
+
+Nothing is frozen. Each format freezes at its first publish, with vectors
+from a second, independent generator. The fields below are in the layout
+now because they cannot be added after.
+
+| Format | Reserved seam | Leaves room for |
+|---|---|---|
+| Batch record | payload type | Ethernet frames, labeled packets |
+| Batch record | suite and key reference | another cipher, tree keys (RFC 9420) |
+| Batch record | keys 10 to 63, and 64 and above | fields a reader may ignore, and fields it must obey |
+| Packets body | zero padding after the array | hiding sizes |
+| Hop carrier | version byte; one previous key | a chain of every station |
+| Every numbered field | ranges from the first version | an outside registry |
+
+## 11. Security considerations
+
+| Threat | Answer |
+|---|---|
+| A forged inner source | the source must be inside a live grant of the gateway that signed the batch, checked at the sender and again at every receiver |
+| A batch nobody answers for | no stamp, no delivery; the signature is never skipped |
+| A batch shown again | one use of a stamp per gateway and network |
+| A copy shown on another path or under another name | the network is in the signed record, judged before the stamp |
+| A gateway used as a transit hop, or a loop | delivery only to a destination inside the gateway's own grant, except at a border role; a closing unreachable route; a border lowers the hop limit |
+| Outside sources | taken only on a link from a marked Internet border, and only for destinations inside the declared space |
+| A leak between tenants | a table, device, verifier and record per network |
+| Eavesdropping on a link | sealing to one-time keys. A key or disk taken later opens nothing; memory taken while a gateway runs opens at most the offers that have not ended |
+| Eavesdropping on the topic | sealing to period keys handed out pairwise. A removed member reads on only to the end of the last period it was handed |
+| A sealed batch shown before its key arrives, to use up its stamp | refused as `no_key` before the stamp is looked at |
+| A captured offer shown elsewhere | an offer names its receiver; the first on a stream must be fresh |
+| A stranger holding a listener | nothing is spent on a stream until its opening verifies; bounds on streams awaited and openings checked |
+| A replayed or rolled-back static file | sequence floor kept on disk, with the table's hash |
+| A stamp swept after use | not noticed: a gateway has no view of spends. The age limit bounds the exposure |
+| A transit station that forges or replays | it cannot sign as the origin; the origin's stamp is used once at the destination |
+| A transit station that drops or delays | not prevented: the destination's route may list other locators |
+
+Not offered: secrecy from the gateway at the other end or of how much
+flows and when; anonymity (batches of one sheet are linkable); protection
+after the last gateway (packets leave as plain IPv6).
+
+## 12. Interoperability notes
+
+| Point | Rule |
+|---|---|
+| The period | the same at both ends of a link |
+| The headers | each gateway's own, from a local header service (see the block header service draft) |
+| Site routing | the site's routing daemon redistributes the network table's routes; no routing protocol runs between gateways |
+| Interest in the topic | announced to the multicast network under BRC-223 |
+| Clear topic traffic | gateways of one network set it alike |
+
+## 13. Open questions
+
+| Question | Why open |
+|---|---|
+| Groups from hosts behind a tagged sub-interface | whether the gateway or the site sets up multicast routing |
+| Steady-state rate | not yet measured past slow start |
+| IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
+| How much to pad a sealed body | no measurement of what sizes leak |
+| Datagrams for the link | one carrier per datagram is the natural form; not built |
+| Independent vectors for the offer and the static file | not yet made |
+
+## References
+
+- RFC 2119, RFC 4443, RFC 5869, RFC 8949, RFC 9420
+- BRC-42, BRC-43, BRC-95, BRC-148, BRC-149, BRC-223
+- Documents C, D and F of this repository

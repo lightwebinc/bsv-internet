@@ -1,0 +1,36 @@
+# Documentation Index
+
+Every document here is a draft, unpublished. No BRC number is assigned.
+
+## Documents
+
+- **[DESIGN.md](../DESIGN.md)**: the overview of the set, in reading order
+- [Document A (held)](brc-tbd-held-document-a.md): who answers for the
+  traffic. Held; the outward properties the other documents use are listed
+- [C: Certified Addresses on BSV](brc-tbd-certified-addresses.md): an
+  IPv6 address only one key can claim, proven by a mined registration;
+  network prefixes derived from a network's name
+- [E: IP over BEEF](brc-tbd-ip-over-beef.md): IP packets in signed,
+  sealed batches between gateways, on a unicast link or a multicast topic;
+  checks in order; forwarding; transit and border roles
+- [D: Payment Channel for Metered Service](brc-tbd-payment-channel.md):
+  carriage paid as it is metered, prepaid or net-settled each period, the
+  lower of two meters settling
+- [F: Virtual Networks](brc-tbd-virtual-networks.md): grants, routes,
+  network and peering records, transit stations, grants checked by stock
+  routers, and borders to the Internet
+
+## Related specifications
+
+In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):
+
+- BRC-129 to BRC-149: the multicast network and its object frames
+- BRC-223: topic interest
+- Block header service interface (draft)
+
+## Implementations
+
+| Implementation | Covers |
+|---|---|
+| [bcommon](https://github.com/lightwebinc/bcommon) | certified addresses (package `bca`) and shared encodings |
+| [bvpc](https://github.com/lightwebinc/bvpc) | virtual network records, checks, lookup service and command line |

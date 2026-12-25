@@ -1,0 +1,266 @@
+# BRC draft: Certified Addresses on BSV
+
+Lightweb Inc.
+
+> **Status:** draft, unpublished. Document C of the BEEF over IP set (see
+> [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Every identifier
+> is provisional until the format's first registration, then frozen.
+
+## Abstract
+
+This BRC defines an IPv6 address that only one key can claim. The
+address's interface identifier is a hash over a registration of that key,
+mined in a block. A checker needs the certificate, the key and block
+headers; it asks no one. The construction is "IPv6 Bitcoin-Certified
+Addresses" (IEEE FNWF 2023, arXiv 2311.15842), which adapts
+Cryptographically Generated Addresses (RFC 3972): the RFC's address
+layout, with its hash puzzle replaced by the proof of work of the block
+that mined the registration. The paper leaves its form on a chain open;
+this document fixes it for BSV.
+
+## Copyright
+
+This BRC is licensed under the Apache License 2.0.
+
+## Motivation
+
+A network that checks source addresses must know which key may use which
+address. Registries and certificate authorities answer that beside the
+network, and a router cannot check them itself. A certified address carries
+its own proof, checkable from block headers alone.
+
+| The paper leaves open | Fixed here |
+|---|---|
+| What the registration is, on chain | one signed output of a profile of its own (section 3.1) |
+| Which key | a registration key derived from the identity key, apart from every payment key |
+| How a certificate is carried | one binary encoding (section 3.4) |
+| Whose header | the checker's own chain at the proof's height (section 4, step 7) |
+| A copy of the registration in a stranger's transaction | refused: the certificate carries the key's acceptance of its outpoint (section 3.2) |
+| Giving an address up | spending the registration output |
+
+The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+
+## 1. Terms
+
+| Term | Meaning |
+|---|---|
+| Identity key | the registrant's long-lived public key, 33 bytes compressed |
+| Registration key | the BRC-42 child of the identity key under protocol `[1, "certified address"]`, key id `registration`, counterparty anyone. Anyone computes it from the identity key |
+| Registration | one transaction output that commits a key to a /64 prefix and a set of modifiers |
+| Modifier | 16 random bytes. Each gives one address; a registration commits to 1 to 32 |
+| Acceptance | the registration key's signature over the outpoint of its registration |
+| Certificate | what a registrant hands a checker to prove one address |
+| Collision count | 0, 1 or 2: raised when duplicate address detection finds the address in use (RFC 3972) |
+| sec | 3 bits of the address that state how much work the block carried |
+| Checker | whoever verifies an address: a router, a gateway, a host |
+| Header source | the checker's own view of the chain's headers, by height |
+| Withdrawn | the registration output is spent |
+
+## 2. Overview
+
+```text
+registrant: identity key -> registration key (BRC-42)
+            mined tx holds one registration output: tag, identity hash,
+            modifier root, /64 prefix, field signature
+            acceptance = registration key's signature over the outpoint
+
+checker:    certificate + identity key + own block headers
+            -> Hash1 over (modifier, header, prefix, collision count, tx)
+            -> interface identifier of the address
+```
+
+## 3. Formats
+
+### 3.1 The registration output
+
+A signed PushDrop in the lock-before form: the registration key
+(compressed) and `OP_CHECKSIG`, five fields as minimal pushes, then
+`OP_2DROP OP_2DROP OP_DROP`.
+
+| # | Field | Bytes | Value |
+|---|---|---|---|
+| 1 | tag | 3 | `ca` `0x01` |
+| 2 | identity hash | 32 | SHA-256 of the compressed identity key |
+| 3 | modifier root | 32 | RFC 6962 root of the modifiers (section 3.3) |
+| 4 | prefix | 8 | the /64 the addresses sit in |
+| 5 | signature | DER | the registration key's signature over SHA-256 of fields 1 to 4 concatenated |
+
+| Rule | Why |
+|---|---|
+| Any mined transaction of the registrant's MAY carry it, at any output index, with any value | a station registers once, apart from its other payments |
+| A transaction MUST hold at most one | one outpoint to accept, one to spend |
+| An output that claims the tag (as its first field after the key with any field count, or as its first push in the lock-after form) but is written any other way makes the transaction refused, not passed over | no second reading of one output |
+| `OP_RETURN` followed by the tag bytes is not a claim | data outputs are left alone |
+
+### 3.2 The acceptance
+
+The field signature covers the fields, not the transaction, so anyone may
+copy a registration's lock into a transaction of their own. A copy must
+certify nothing, so a certificate also carries the acceptance.
+
+| Part | Value |
+|---|---|
+| Signer | the registration key |
+| Message | `caa` `0x01`, the registration's txid as hashed (32 bytes), the output index (4 bytes, little-endian) |
+| Signature | DER, strict, low S, 8 to 72 bytes |
+| Made | off chain, once, when the registration is mined |
+
+A registrant accepts the outpoint of the registration it made and no
+other. It MAY register the same lock twice and accept both.
+
+### 3.3 The modifiers
+
+| Part | Rule |
+|---|---|
+| Count | 1 to 32 |
+| Leaf | SHA-256(`0x00` then the modifier) |
+| Node | SHA-256(`0x01` then left then right), split at the largest power of two below the count (RFC 6962) |
+| Proof | leaf index (below the count), tree size, audit path leaf first; checked as RFC 9162 section 2.1.3.2 |
+| Rotation | the next modifier gives a new address under the same registration |
+
+### 3.4 The certificate
+
+One binary encoding. VarInts are Bitcoin's, minimal. Nothing may follow
+the last field.
+
+| Field | Bytes |
+|---|---|
+| magic `cac` `0x02` | 4 |
+| modifier | 16 |
+| identity key, compressed | 33 |
+| prefix | 8 |
+| collision count | 1 |
+| header of the block that mined the transaction | 80 |
+| registering transaction | VarInt length, then the raw transaction |
+| transaction proof | VarInt length, then the BUMP (BRC-74) |
+| modifier index | 1 |
+| modifier count (1 to 32) | 1 |
+| path length (0 to 5), then that many hashes | 1, then 32 each |
+| acceptance | 1 length byte (8 to 72), then the signature |
+
+Version 1 (`cac` `0x01`) had no acceptance and MUST be refused.
+
+### 3.5 The address
+
+```text
+Hash1        = leftmost 64 bits of
+               SHA-256(modifier | header | prefix | collision count | tx)
+interface id = Hash1, its three leftmost bits set to sec,
+               the u and g bits (0x02 and 0x01 of the first byte) cleared
+address      = prefix | interface id
+```
+
+| Part | Rule |
+|---|---|
+| sec | floor(log2(difficulty) / 16), 0 to 7, from the header's bits, computed exactly. Below difficulty 1 is 0; exactly 2^16 is 1 |
+| Zone | an address with a zone is refused |
+| Bits not covered | sec, u and g are not part of Hash1's comparison (as in RFC 3972), so one certificate fits up to 32 addresses that differ only there. The work rule reads sec from the address it is given, so claiming a higher sec asks for more work, never less |
+
+### 3.6 The derived prefix
+
+A network's inner prefix MAY be computed from its topic's TopicID.
+
+| Version | Root | Network bits | Result |
+|---|---|---|---|
+| 1 | `fd00::/8` | the TopicID's first 40 | a /48 in RFC 4193's unique local layout, with the TopicID as its Global ID |
+
+The version, the root and the bit count are one parameter set, so another
+root changes no other format in this document.
+
+## 4. Checks, in order
+
+A checker is given an address, an identity key and a certificate. It MUST
+run these steps in this order and stop at the first failure. Each failure
+has its own name.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 0 | the certificate parses: every length bounded, VarInts minimal, nothing after the last field | encoding |
+| 1 | the collision count is 0 to 2 | collision count |
+| 2 | the address is IPv6 with no zone, and the certificate's prefix is its /64 | prefix |
+| 3 | the key is the certificate's identity key | key |
+| 4 | the transaction parses within the checker's bound and holds exactly one registration; its identity hash is SHA-256 of the key; it registers the certificate's prefix | malformed, registration, key, prefix |
+| 5 | the registration is locked to the key's registration key and signed by it; the certificate carries that key's acceptance of this outpoint | consent, acceptance |
+| 6 | the Merkle path takes the transaction to the header's root | transaction proof |
+| 7 | the header is the checker's own chain's header at the path's height, byte for byte | chain |
+| 8 | the modifier proof reaches the registered root | modifier proof |
+| 9 | the header's work meets the rule for the sec the address carries | work |
+| 10 | Hash1 equals the interface identifier, ignoring sec, u and g | mismatch |
+| 11 | where the checker has a view of spends: the registration output is unspent | withdrawn (or: the view did not answer) |
+
+Before step 0, a call made without what a check needs (no certificate, no
+key, no header source), or an encoder given a value outside its bounds, is
+refused as parameters: the caller's mistake, not the certificate's.
+
+**The work rule.**
+
+| Rule | Asks | Used |
+|---|---|---|
+| Mainnet (the paper's) | the header's hash has at least 16 x (sec + 2) leading zero bits, counted as a difficulty target compares the hash | everywhere, by default |
+| Test | at least a stated number of leading zero bits | only by explicit parameter, on a test chain whose headers carry almost no work. An address under it costs a transaction and nothing more |
+
+## 5. Assigned numbers
+
+All provisional until the first registration on the real chain.
+
+| Kind | Value | Use |
+|---|---|---|
+| Protocol | `[1, "certified address"]` | the registration key |
+| Key id | `registration` | the output's lock, its field signature and the acceptance |
+| Tag | `ca` `0x01` | the registration output |
+| Record magic | `cac` `0x02` | the certificate (off chain) |
+| Signed message | `caa` `0x01` | starts the acceptance's message (off chain) |
+| Reserved | `ca` `0x63`, `ca` `0x61` | never tag types: they begin `cac` and `caa` |
+| Prefix derivation | version 1: `fd00::/8`, 40 bits | section 3.6 |
+
+## 6. Use in networks
+
+| Point | Rule |
+|---|---|
+| Where the prefix comes from | assigned space (an operator's allocation), or derived from the network's name (section 3.6). A certified address fits either: it proves the last 64 bits |
+| A network named by a topic whose owner is proven | its /48 follows from the name with nothing configured; a rule on the /48 is a rule on the key that owns the network |
+| Who may use which /64 | the owner's signed grant (document F) |
+| When a host's own certified address is used | when the host is itself a station, or the network's policy asks for per-host proof. Hosts behind a gateway otherwise use ordinary addresses in the gateway's granted /64 |
+| Translation | stateless prefix translation (RFC 6296) between prefixes of /48 or shorter leaves the interface identifier alone. A checker verifies against the registered prefix, so a translated address is mapped back before it is checked |
+
+## 7. Security considerations
+
+| Threat | Answer |
+|---|---|
+| Claiming another key's address | the interface identifier is a hash over the registrant's own mined transaction, and the registration is signed by a key only the identity derives |
+| Copying a registration's lock into another transaction, then presenting an address its key's holder never made | refused at step 5: no acceptance for that outpoint |
+| Grinding a new header over the real Merkle root to get another address for the same modifier | refused at step 7. The paper checks only the header's work |
+| A header with little work | the work rule: each step of sec asks 16 more leading zero bits of the header |
+| Claiming more work than the block had | the rule reads sec from the address: the header fails it |
+| A reorganization | the address depends on the header. If the transaction is mined again in another block, the old certificate fails step 7 and the registrant issues new ones. A checker MAY ask for confirmations before it trusts a new registration |
+| What a registration commits its holder to | every address its modifiers give, at collision counts 0 to 2, under whichever block holds the transaction |
+| A key that should stop | spend the output. Only a checker with a view of spends notices; a network that needs prompt withdrawal must give its checkers that view |
+| Work asked of a checker by a stranger | each check parses one transaction within a bound and asks the header source for one header. A checker facing strangers SHOULD cache headers and bound how many certificates it checks per peer |
+| Linking a station's addresses | all addresses of one registration share a transaction and a key. A station that wants unlinked addresses registers again under another identity |
+| What it does not prove | the /64. A certificate proves the interface identifier under a key, never the right to a prefix; that is a grant or an assignment |
+
+## 8. Implementations and vectors
+
+| Item | Where |
+|---|---|
+| Implementation | [bcommon](https://github.com/lightwebinc/bcommon), package `bca` |
+| Vectors | bcommon `testdata/vectors/bca-v1.json`: 75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4) from a generator that shares no code with the package. The mainnet work rule is shown on a synthetic difficulty-1 header; no real-chain data is used |
+
+No second implementation exists yet. The format freezes only with vectors
+that a second, independent implementation reproduces.
+
+## 9. Left open on purpose
+
+| Question | Why open |
+|---|---|
+| Confirmations before a new registration is trusted | a checker's policy, not a format |
+| How a checker learns of a withdrawal without a view of spends | belongs with route records (document F) |
+| More than 32 modifiers, or modifiers added later | a second registration does both today |
+| Another hash or curve | a new tag version; nothing else moves |
+
+## References
+
+- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 9162
+- [BRC-42](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md),
+  [BRC-74](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
+- "IPv6 Bitcoin-Certified Addresses", IEEE FNWF 2023, arXiv 2311.15842
