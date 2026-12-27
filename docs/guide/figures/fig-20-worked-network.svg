@@ -65,8 +65,8 @@
   <path class="line" d="M680 340 L600 372"/>
   <path class="gline" d="M298 222 L351 222" marker-end="url(#g)" marker-start="url(#g)"/>
   <path class="gline" d="M609 222 L662 222" marker-end="url(#g)" marker-start="url(#g)"/>
-  <text class="gl" x="324" y="246" text-anchor="middle">link</text>
-  <text class="gl" x="636" y="246" text-anchor="middle">link</text>
+  <text class="gl" x="324" y="212" text-anchor="middle">link</text>
+  <text class="gl" x="636" y="212" text-anchor="middle">link</text>
   <rect class="proof" x="24" y="446" width="300" height="56" rx="10"/>
   <text class="h" x="38" y="470">Gateway P, site "meet"</text>
   <text class="s" x="38" y="489">border grant in X and in Y</text>

@@ -216,7 +216,10 @@ FreeBSD hosts take part as multicast senders and receivers in the same
 way: the daemons join with the same socket option, and the kernel
 speaks MLDv2.
 
-A listener's rule set for pf:
+A listener's rule set for pf. It was not loaded on a FreeBSD host here:
+it follows the public listener role's template, and the `ifmcstat` and
+sysctl lines in the table below were not run either. Check it with
+`pfctl -nf /etc/pf.conf` before use.
 
 ```pf
 # /etc/pf.conf for a listener on FreeBSD. vtnet1 is the fabric interface.
@@ -267,6 +270,11 @@ router.
 `r1` joins the source segment and the receiver segment. FRR's `pim6d`
 does both jobs: PIM toward other routers, MLD toward hosts. Enable
 `zebra` and `pim6d` in `/etc/frr/daemons`.
+
+This configuration was not loaded on a router here; each command is in
+FRR's PIMv6 reference and present in `pim6d` 10.5. Load it on a test
+router and read `show running-config` back before you trust it. The same
+holds for the `vtysh` commands of rung 4 in section 15.7.
 
 ```frr
 frr defaults traditional
