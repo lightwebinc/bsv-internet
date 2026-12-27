@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">From an inner packet to the wire</title>
+  <desc id="d">An inner IPv6 packet is placed in a packets body with other packets and zero padding. The body is sealed, placed in a signed batch record, and the record rides in a carrier transaction that spends one stamp. The carrier travels in a link frame on a TCP stream to one gateway, or in a BEEF object frame to the network's multicast group.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="560" fill="#000000"/>
+  <text class="hd" x="32" y="34">From an inner packet to the wire</text>
+  <text class="hs" x="32" y="78">Inner packet</text>
+  <text class="lab" x="32" y="95">as the host sent it</text>
+  <rect class="box" x="210" y="56" width="130" height="46" rx="4"/>
+  <text class="hs" x="275.0" y="80" text-anchor="middle">IPv6 header</text>
+  <text class="lab" x="275.0" y="99" text-anchor="middle">40 B</text>
+  <rect class="pay" x="340" y="56" width="330" height="46" rx="4"/>
+  <text class="hs" x="505.0" y="80" text-anchor="middle">Payload</text>
+  <text class="lab" x="505.0" y="99" text-anchor="middle">1 to 9,000 B in all</text>
+  <text class="hs" x="32" y="148">Packets body</text>
+  <text class="lab" x="32" y="165">payload type 1</text>
+  <rect class="len" x="210" y="126" width="60" height="46" rx="4"/>
+  <text class="hs" x="240.0" y="150" text-anchor="middle">Array</text>
+  <text class="lab" x="240.0" y="169" text-anchor="middle">1-256</text>
+  <rect class="box" x="270" y="126" width="220" height="46" rx="4"/>
+  <text class="hs" x="380.0" y="150" text-anchor="middle">Packet 1</text>
+  <text class="lab" x="380.0" y="169" text-anchor="middle">a byte string</text>
+  <rect class="box" x="490" y="126" width="220" height="46" rx="4"/>
+  <text class="hs" x="600.0" y="150" text-anchor="middle">Packet 2 ...</text>
+  <text class="lab" x="600.0" y="169" text-anchor="middle">up to 256</text>
+  <rect class="pay" x="710" y="126" width="110" height="46" rx="4"/>
+  <text class="hs" x="765.0" y="150" text-anchor="middle">Padding</text>
+  <text class="lab" x="765.0" y="169" text-anchor="middle">zero bytes</text>
+  <text class="hs" x="32" y="218">Sealed body</text>
+  <text class="lab" x="32" y="235">suite 1 or suite 2</text>
+  <rect class="sbox" x="210" y="196" width="610" height="46" rx="4"/>
+  <text class="hs" x="515.0" y="220" text-anchor="middle">AES-256-GCM over the whole body</text>
+  <text class="lab" x="515.0" y="239" text-anchor="middle">nobody between the two gateways can read it</text>
+  <rect class="sbox" x="820" y="196" width="90" height="46" rx="4"/>
+  <text class="hs" x="865.0" y="220" text-anchor="middle">Tag</text>
+  <text class="lab" x="865.0" y="239" text-anchor="middle">16 B</text>
+  <text class="hs" x="32" y="288">Batch record</text>
+  <text class="lab" x="32" y="305">CBOR map, keys 0 to 9</text>
+  <rect class="node" x="210" y="266" width="250" height="46" rx="4"/>
+  <text class="hs" x="335.0" y="290" text-anchor="middle">Keys 0 to 7</text>
+  <text class="lab" x="335.0" y="309" text-anchor="middle">publisher, network, seq, suite, key ref</text>
+  <rect class="sbox" x="460" y="266" width="370" height="46" rx="4"/>
+  <text class="hs" x="645.0" y="290" text-anchor="middle">Key 8: body</text>
+  <text class="lab" x="645.0" y="309" text-anchor="middle">the sealed body</text>
+  <rect class="node" x="830" y="266" width="98" height="46" rx="4"/>
+  <text class="hs" x="879.0" y="290" text-anchor="middle">Key 9</text>
+  <text class="lab" x="879.0" y="309" text-anchor="middle">created</text>
+  <text class="hs" x="32" y="358">Carrier</text>
+  <text class="lab" x="32" y="375">a transaction, not mined</text>
+  <rect class="pbox" x="210" y="336" width="220" height="46" rx="4"/>
+  <text class="hs" x="320.0" y="360" text-anchor="middle">Input: one stamp</text>
+  <text class="lab" x="320.0" y="379" text-anchor="middle">a signature by the stamp's key</text>
+  <rect class="pbox" x="430" y="336" width="498" height="46" rx="4"/>
+  <text class="hs" x="679.0" y="360" text-anchor="middle">Output: record key, the record, a signature over it</text>
+  <text class="lab" x="679.0" y="379" text-anchor="middle">anyone can check both signatures from block headers</text>
+  <path class="dash" d="M32 404 H928"/>
+  <text class="hs" x="32" y="440">On a link</text>
+  <text class="lab" x="32" y="457">to one gateway</text>
+  <rect class="len" x="210" y="418" width="80" height="46" rx="4"/>
+  <text class="hs" x="250.0" y="442" text-anchor="middle">Length</text>
+  <text class="lab" x="250.0" y="461" text-anchor="middle">4 B</text>
+  <rect class="node" x="290" y="418" width="60" height="46" rx="4"/>
+  <text class="hs" x="320.0" y="442" text-anchor="middle">Kind</text>
+  <text class="lab" x="320.0" y="461" text-anchor="middle">1 B</text>
+  <rect class="pbox" x="350" y="418" width="300" height="46" rx="4"/>
+  <text class="hs" x="500.0" y="442" text-anchor="middle">Carrier</text>
+  <text class="lab" x="500.0" y="461" text-anchor="middle">its sheet is sent once, before it</text>
+  <text class="lab" x="666" y="440">in a TCP stream to the peer's locator;</text>
+  <text class="lab" x="666" y="457">TCP cuts it into segments</text>
+  <text class="hs" x="32" y="510">On the topic</text>
+  <text class="lab" x="32" y="527">to every member</text>
+  <rect class="node" x="210" y="488" width="140" height="46" rx="4"/>
+  <text class="hs" x="280.0" y="512" text-anchor="middle">Object frame</text>
+  <text class="lab" x="280.0" y="531" text-anchor="middle">chapter 6</text>
+  <rect class="pbox" x="350" y="488" width="300" height="46" rx="4"/>
+  <text class="hs" x="500.0" y="512" text-anchor="middle">BEEF object: the carrier</text>
+  <text class="lab" x="500.0" y="531" text-anchor="middle">with its sheet, or the sheet's txid</text>
+  <text class="lab" x="666" y="510">in UDP to the network's group;</text>
+  <text class="lab" x="666" y="527">fragmented when it is large</text>
+</svg>

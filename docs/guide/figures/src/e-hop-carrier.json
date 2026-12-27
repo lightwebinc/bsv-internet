@@ -1,0 +1,57 @@
+{
+ "title": "Hop carrier",
+ "spec": "document E 3.10",
+ "desc": "The 110-byte header of a hop carrier: version, hop limit, the origin, destination and previous keys, the stream number and the frame kind, followed by one frame of the end-to-end link.",
+ "fields": [
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Hop",
+   "size": 1,
+   "kind": "route",
+   "short": "Hop"
+  },
+  {
+   "name": "Origin",
+   "size": 33,
+   "kind": "id",
+   "note": "the gateway the stream is from"
+  },
+  {
+   "name": "Destination",
+   "size": 33,
+   "kind": "id",
+   "note": "the gateway it is for"
+  },
+  {
+   "name": "Previous",
+   "size": 33,
+   "kind": "id",
+   "note": "who sent it to the station now sending"
+  },
+  {
+   "name": "Stream",
+   "size": 8,
+   "kind": "route",
+   "note": "not zero"
+  },
+  {
+   "name": "Kind",
+   "size": 1,
+   "kind": "route",
+   "short": "Kind"
+  },
+  {
+   "name": "Object",
+   "size": 0,
+   "kind": "proof",
+   "span": "1 or more bytes",
+   "note": "a sheet, a carrier, or a 32-byte sheet request: checked from headers, never opened"
+  }
+ ],
+ "total": 110
+}

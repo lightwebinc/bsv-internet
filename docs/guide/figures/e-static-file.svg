@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 607" width="960" height="607" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The static file: envelope and table (document E 3.8)</title>
+  <desc id="d">A static file is a signed envelope of five keys around a table of seven keys. The table lists member grants and route records for one network.</desc>
+  <style>
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 13.5px; font-weight: 650; fill: #eef1f7; }
+    .k { font-size: 13px; font-weight: 650; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .s { font-size: 11.5px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .col { font-size: 11px; fill: #7d8799; }
+    .grp { font-size: 12.5px; font-weight: 650; fill: #b4bccb; }
+  </style>
+  <rect width="960" height="607" fill="#000000"/>
+  <text class="hd" x="32" y="34">The static file: envelope and table (document E 3.8)</text>
+  <text class="lab" x="32" y="56">deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; at most 1 MiB; nesting at most 16</text>
+  <text class="col" x="44" y="82">Key</text><text class="col" x="108" y="82">Field</text><text class="col" x="304" y="82">Type</text><text class="col" x="474" y="82">Rule</text>
+    <text class="grp" x="32" y="111">Envelope (the same envelope carries every record of chapter 12)</text>
+  <rect x="32" y="120" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
+  <path d="M96 120 v30 M292 120 v30 M462 120 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="140" text-anchor="middle">0</text>
+  <text class="h" x="108" y="140">magic</text>
+  <text class="s" x="304" y="140">bytes 4</text>
+  <text class="s" x="474" y="140">gwf 0x01</text>
+  <rect x="32" y="150" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 150 v30 M292 150 v30 M462 150 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="170" text-anchor="middle">1</text>
+  <text class="h" x="108" y="170">kind</text>
+  <text class="s" x="304" y="170">uint</text>
+  <text class="s" x="474" y="170">1 a table; 2 to 6 single records</text>
+  <rect x="32" y="180" width="896" height="30" fill="#101216" stroke="#6b7280" stroke-width="1.5"/>
+  <path d="M96 180 v30 M292 180 v30 M462 180 v30" stroke="#6b7280" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="200" text-anchor="middle">2</text>
+  <text class="h" x="108" y="200">body</text>
+  <text class="s" x="304" y="200">bytes 1+</text>
+  <text class="s" x="474" y="200">the table below, encoded</text>
+  <rect x="32" y="210" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 210 v30 M292 210 v30 M462 210 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="230" text-anchor="middle">3</text>
+  <text class="h" x="108" y="230">signer</text>
+  <text class="s" x="304" y="230">bytes 33</text>
+  <text class="s" x="474" y="230">the owner's identity key</text>
+  <rect x="32" y="240" width="896" height="45" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/>
+  <path d="M96 240 v45 M292 240 v45 M462 240 v45" stroke="#e0a53a" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="260" text-anchor="middle">4</text>
+  <text class="h" x="108" y="260">signature</text>
+  <text class="s" x="304" y="260">DER, 8 to 72 bytes</text>
+  <text class="s" x="474" y="260">by the signer's "grants" child key, over SHA-256 of magic, kind (2 bytes)</text>
+  <text class="s" x="474" y="275">and body</text>
+  <text class="grp" x="32" y="304">Table (envelope kind 1)</text>
+  <rect x="32" y="313" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
+  <path d="M96 313 v30 M292 313 v30 M462 313 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="333" text-anchor="middle">0</text>
+  <text class="h" x="108" y="333">magic</text>
+  <text class="s" x="304" y="333">bytes 4</text>
+  <text class="s" x="474" y="333">gwt 0x01</text>
+  <rect x="32" y="343" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 343 v30 M292 343 v30 M462 343 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="363" text-anchor="middle">1</text>
+  <text class="h" x="108" y="363">network</text>
+  <text class="s" x="304" y="363">bytes 32</text>
+  <text class="s" x="474" y="363">the TopicID</text>
+  <rect x="32" y="373" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M96 373 v30 M292 373 v30 M462 373 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="393" text-anchor="middle">2</text>
+  <text class="h" x="108" y="393">sequence</text>
+  <text class="s" x="304" y="393">uint</text>
+  <text class="s" x="474" y="393">1 or more; a gateway refuses one below the highest it took</text>
+  <rect x="32" y="403" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M96 403 v30 M292 403 v30 M462 403 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="423" text-anchor="middle">3</text>
+  <text class="h" x="108" y="423">issued</text>
+  <text class="s" x="304" y="423">uint</text>
+  <text class="s" x="474" y="423">Unix seconds; no more than five minutes ahead of the clock</text>
+  <rect x="32" y="433" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M96 433 v30 M292 433 v30 M462 433 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="453" text-anchor="middle">4</text>
+  <text class="h" x="108" y="453">expiry</text>
+  <text class="s" x="304" y="453">uint</text>
+  <text class="s" x="474" y="453">Unix seconds, after issued; no slack</text>
+  <rect x="32" y="463" width="896" height="30" fill="#101216" stroke="#6b7280" stroke-width="1.5"/>
+  <path d="M96 463 v30 M292 463 v30 M462 463 v30" stroke="#6b7280" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="483" text-anchor="middle">5</text>
+  <text class="h" x="108" y="483">grants</text>
+  <text class="s" x="304" y="483">list, 0 to 1,024</text>
+  <text class="s" x="474" y="483">member grants as nested maps, in ascending order of their encodings</text>
+  <rect x="32" y="493" width="896" height="30" fill="#101216" stroke="#6b7280" stroke-width="1.5"/>
+  <path d="M96 493 v30 M292 493 v30 M462 493 v30" stroke="#6b7280" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="513" text-anchor="middle">6</text>
+  <text class="h" x="108" y="513">routes</text>
+  <text class="s" x="304" y="513">list, 0 to 1,024</text>
+  <text class="s" x="474" y="513">route records as nested maps, in ascending order of their encodings</text>
+  <rect x="32" y="541" width="16" height="16" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/><text class="lab" x="56" y="554">fixed value or reserved</text><rect x="237" y="541" width="16" height="16" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="261" y="554">read to forward</text><rect x="386" y="541" width="16" height="16" fill="#101216" stroke="#6b7280" stroke-width="1.5"/><text class="lab" x="410" y="554">payload</text><rect x="479" y="541" width="16" height="16" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="503" y="554">names an object or a party</text><rect x="705" y="541" width="16" height="16" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/><text class="lab" x="729" y="554">proof: provenance</text><rect x="32" y="567" width="16" height="16" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/><text class="lab" x="56" y="580">length, count or time</text>
+</svg>

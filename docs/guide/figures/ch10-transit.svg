@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">A batch across a transit station</title>
+  <desc id="d">Gateway A reaches gateway B through a transit station. The link between A and B is sealed end to end. Each of its frames rides a hop carrier on a hop link, first from A to the station and then from the station to B. The station checks the origin's stamp and signature, the hop limit, loops, its channel gate and its queues. It holds no key of the end-to-end link and reads no packet.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="440" fill="#000000"/>
+  <text class="hd" x="32" y="34">A batch across a transit station</text>
+  <rect class="node" x="40" y="150" width="200" height="76" rx="10"/>
+  <text class="h" x="140.0" y="174" text-anchor="middle">Gateway A</text>
+  <text class="s" x="140.0" y="193" text-anchor="middle">origin</text>
+  <text class="s" x="140.0" y="209" text-anchor="middle">hop limit 4</text>
+  <rect class="pbox" x="380" y="150" width="200" height="76" rx="10"/>
+  <text class="h" x="480.0" y="174" text-anchor="middle">Transit station</text>
+  <text class="s" x="480.0" y="193" text-anchor="middle">checks, counts, forwards</text>
+  <text class="s" x="480.0" y="209" text-anchor="middle">hop limit 3</text>
+  <rect class="node" x="720" y="150" width="200" height="76" rx="10"/>
+  <text class="h" x="820.0" y="174" text-anchor="middle">Gateway B</text>
+  <text class="s" x="820.0" y="193" text-anchor="middle">destination</text>
+  <text class="s" x="820.0" y="209" text-anchor="middle">checks in full</text>
+  <path class="plane" d="M240 188 H372" marker-end="url(#b)"/>
+  <path class="plane" d="M580 188 H712" marker-end="url(#b)"/>
+  <text class="lab" x="310" y="178" text-anchor="middle">hop link</text>
+  <text class="lab" x="650" y="178" text-anchor="middle">hop link</text>
+  <text class="lab" x="310" y="208" text-anchor="middle">sealed to this hop</text>
+  <text class="lab" x="650" y="208" text-anchor="middle">sealed to this hop</text>
+  <path class="seal" d="M140 150 V96 H820 V150"/>
+  <text class="gl" x="480" y="84" text-anchor="middle">the end-to-end link of A and B: sealed to one-time keys only A and B hold</text>
+  <text class="lab" x="480" y="116" text-anchor="middle">each of its frames (a sheet, a carrier, a sheet request) rides one hop carrier</text>
+  <rect class="box" x="40" y="260" width="270" height="150" rx="10"/>
+  <text class="h" x="54" y="284">At the origin</text>
+  <text class="s" x="54" y="303">Opens a hop link to the station</text>
+  <text class="s" x="54" y="319">named by the destination's via</text>
+  <text class="s" x="54" y="335">locator. Wraps each frame of the</text>
+  <text class="s" x="54" y="351">end-to-end link in a hop carrier:</text>
+  <text class="s" x="54" y="367">origin, destination, previous,</text>
+  <text class="s" x="54" y="383">stream, frame kind.</text>
+  <rect class="pbox" x="345" y="260" width="270" height="150" rx="10"/>
+  <text class="h" x="359" y="284">At the station</text>
+  <text class="s" x="359" y="303">The carrier's publisher is the origin;</text>
+  <text class="s" x="359" y="319">its stamp and signature verify.</text>
+  <text class="s" x="359" y="335">Hop limit above 1. No loop.</text>
+  <text class="s" x="359" y="351">The channel gate admits both</text>
+  <text class="s" x="359" y="367">neighbors; the meter has room.</text>
+  <text class="s" x="359" y="383">Never checks grants. Reads no packet.</text>
+  <rect class="box" x="650" y="260" width="270" height="150" rx="10"/>
+  <text class="h" x="664" y="284">At the destination</text>
+  <text class="s" x="664" y="303">The frame is for this gateway and</text>
+  <text class="s" x="664" y="319">from an origin that has a route here.</text>
+  <text class="s" x="664" y="335">Then the frame is treated as a</text>
+  <text class="s" x="664" y="351">frame of the direct link: every</text>
+  <text class="s" x="664" y="367">check of the batch, the grant and</text>
+  <text class="s" x="664" y="383">each packet.</text>
+</svg>

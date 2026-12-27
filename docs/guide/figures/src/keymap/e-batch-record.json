@@ -1,0 +1,103 @@
+{
+ "layout": "keymap",
+ "title": "The batch record",
+ "spec": "document E 3.2",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; at most 1 MiB",
+ "desc": "The ten keys of a batch record: magic, publisher, network, seq, sheet key, payload type, suite, key reference, body and created. The carrier signs the whole record; the body is sealed.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwr 0x02; another version is refused, not passed over",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "publisher",
+   "type": "bytes 33",
+   "rule": "the sending gateway's identity key, in its one canonical encoding",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the network's TopicID: SHA-256 of the data topic's name",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "seq",
+   "type": "uint",
+   "rule": "1 or more; never repeats for a publisher and network in one run. The nonce of the seal, and nothing else",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "sheet key",
+   "type": "bytes 16",
+   "rule": "what the stamp's key is derived from",
+   "kind": "proof"
+  },
+  {
+   "key": 5,
+   "name": "payload type",
+   "type": "uint 0 to 255",
+   "rule": "1 packets, 2 key offer, 3 handover, 4 probe, 5 hop carrier; 0 refused",
+   "kind": "route"
+  },
+  {
+   "key": 6,
+   "name": "suite",
+   "type": "uint 0 to 255",
+   "rule": "0 not sealed, 1 one-time keys (link), 2 period key (topic)",
+   "kind": "route"
+  },
+  {
+   "key": 7,
+   "name": "key reference",
+   "type": "bytes 0 to 64",
+   "rule": "49 bytes under suite 1, 20 under suite 2, empty under suite 0",
+   "kind": "route"
+  },
+  {
+   "key": 8,
+   "name": "body",
+   "type": "bytes 1+",
+   "rule": "the payload: sealed under suites 1 and 2",
+   "kind": "sealed"
+  },
+  {
+   "key": 9,
+   "name": "created",
+   "type": "uint",
+   "rule": "publisher clock, Unix microseconds; advisory, except on the first offer of a stream",
+   "kind": "len"
+  },
+  {
+   "key": "10",
+   "name": "probe interval",
+   "type": "uint, ms",
+   "rule": "on an offer's record only; a reader may ignore it",
+   "kind": "len",
+   "optional": true
+  },
+  {
+   "key": "11-63",
+   "name": "(later fields)",
+   "type": "any",
+   "rule": "kept, written back, ignored by a reader that does not know them",
+   "kind": "fixed",
+   "optional": true
+  },
+  {
+   "key": "64+",
+   "name": "(later fields)",
+   "type": "any",
+   "rule": "a reader that does not know one refuses the record",
+   "kind": "fixed",
+   "optional": true
+  }
+ ]
+}
