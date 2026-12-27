@@ -20,6 +20,10 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   network and peering records, transit stations, grants checked by stock
   routers, and borders to the Internet
 
+- [Vectors from a second generator](vectors.md): an independent reader
+  and generator for the formats of C, D, E and F, what it checks both
+  ways, and where the text was not enough
+
 ## Related specifications
 
 In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):

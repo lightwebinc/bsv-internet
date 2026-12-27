@@ -564,6 +564,11 @@ def _read_prefix(m, in_grant):
             raise Refused("field", "maximum length")
     elif in_grant:
         raise Refused("field", "a grant prefix without a maximum length")
+    if in_grant and length < (8 if fam == 1 else 16):
+        # A grant never holds a default prefix (document F section 11). The
+        # floor of /8 and /16 is the first implementation's (bvpc); the
+        # text of document F does not state it yet.
+        raise Refused("field", "a grant prefix shorter than the floor")
     net = ipaddress.ip_network((full, length))
     return net, m.get(4)
 
@@ -935,3 +940,203 @@ def sec_of_bits(bits):
 def leading_zero_bits(header):
     h = int.from_bytes(hash256(header), "little")
     return 256 - h.bit_length()
+
+
+# ------------------------------------------- document C: certified addresses
+
+CA_TAG, CAC, CAA = b"ca\x01", b"cac\x02", b"caa\x01"
+CA_INVOICE = invoice(1, "certified address", "registration")
+
+
+def read_certificate(b):
+    """Section 3.4. Step 0 of the checks: the certificate parses."""
+    def take(n):
+        nonlocal at
+        if at + n > len(b):
+            raise Refused("encoding", "cut short")
+        at += n
+        return b[at - n:at]
+
+    def var():
+        nonlocal at
+        if at >= len(b):
+            raise Refused("encoding", "cut short")
+        try:
+            n, at2 = read_varint(b, at)
+        except (IndexError, KeyError):
+            raise Refused("encoding", "cut short")
+        at = at2
+        if n > 4 << 20:
+            raise Refused("encoding", "a length past the bound")
+        return take(n)
+    at = 0
+    c = {}
+    if take(4) != CAC:
+        raise Refused("encoding", "magic or version")
+    c["modifier"], c["identity"], c["prefix"] = take(16), take(33), take(8)
+    try:
+        parse_pub(c["identity"])
+    except Refused:
+        raise Refused("encoding", "an identity that is not a key")
+    c["collision"] = take(1)[0]
+    c["header"] = take(80)
+    c["tx"], c["bump"] = var(), var()
+    c["index"], c["count"] = take(1)[0], take(1)[0]
+    n = take(1)[0]
+    if not 1 <= c["count"] <= 32 or c["index"] >= c["count"] or n > 5:
+        raise Refused("encoding", "modifier index, count or path length")
+    c["path"] = [take(32) for _ in range(n)]
+    n = take(1)[0]
+    if not 8 <= n <= 72:
+        raise Refused("encoding", "acceptance length")
+    c["acceptance"] = take(n)
+    if at != len(b):
+        raise Refused("encoding", "bytes after the last field")
+    try:
+        parse_der(c["acceptance"])
+    except Refused:
+        raise Refused("encoding", "an acceptance that is not strict DER with low S")
+    read_bump(c["bump"])
+    return c
+
+
+def read_bump(b):
+    """BRC-74. Returns (height, levels); a level maps offset to hash, to
+    None for a duplicate."""
+    try:
+        height, at = read_varint(b, 0)
+        tree = b[at]
+        at += 1
+        levels = []
+        for _ in range(tree):
+            n, at = read_varint(b, at)
+            level = {}
+            for _ in range(n):
+                off, at = read_varint(b, at)
+                flags = b[at]
+                at += 1
+                if flags & 1:
+                    level[off] = None
+                else:
+                    if at + 32 > len(b):
+                        raise Refused("encoding", "the proof is cut short")
+                    level[off] = b[at:at + 32]
+                    at += 32
+            levels.append(level)
+    except (IndexError, KeyError):
+        raise Refused("encoding", "the proof is cut short")
+    if at != len(b):
+        raise Refused("encoding", "bytes after the proof")
+    return height, levels
+
+
+def bump_root(levels, txid):
+    if not levels:
+        return txid
+    off = [o for o, h in levels[0].items() if h == txid]
+    if not off:
+        raise Refused("transaction proof", "the path is of another transaction")
+    off, cur = off[0], txid
+    for level in levels:
+        sib = off ^ 1
+        if sib not in level:
+            raise Refused("transaction proof", "a sibling is missing")
+        s = level[sib] if level[sib] is not None else cur
+        cur = hash256(s + cur) if off & 1 else hash256(cur + s)
+        off >>= 1
+    return cur
+
+
+def _registration(tx, key):
+    """The transaction's one registration: (vout, fields) (section 3.1)."""
+    found = []
+    for vout, (_, lock) in enumerate(tx["outs"]):
+        try:
+            ops = read_pushes(lock)
+        except (Refused, IndexError, struct.error):
+            continue
+        if ops and ops[0] == 0x6A:
+            continue
+        lock_before = (len(ops) >= 3 and isinstance(ops[0], bytes) and len(ops[0]) == 33 and ops[1] == 0xAC
+                       and ops[2] == CA_TAG)
+        lock_after = bool(ops) and ops[0] == CA_TAG
+        if not (lock_before or lock_after):
+            continue
+        f = ops[2:7]
+        exact = (lock_before and len(ops) == 10 and ops[7:] == [0x6D, 0x6D, 0x75]
+                 and all(isinstance(x, bytes) for x in f)
+                 and [len(x) for x in f[:4]] == [3, 32, 32, 8] and 8 <= len(f[4]) <= 72
+                 and lock == push(ops[0]) + b"\xac" + b"".join(push(x) for x in f) + b"\x6d\x6d\x75")
+        if not exact:
+            raise Refused("registration", "an output that claims the tag and is written another way")
+        found.append((vout, ops[0], f))
+    if len(found) != 1:
+        raise Refused("registration", "%d registrations" % len(found))
+    return found[0]
+
+
+def check_address(address, key, cert, header_at, rule="mainnet", test_bits=None):
+    """Document C section 4, steps 0 to 10, in order."""
+    import ipaddress
+    c = read_certificate(cert)                                             # 0
+    if c["collision"] > 2:                                                 # 1
+        raise Refused("collision count")
+    try:                                                                   # 2
+        addr = ipaddress.IPv6Address(address).packed
+    except ValueError:
+        raise Refused("prefix", "not an IPv6 address without a zone")
+    if "%" in address or addr[:8] != c["prefix"]:
+        raise Refused("prefix")
+    if key != c["identity"]:                                               # 3
+        raise Refused("key")
+    try:                                                                   # 4
+        tx = read_tx(c["tx"])
+    except (Refused, IndexError, KeyError, struct.error):
+        raise Refused("malformed")
+    vout, lock_key, f = _registration(tx, key)
+    if f[1] != sha256(key):
+        raise Refused("key")
+    if f[3] != c["prefix"]:
+        raise Refused("prefix")
+    reg = child_pub(key, ANYONE, CA_INVOICE)                               # 5
+    if lock_key != reg:
+        raise Refused("consent", "locked to another key")
+    try:
+        verify(reg, b"".join(f[:4]), f[4])
+    except Refused:
+        raise Refused("consent", "the field signature")
+    txid = hash256(c["tx"])
+    try:
+        verify(reg, CAA + txid + struct.pack("<I", vout), c["acceptance"])
+    except Refused:
+        raise Refused("acceptance")
+    height, levels = read_bump(c["bump"])                                  # 6
+    if bump_root(levels, txid) != c["header"][36:68]:
+        raise Refused("transaction proof")
+    if header_at(height) != c["header"]:                                   # 7
+        raise Refused("chain")
+    if audit_root(sha256(b"\x00" + c["modifier"]), c["index"], c["count"], c["path"]) != f[2]:   # 8
+        raise Refused("modifier proof")
+    check_work(c["header"], addr[8] >> 5, rule, test_bits)                 # 9
+    h1 = sha256(c["modifier"] + c["header"] + c["prefix"] + bytes([c["collision"]]) + c["tx"])[:8]
+    if bytes([h1[0] & 0x1C]) + h1[1:] != bytes([addr[8] & 0x1C]) + addr[9:]:   # 10
+        raise Refused("mismatch")
+    return c
+
+
+def check_work(header, sec, rule="mainnet", test_bits=None):
+    need = test_bits if rule == "test" else 16 * (sec + 2)
+    if leading_zero_bits(header) < need:
+        raise Refused("work")
+
+
+def derived_prefix(topic_id, subnet=None, root="fd00::/8", bits=40):
+    """Section 3.6: the root, then the TopicID's first bits. Version 1 is
+    fd00::/8 and 40 bits. Returns the /48 as 6 bytes, or a /64 as 8."""
+    import ipaddress
+    r = ipaddress.ip_network(root)
+    if r.prefixlen + bits != 48:
+        raise Refused("parameters", "the root and the network bits do not make a /48")
+    top = int.from_bytes(topic_id, "big") >> (256 - bits)
+    net = ((int(r.network_address) >> 80) | top).to_bytes(6, "big")
+    return net if subnet is None else net + struct.pack(">H", subnet)
