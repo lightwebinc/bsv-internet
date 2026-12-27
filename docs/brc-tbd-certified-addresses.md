@@ -38,7 +38,9 @@ its own proof, checkable from block headers alone.
 | A copy of the registration in a stranger's transaction | refused: the certificate carries the key's acceptance of its outpoint (section 3.2) |
 | Giving an address up | spending the registration output |
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ## 1. Terms
 
@@ -165,7 +167,7 @@ address      = prefix | interface id
 | Part | Rule |
 |---|---|
 | sec | floor(log2(difficulty) / 16), 0 to 7, from the header's bits, computed exactly. Below difficulty 1 is 0; exactly 2^16 is 1 |
-| Zone | an address with a zone is refused |
+| Zone | a checker MUST refuse an address with a zone |
 | Bits not covered | sec, u and g are not part of Hash1's comparison (as in RFC 3972), so one certificate fits up to 32 addresses that differ only there. The work rule reads sec from the address it is given, so claiming a higher sec asks for more work, never less |
 
 ### 3.6 The derived prefix
@@ -333,7 +335,7 @@ second, independent implementation reproduces.
 
 ## References
 
-- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 9162
+- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 8174, RFC 9162
 - [BRC-42](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md),
   [BRC-74](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
 - "IPv6 Bitcoin-Certified Addresses", IEEE FNWF 2023, arXiv 2311.15842

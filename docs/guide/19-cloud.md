@@ -558,7 +558,7 @@ receive side in the cluster.
 - BRC-129 (group addressing), BRC-124 and BRC-130 (frames and
   fragments), BRC-126 (repair), BRC-223 (topic interest) in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)
-- RFC 7348 (VXLAN), RFC 8926 (Geneve), RFC 8200 (IPv6), RFC 3810
+- RFC 7348 (VXLAN), RFC 8926 (Geneve), RFC 8200 (IPv6), RFC 9777
   (MLDv2), RFC 4607 (source-specific multicast), RFC 4786 (anycast
   services)
 - The public charts at

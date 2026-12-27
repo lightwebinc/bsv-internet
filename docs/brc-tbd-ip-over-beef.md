@@ -48,7 +48,9 @@ section 2, the carrier in section 3, the stamp proof in section 4); this
 document gives the gateway's profile of them (section 3.1). Records that are looked up, not read
 from a file, are document F.
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ## 1. Terms
 
@@ -536,7 +538,8 @@ of a network, so a batch that arrives on both is delivered once.
 
 ### 6.1 A packet from the site
 
-Checked in this order; the first failure drops it under its own counter.
+A gateway MUST check in this order and MUST drop the packet at the first
+failure, under that failure's own counter.
 
 | Step | Check | Refused as |
 |---|---|---|
@@ -571,7 +574,8 @@ the table, its own expiry, or the grant that covers it.
 ### 6.2 A packet from the network
 
 A batch that passed the checks of section 7 is opened, and each packet is
-checked on its own.
+checked on its own. A gateway MUST check in this order and MUST drop the
+packet, alone, at the first failure.
 
 | Step | Check | Refused as |
 |---|---|---|
@@ -651,8 +655,10 @@ framing ends the stream.
 
 ### 7.2 A batch on the topic
 
-The record is judged before the stamp: a copy shown under another name
-must leave the stamp unused, or anyone could spend a publisher's stamps.
+A receiver MUST run these checks in this order and stop at the first
+failure. The record is judged before the stamp: a copy shown under another
+name MUST leave the stamp unused, or anyone could spend a publisher's
+stamps.
 
 | Step | Check | Refused as |
 |---|---|---|
@@ -808,6 +814,6 @@ after the last gateway (packets leave as plain IPv6).
 
 ## References
 
-- RFC 2119, RFC 4443, RFC 5869, RFC 8949, RFC 9420
+- RFC 2119, RFC 4443, RFC 5869, RFC 8174, RFC 8949, RFC 9420
 - BRC-42, BRC-43, BRC-95, BRC-148, BRC-149, BRC-223
 - Documents A, C, D and F of this repository

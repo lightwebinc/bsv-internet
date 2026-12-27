@@ -57,7 +57,9 @@ set of vectors keep every implementation in agreement.
 | Stamp proof | the carrier, its sheet and the sheet's Merkle path, as one Atomic BEEF |
 | Identity | the minter's identity key, a compressed secp256k1 public key (33 bytes) |
 
-The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ## Specification
 
@@ -151,8 +153,8 @@ txid) around BEEF of either version (BRC-62 or BRC-96), holding
 the carrier as its subject, the sheet, and **the sheet's own Merkle path**
 (BRC-74): exactly two transactions and one Merkle path. The carrier carries
 no Merkle path: a carrier is never mined, so a path on it is forged. Both
-transactions are given whole: a transaction given by its txid only
-(BRC-96) is refused. A door SHOULD bound a proof's size; 1 MiB is the
+transactions MUST be given whole: a door MUST refuse a transaction given by
+its txid only (BRC-96). A door SHOULD bound a proof's size; 1 MiB is the
 reference bound.
 
 A **sheet object** is Atomic BEEF holding the sheet alone with its own Merkle
@@ -168,8 +170,8 @@ too old (REFUSED-STALE).
 
 ### 5. The check
 
-A door runs these checks in this order and stops at the first failure,
-reporting its code. Steps 1 to 7 are arithmetic. Step 8 asks the header
+A door MUST run these checks in this order and MUST stop at the first
+failure, reporting its code. Steps 1 to 7 are arithmetic. Step 8 asks the header
 source one question, so whatever can be got wrong cheaply is refused before
 it costs a lookup.
 
@@ -186,8 +188,8 @@ it costs a lookup.
 | 9 | The door's policy: the sheet's age below the tip and its confirmations | REFUSED-STALE |
 | 10 | The door's policy, where it has a view of spends: the stamp is unspent | REFUSED-RETRACTED |
 
-Step 1 has an order of its own, so that two doors report the same code for
-a proof with more than one fault:
+Step 1 has an order of its own, and a door MUST keep it, so that two doors
+report the same code for a proof with more than one fault:
 
 | # | Check within step 1 | Code on failure |
 |---|---|---|
@@ -218,8 +220,8 @@ need to know, how many transactions the block held: 8a and 8b together
 refuse a path that passes an inner node off as a transaction, which is the
 forgery a transaction count would otherwise guard against.
 
-A **different** carrier on a stamp the door has already recorded is refused
-only after step 8, with REFUSED-FORK: before its signature over the stamp is
+A **different** carrier on a stamp the door has already recorded MUST be
+refused only after step 8, with REFUSED-FORK: before its signature over the stamp is
 checked, it may be any observer's copy of a record with a signature of its
 own. REFUSED-FORK means the minter signed two carriers on one stamp.
 
@@ -248,8 +250,8 @@ may differ and a minter cannot dispute them.
 
 A door whose header sources report more than one tip refuses on age or
 confirmations only when every tip agrees the limit is broken. When the tips
-disagree it gives no verdict (ERROR): a lagging source must not refuse, and
-a lying one must not admit.
+disagree it MUST give no verdict (ERROR): a lagging source must not refuse,
+and a lying one must not admit.
 
 ### 7. Profiles
 
@@ -353,8 +355,8 @@ The ownership payload:
 | 40 | 33 | Identity: the owner |
 
 An **ownership proof** is a stamp proof whose carrier holds an ownership
-record and spends any stamp (tag `ti\x02`) of the sheet the payload names. It
-is checked in this order:
+record and spends any stamp (tag `ti\x02`) of the sheet the payload names. A
+checker MUST run these checks in this order and stop at the first failure:
 
 | # | Check | Code on failure |
 |---|---|---|
@@ -640,4 +642,4 @@ BRC-223 messages and extensions).
 - BRC-77: message signatures
 - BRC-100: wallet interface
 - BRC-223: topic interest
-- RFC 2119
+- RFC 2119, RFC 8174

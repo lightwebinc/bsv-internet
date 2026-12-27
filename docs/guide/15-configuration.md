@@ -786,6 +786,6 @@ Chapter 23, *Operating it*, turns these into alarms.
   [retry-endpoint](https://github.com/lightwebinc/retry-endpoint),
   [shard-manifest](https://github.com/lightwebinc/shard-manifest),
   [interest-relay](https://github.com/lightwebinc/interest-relay)
-- RFC 3678 (source filter socket interface), RFC 3810 (MLDv2), RFC 4541
+- RFC 3678 (source filter socket interface), RFC 9777 (MLDv2), RFC 4541
   (snooping switches), RFC 4604 and RFC 4607 (source-specific
   multicast), RFC 7761 (PIM sparse mode)

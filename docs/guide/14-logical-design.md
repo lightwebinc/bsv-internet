@@ -442,6 +442,6 @@ tree by sequence numbers alone. Watch for silence as well as for gaps
 - BRC-129 (group addressing), BRC-126 (repair and beacons), BRC-139
   (shard manifest), BRC-148 (planes), BRC-223 (topic interest), in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)
-- RFC 3810 (MLDv2), RFC 4604 and RFC 4607 (source-specific multicast),
+- RFC 9777 (MLDv2), RFC 4604 and RFC 4607 (source-specific multicast),
   RFC 7761 (PIM sparse mode), RFC 8815 (any-source multicast between
   domains), RFC 4541 (snooping switches), RFC 7346 (multicast scopes)

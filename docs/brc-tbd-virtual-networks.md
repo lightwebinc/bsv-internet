@@ -48,7 +48,9 @@ This BRC is licensed under the Apache License 2.0.
 
 There is no registry, resolver or coordinator.
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ## 1. Terms
 
@@ -80,7 +82,7 @@ Every record is a deterministic CBOR map with unsigned integer keys
 
 | Rule | Effect |
 |---|---|
-| One encoding | anything that is not the exact deterministic encoding is refused |
+| One encoding | a reader MUST refuse anything that is not the exact deterministic encoding |
 | Bounds first | a record's size is checked before decoding |
 | Unknown keys | a key above the last defined and below 64 is kept, ignored and written back; 64 or above refuses the record |
 | Lists | ascending by element encoding, no element twice. Each element is encoded on its own and the encodings are compared as byte strings, byte by byte, a prefix before what it is a prefix of (not shorter first) |
@@ -327,7 +329,8 @@ nothing.
 ## 4. Checks, in order
 
 One check serves every holder: the overlay host before it admits a record,
-the client on every carrier a host answers, and the gateway.
+the client on every carrier a host answers, and the gateway. Each MUST run
+it in this order and MUST refuse the record at the first failure.
 
 | Step | Check | Refused as |
 |---|---|---|
@@ -437,7 +440,9 @@ second. A tenant that fails stops alone.
 | Not transitive | a border never passes a destination the far network imports from a third |
 | Topic traffic | never crosses |
 
-A packet crossing from X to Y, after the batch is checked and opened:
+A packet crossing from X to Y, after the batch is checked and opened. A
+border MUST run these checks in this order and MUST drop the packet at the
+first failure:
 
 | Step | Check | Counted |
 |---|---|---|
@@ -580,6 +585,6 @@ independent generator.
 
 ## References
 
-- RFC 2119, RFC 6811, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
+- RFC 2119, RFC 6811, RFC 8174, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
 - BRC-42, BRC-43, BRC-223
 - Documents A, C, D and E of this repository

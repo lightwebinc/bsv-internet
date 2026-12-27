@@ -44,7 +44,9 @@ This BRC is licensed under the Apache License 2.0.
 Prices, rates and terms between parties are outside this document: the
 contract pins a rate schedule by hash only.
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ## 1. Terms
 

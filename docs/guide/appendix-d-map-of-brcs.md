@@ -75,5 +75,6 @@ and the independent test vectors are described in
 ## D.5 Internet standards
 
 The RFCs each chapter draws on are listed at the end of that chapter. One
-note applies to several: MLDv2 is cited as RFC 3810 throughout; RFC 9777
-now obsoletes it, with the same protocol.
+note applies to several: MLDv2 is cited as RFC 9777, which obsoleted
+RFC 3810 in March 2025 with the same protocol. Older equipment manuals
+still give the old number.
