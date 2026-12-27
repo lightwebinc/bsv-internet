@@ -254,8 +254,9 @@ higher ones. An endpoint can also pass a miss on to an upstream endpoint
 itself, once, so that the listener need not know the upstream exists.
 
 **Reach.** A retry endpoint's beacons and multicast repairs, and a
-manifest sender's manifests, are sent with a hop limit of 1: they stay
-on the sender's segment. Unicast NACKs and unicast repairs cross
+manifest sender's manifests, are sent with a hop limit of 1 unless it is
+raised (`-egress-hoplimit`, Chapter 15): by default they stay on the
+sender's segment. Unicast NACKs and unicast repairs cross
 routers. So every segment with listeners needs an endpoint whose
 beacons it can hear, or listeners with a configured endpoint list.
 

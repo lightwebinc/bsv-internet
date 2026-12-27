@@ -329,10 +329,12 @@ A proxy must emit with a hop limit greater than 1 to cross `r1`. The
 default is 1, which never leaves the segment. Section 15.5 sets it.
 
 The retry endpoints and the manifest sender are multicast sources too,
-of beacons, multicast repairs and manifests. **They have no hop limit
-setting and send with the system default of 1**, so what they send to a
-group stays on their own segment. That is why this plan puts them on
-the receivers' segment. NACKs and unicast repair answers are ordinary
+of beacons, multicast repairs and manifests. **Their hop limit is 1
+unless set**, so by default what they send to a group stays on their own
+segment, and this plan puts them on the receivers' segment. Both daemons
+take `-egress-hoplimit`, as the proxy does, to cross routers; releases
+from before that setting existed always send with 1, so check `-h` on
+the build you run. NACKs and unicast repair answers are ordinary
 unicast and cross routers freely.
 
 ## 15.4 A switch, in any language
@@ -516,7 +518,7 @@ be changed by the flag named.
 | Port | Transport | What | Set by |
 |---|---|---|---|
 | 9001 | UDP, multicast | frames on every shard and service group; shard manifests on the beacon group | proxy `-egress-port`, listener `-listen-port`, retry endpoint `-listen-port` and `-egress-port`, manifest `-port` |
-| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | fixed in the retry endpoint; a listener's `-beacon-port` must match it |
+| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | retry endpoint `-beacon-port` and listener `-beacon-port`, which must match (older retry endpoint builds fix it at 9300) |
 | 9300 | UDP, unicast | NACKs to a retry endpoint, and its answers | retry endpoint `-nack-port`; announced in each beacon |
 
 ### Submitting to a proxy
