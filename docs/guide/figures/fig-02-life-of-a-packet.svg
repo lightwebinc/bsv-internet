@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Life of a packet</title>
+  <desc id="d">Host A sends plain IPv6 to its site gateway. The gateway checks that the source is inside its grant, puts the packet in a batch, seals it, signs it and spends one stamp. The batch crosses any IP network, or a transit station, which can prove who sent it but cannot read it. Gateway B checks the stamp and signature from block headers, checks that the sender was granted the source, opens the batch and delivers plain IPv6 to host B.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="420" fill="#000000"/>
+  <rect class="box" x="20" y="80" width="100" height="110" rx="10"/>
+  <text class="h" x="34" y="104">Host A</text>
+  <text class="s" x="34" y="123">plain IPv6</text>
+  <rect class="node" x="160" y="80" width="200" height="110" rx="10"/>
+  <text class="h" x="174" y="104">Gateway A</text>
+  <text class="s" x="174" y="123">1  source inside my grant?</text>
+  <text class="s" x="174" y="140">2  batch, seal, sign</text>
+  <text class="s" x="174" y="157">3  spend one stamp</text>
+  <rect class="box" x="400" y="80" width="160" height="110" rx="10"/>
+  <text class="h" x="414" y="104">In between</text>
+  <text class="s" x="414" y="123">any IP network,</text>
+  <text class="s" x="414" y="140">or a transit station</text>
+  <rect class="node" x="600" y="80" width="200" height="110" rx="10"/>
+  <text class="h" x="614" y="104">Gateway B</text>
+  <text class="s" x="614" y="123">4  stamp and signature</text>
+  <text class="s" x="614" y="140">5  sender granted source?</text>
+  <text class="s" x="614" y="157">6  open, deliver</text>
+  <rect class="box" x="840" y="80" width="100" height="110" rx="10"/>
+  <text class="h" x="854" y="104">Host B</text>
+  <text class="s" x="854" y="123">plain IPv6</text>
+  <path class="line" d="M120 135 L158 135" marker-end="url(#a)"/>
+  <path class="gline" d="M360 135 L398 135" marker-end="url(#g)"/>
+  <path class="gline" d="M560 135 L598 135" marker-end="url(#g)"/>
+  <path class="line" d="M800 135 L838 135" marker-end="url(#a)"/>
+  <text class="pl" x="480" y="60" text-anchor="middle">can prove who sent it</text>
+  <text class="gl" x="480" y="212" text-anchor="middle">cannot read it</text>
+  <text class="hd" x="160" y="250">What crosses the middle</text>
+  <rect class="proof" x="160" y="264" width="640" height="130" rx="10"/>
+  <text class="h" x="176" y="288">Carrier: a transaction that spends one stamp of the sender's mined sheet</text>
+  <rect class="node" x="176" y="302" width="290" height="76" rx="10"/>
+  <text class="h" x="190" y="326">Signed record</text>
+  <text class="s" x="190" y="346">sender's key, network, sequence,</text>
+  <text class="s" x="190" y="363">how the body is sealed</text>
+  <rect class="seal" x="482" y="302" width="302" height="76" rx="10"/>
+  <text class="h" x="496" y="326">Body, sealed</text>
+  <text class="s" x="496" y="346">1 to 256 IPv6 packets,</text>
+  <text class="s" x="496" y="363">readable only by gateway B</text>
+  <text class="pl" x="820" y="300">amber:</text>
+  <text class="pl" x="820" y="316">provable</text>
+  <text class="gl" x="820" y="346">green:</text>
+  <text class="gl" x="820" y="362">sealed</text>
+</svg>
