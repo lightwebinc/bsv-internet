@@ -5,8 +5,9 @@ Every document here is a draft, unpublished. No BRC number is assigned.
 ## Documents
 
 - **[DESIGN.md](../DESIGN.md)**: the overview of the set, in reading order
-- [Document A (held)](brc-tbd-held-document-a.md): who answers for the
-  traffic. Held; the outward properties the other documents use are listed
+- [A: Internet Postage](brc-tbd-internet-postage.md): who answers for the
+  traffic. The sheet, the stamp, the carrier, a door's check in order, and
+  the topic interest profiles (bought topics, host stamps, provable topics)
 - [C: Certified Addresses on BSV](brc-tbd-certified-addresses.md): an
   IPv6 address only one key can claim, proven by a mined registration;
   network prefixes derived from a network's name
@@ -36,5 +37,5 @@ In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):
 
 | Implementation | Covers |
 |---|---|
-| [bcommon](https://github.com/lightwebinc/bcommon) | certified addresses (package `bca`) and shared encodings |
+| [bcommon](https://github.com/lightwebinc/bcommon) | Internet Postage (packages `postage`, `door`, `carrier`, `mint`), certified addresses (package `bca`) and shared encodings |
 | [bvpc](https://github.com/lightwebinc/bvpc) | virtual network records, checks, lookup service and command line |

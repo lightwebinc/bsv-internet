@@ -18,7 +18,7 @@ alone, with no server to ask.
 
 | A station asks | The answer | Document |
 |---|---|---|
-| Does someone answer for this? | a stamp from a mined sheet, spent by a signed carrier | A (held) |
+| Does someone answer for this? | a stamp from a mined sheet, used by a signed carrier | A |
 | Who asked for it? | topic interest | BRC-223 |
 | Is the source address really the sender's? | a certified address | C |
 | How do IP packets ride in these objects? | the batch record and its checks | E |
@@ -34,7 +34,7 @@ certified address, its network names and its channel deposit.
 |---|---|---|
 | 1 | BRC-129 to 135, 139, 142 to 144, 148, 149 ([bsv-multicast](https://github.com/lightwebinc/bsv-multicast)) | a network that moves numbered, loss-free objects to many receivers |
 | 2 | BRC-223 | a receiver says which topics it wants |
-| 3 | A (held) | a sender shows it answers for its traffic |
+| 3 | [A: Internet Postage](docs/brc-tbd-internet-postage.md) | a sender shows it answers for its traffic: stamps, by default paid to oneself and taken back |
 | 4 | [C: Certified addresses](docs/brc-tbd-certified-addresses.md) | an address is provably its owner's, and a network prefix follows from its name |
 | 5 | [E: IP over BEEF](docs/brc-tbd-ip-over-beef.md) | IP packets ride inside carriers, sealed, checked in a fixed order, forwarded with proof across stations |
 | 6 | [D: Payment channel](docs/brc-tbd-payment-channel.md) | carrying is paid as it is metered: prepaid, or both ways with the difference settled |
@@ -87,6 +87,6 @@ Example addresses in every document use the documentation ranges
 
 Every document is a draft and unpublished. Nothing is frozen. Open
 implementations: [bcommon](https://github.com/lightwebinc/bcommon)
-(certified addresses) and [bvpc](https://github.com/lightwebinc/bvpc)
+(Internet Postage, certified addresses) and [bvpc](https://github.com/lightwebinc/bvpc)
 (virtual network records). No document yet has a second, independent
 implementation.

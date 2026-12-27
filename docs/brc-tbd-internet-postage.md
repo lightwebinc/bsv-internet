@@ -1,0 +1,573 @@
+# BRC draft: Internet Postage
+
+Lightweb Inc.
+
+> **Status:** draft, unpublished. No BRC number is assigned. Document A of
+> the set in [DESIGN.md](../DESIGN.md).
+
+## Abstract
+
+A **stamp** is one output of a mined transaction, the **sheet**, locked to a
+key its minter derives. A minter uses a stamp by signing for it, and a
+**door**, the party that checks the stamp, needs only block headers to show
+that the sheet was mined, that the stamp is the minter's, and that the
+minter signed for this use.
+
+Postage is three things: a stamp, a use of it, and a check. This BRC
+specifies one form of use in full, the **carrier**: a transaction that
+spends the stamp, can never be mined, and holds one signed record naming
+what the stamp is for. In this form, which is the default, a stamp is paid
+to oneself: the coin never moves when the stamp is used, and the minter
+takes it back by spending its stamps when done. Other forms of use, a stamp
+that is spent on chain and a stamp that pays the door, fit the same stamp
+and the same check and are left room in section 10.
+
+It specifies the stamp, the carrier, the proof a door is handed, one order
+of checks with one set of refusal codes, and three profiles for topic
+interest (BRC-223): a stamp that buys a topic at one door, an open stamp a
+host shows as evidence that it wants a topic, and an ownership proof for a
+topic whose name is derived from a sheet. It also specifies how these travel
+in BRC-223 wire version 1, in the code points that version reserves for
+admission by proof.
+
+## Motivation
+
+A party that answers requests from strangers needs a cost on each request
+that cannot be faked, a key to hold responsible, and no account or service
+in the middle. Work-based postage gives the first and nothing back. Paid
+requests give the first but pay the receiver, who must then be online and
+known. A stamp gives a cost in committed coin, checked from block headers
+alone, and by default the coin returns to the minter.
+
+The mechanism was in use in several applications before it was written down,
+and the copies had begun to differ. One definition, one check order and one
+set of vectors keep every implementation in agreement.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Sheet | a mined transaction whose outputs include stamps |
+| Stamp | one output of a sheet, locked to a key its minter's identity derives, with a profile's tag |
+| Carrier | the default form of use: a transaction that spends one stamp, can never be mined, and holds one signed record |
+| Record | the carrier's output: a key, the payload, and a signature over the payload |
+| Payload | what the carrier says: its profile's fixed layout |
+| Door | whoever checks a stamp before acting on it |
+| Profile | what makes a stamp an application's: the derivations, the stamp's tag, the payload's layout |
+| Stamp proof | the carrier, its sheet and the sheet's Merkle path, as one Atomic BEEF |
+| Identity | the minter's identity key, a compressed secp256k1 public key (33 bytes) |
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+## Specification
+
+### 1. Keys
+
+Every key in this BRC is derived as BRC-42 specifies, from the identity,
+under a BRC-43 invoice of a protocol, a key id and a counterparty. All three
+profiles use the protocol `[2, "topic interest"]` (security level 2). The
+counterparty is a door's key where a stamp is made out to that door, and
+"anyone" otherwise, so that anyone holding the identity recomputes the key.
+
+### 2. The stamp
+
+A stamp's locking script is, in canonical encoding only:
+
+```text
+<key> OP_CHECKSIG <tag> OP_DROP
+```
+
+- `key` is a 33-byte compressed key derived from the identity under the
+  profile's stamp derivation (section 6). Its key id is the sheet key id
+  that the payload names, written as 32 lowercase hex digits.
+- `tag` is the profile's tag, as a minimal push. All three profiles in this
+  BRC use `ti\x02` (hex `746902`).
+- The face value is the output's satoshis. This BRC sets no value; a door
+  MAY set a floor.
+
+A sheet MAY hold other outputs, such as change, beside its stamps. A sheet
+holds at most 1,023 stamps, its change outputs aside, so that one transaction
+of at most 1,024 inputs (the stamps and one fee input) can sweep them all.
+
+### 3. The carrier
+
+A carrier MUST have:
+
+| Field | Rule |
+|---|---|
+| Inputs | exactly one, spending a stamp; sequence 0; unlocking script one canonical signature (below) |
+| Lock time | exactly 4102444800 (2100-01-01T00:00:00Z) |
+| Outputs | exactly one: the record, in the canonical form below |
+| Fee | zero: the record holds the stamp's whole value |
+
+The unlocking script is **canonical** when it is exactly one push with a
+one-byte opcode from 1 to 75 (no PUSHDATA opcode) and nothing after it, and
+the pushed bytes are a strict DER ECDSA signature (BIP 66) with R from 1 to
+n-1 and a low S (S at most n/2), followed by the sighash byte 0x41
+(SIGHASH_ALL with FORKID) exactly.
+
+With a lock time in 2100 and an input that is not final, a carrier cannot be
+mined before then. A door MUST refuse a carrier that breaks any rule above.
+
+The record's locking script is, in canonical encoding only:
+
+```text
+<key> OP_CHECKSIG <payload> <signature> OP_2DROP
+```
+
+- `key` is derived from the identity under the profile's record derivation
+  (counterparty "anyone").
+- `signature` is a DER ECDSA signature by `key` over SHA-256 of the payload,
+  as a BRC-100 wallet's `createSignature` makes it over those bytes. Its S
+  value is not required to be low.
+- Every push is minimal.
+
+A carrier is about 300 bytes.
+
+### 4. The stamp proof
+
+A stamp proof is Atomic BEEF (BRC-95, BRC-62; prefix 0x01010101) holding
+the carrier as its subject, the sheet, and **the sheet's own Merkle path**
+(BRC-74): exactly two transactions and one Merkle path. The carrier carries
+no Merkle path: a carrier is never mined, so a path on it is forged. A door SHOULD
+bound a proof's size; 1 MiB is the reference bound.
+
+A **sheet object** is Atomic BEEF holding the sheet alone with its own Merkle
+path: exactly one transaction and one Merkle path. A door checks it once,
+with steps 1, 7 (the record's floor height), 8 and 9 of section 5, and
+refuses a sheet that holds no stamp of the profile (REFUSED-DECODE) or none
+at or above its floor (REFUSED-VALUE). A door that has checked a sheet
+object holds it. From then on the carrier alone is enough: it names the
+sheet by the outpoint it spends, and the door checks it against the sheet it
+holds with no root lookup. Where the door limits age or confirmations it
+asks its header source for the tip, and refuses a held sheet that has grown
+too old (REFUSED-STALE).
+
+### 5. The check
+
+A door runs these checks in this order and stops at the first failure,
+reporting its code. Steps 1 to 7 are arithmetic. Step 8 asks the header
+source one question, so whatever can be got wrong cheaply is refused before
+it costs a lookup.
+
+| # | Check | Code on failure |
+|---|---|---|
+| 1 | The bytes are within bounds and parse as a stamp proof (section 4); the carrier spends an output the sheet has, its fee is zero, and its one output is a record of the profile. A carrier with a Merkle path, a sheet missing, or a sheet with no path of its own is REFUSED-BUMP | REFUSED-DECODE, REFUSED-BUMP |
+| 2 | The carrier cannot be mined (section 3) | REFUSED-MINEABLE |
+| 3 | Its input is unlocked by exactly one canonical signature | REFUSED-UNLOCKING |
+| 4 | The payload obeys its profile's layout | REFUSED-DECODE |
+| 5 | The record's key is the one the payload's identity derives, and the signature over the payload verifies under it | REFUSED-KEY-DERIVE, REFUSED-SIG |
+| 6 | The spent output is a stamp with the profile's tag, and its key is the one the same identity derives under the stamp derivation; where the door's policy requires a stamp made out to it, under the door as counterparty | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-UNBOUND |
+| 7 | The door's policy, by arithmetic: the face value is at least its floor; the sheet is not below the height from which the door's record of stamps used was cleared; the same carrier was not used here before | REFUSED-VALUE, REFUSED-STALE, REFUSED-REPLAY |
+| 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height. The path check MUST refuse the known forgeries of a Merkle path (a 64-byte transaction; a path of the wrong height) | REFUSED-SIG, REFUSED-BUMP |
+| 9 | The door's policy: the sheet's age below the tip and its confirmations | REFUSED-STALE |
+| 10 | The door's policy, where it has a view of spends: the stamp is unspent | REFUSED-RETRACTED |
+
+A **different** carrier on a stamp the door has already recorded is refused
+only after step 8, with REFUSED-FORK: before its signature over the stamp is
+checked, it may be any observer's copy of a record with a signature of its
+own. REFUSED-FORK means the minter signed two carriers on one stamp.
+
+A door that keeps a record of stamps used adds the stamp to it after step
+10, checking again under its lock for another carrier (REFUSED-FORK) and
+for the record's floor height (REFUSED-STALE), so two proofs on one stamp
+checked at once cannot both pass.
+
+ERROR is no verdict: the header source, the spend view or the door's own
+wallet could not answer. A door MUST NOT treat ERROR as a refusal of the
+stamp.
+
+### 6. The door's policy
+
+Nothing minted holds these. They are each door's own choice, so two doors
+may differ and a minter cannot dispute them.
+
+| Knob | Meaning |
+|---|---|
+| Floor | a stamp's least face value, in satoshis |
+| Made out | the stamp must be derived with this door as counterparty, and is worth nothing at any other door |
+| Record of stamps used | one carrier per stamp at this door |
+| Max age | the sheet lies no more than this many blocks below the tip |
+| Min confirmations | the sheet has at least this many confirmations; the block that mined it is the first |
+| Spends | a view of spends: the stamp must be unspent, or spent by this carrier |
+
+A door whose header sources report more than one tip refuses on age or
+confirmations only when every tip agrees the limit is broken. When the tips
+disagree it gives no verdict (ERROR): a lagging source must not refuse, and
+a lying one must not admit.
+
+### 7. Profiles
+
+A profile is frozen at its first mint: its derivations are hashed into every
+key. Each payload starts with a three-byte magic, `ti` and a letter, then a
+version byte, then fixed fields. Integers are big-endian. Keys are 33-byte
+compressed keys and MUST parse as points on the curve.
+
+| Profile | Magic | Length | Record key id | Stamp counterparty | Checked by |
+|---|---|---|---|---|---|
+| Interest (a stamp that buys a topic at one door) | `tir` 1 | 122 | `record` | the door | the door it is made out to |
+| Host (an open stamp: evidence a host wants a topic) | `tih` 1 | 89 | `host` | anyone | any hop |
+| Ownership (a provable topic's owner) | `tio` 1 | 73 | `owner` | any stamp of the sheet | anyone |
+
+#### 7.1 Interest
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | `tir`, 1 |
+| 4 | 32 | Topic: the BRC-223 TopicID the stamp buys |
+| 36 | 33 | Identity |
+| 69 | 33 | Door: the door's key |
+| 102 | 16 | SheetKeyID: the stamp's key id, one per sheet |
+| 118 | 4 | NotAfter: unix seconds; 0 is the door's period |
+
+The stamp is derived under key id `hex(SheetKeyID)` with the Door as
+counterparty. A door MUST check the stamp as made out to itself, and MUST
+refuse (0x09) a carrier whose Topic, Door or Identity is not the request's
+topic, its own key and the sender's key, whose NotAfter has passed, or that
+comes from a sender whose key is not 33 bytes, before it checks the stamp.
+A refresh that carries no proof is held while the sender's grant for the
+topic, under the same key, is live, and is answered 0x07 otherwise.
+
+One stamp buys one topic at one door for one period. The door holds the
+topic until the earlier of its period and NotAfter, however often the
+sender refreshes it with the same carrier. A withdrawal frees the topic,
+not the stamp.
+
+#### 7.2 Host
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | `tih`, 1 |
+| 4 | 32 | Topic: the TopicID the host wants delivered |
+| 36 | 33 | Identity: the host's key, the sheet's minter |
+| 69 | 16 | SheetKeyID |
+| 85 | 4 | NotAfter: unix seconds; MUST NOT be 0 |
+
+The stamp is derived under key id `hex(SheetKeyID)` with counterparty
+"anyone", so any hop checks it with no key of its own. A host stamp is
+**evidence, not a fee**: it shows that the host tied coin to the chain for
+the topic. It buys nothing at a door.
+
+A hop takes a host carrier only when its Topic is the record's TopicID, and
+NotAfter is after now and no more than one period and the renewal window
+ahead; otherwise it refuses it (0x09). It holds the carrier until NotAfter.
+
+For this profile, the record of stamps used is per stamp, as in section 5,
+but REFUSED-REPLAY counts as a pass: the same carrier that arrives again,
+after a restart, a reorg or by a second path, is taken again and still ends
+at its NotAfter, so one stamp never stands for more than one period. A
+different carrier on a stamp already used is REFUSED-FORK and refused.
+
+A hop holds evidence per sender, topic and host, within bounds of its own
+per sender and topic, per sender, and in all. Of two carriers of one host
+for a sender's topic it keeps the one that ends later. Two hosts never
+compete for a topic.
+
+#### 7.3 Ownership and provable topics
+
+A **provable topic** is named from a sheet:
+
+```text
+name    = "tm_pt_" + txid + "_" + n
+TopicID = SHA-256(UTF-8 name)
+```
+
+| Part | Rule |
+|---|---|
+| `txid` | the sheet's txid, 64 lowercase hex digits in display order |
+| `n` | decimal, 0 to 4294967295, no leading zero (`0` alone excepted) |
+
+A reader MUST refuse any other spelling, so that every reader agrees on the
+TopicID. One sheet names as many topics as its minter wants, and a topic
+outlives the stamps that pay for its periods.
+
+The ownership payload:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | `tio`, 1 |
+| 4 | 32 | Sheet: the sheet's txid, as the chain hashes it |
+| 36 | 4 | N |
+| 40 | 33 | Identity: the owner |
+
+An **ownership proof** is a stamp proof whose carrier holds an ownership
+record and spends any stamp (tag `ti\x02`) of the sheet the payload names. It
+is checked in this order:
+
+| # | Check | Code on failure |
+|---|---|---|
+| 1 | Bounds and shape, as section 5 step 1, with an ownership record | REFUSED-DECODE |
+| 2 | Cannot be mined; one canonical signature | REFUSED-MINEABLE, REFUSED-UNLOCKING |
+| 3 | The payload parses; the owner's record key and signature verify | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-SIG |
+| 4 | The carrier spends a stamp with the tag on the sheet | REFUSED-DECODE |
+| 5 | The payload names that sheet; the topic formed from it and N is the one asked about, when one was asked about | REFUSED-TOPIC |
+| 6 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the header source holds | REFUSED-SIG, REFUSED-BUMP |
+
+It skips face value, the record of stamps used, age, confirmations and
+spends: it pays for nothing, and a topic does not end with its sheet. The
+script check ties the stamp to its minter, and the owner's signed record
+names the sheet, so a record copied onto another sheet fails step 5. An
+ownership proof says only "this topic is this key's"; acting for the key
+still takes the key's signature.
+
+#### 7.4 Requiring host evidence
+
+A hop's policy for host evidence is to ignore it, record it or require it.
+Nothing is refused for lack of evidence unless that hop requires it.
+
+A host carrier passed upward works like a bearer token: a hop that has seen
+it could present it as its own sender's. A hop that requires evidence MUST
+tie it to the sender: the first hop holds it to the key of the signed sender
+that presented it, and a hop above takes it only from a signed hop below, or
+counts it once whoever presents it. Recording is unaffected.
+
+### 8. In BRC-223 wire version 1
+
+Wire version 1 of BRC-223 (its signed mode, an amendment still open
+upstream when this draft was written) reserves code points for admission by
+proof. This BRC assigns them, and one more. A sender sends none of them
+unless it signs (BRC-223 signed mode). Sections 1 to 7 and 9 do not depend
+on BRC-223: a door of any protocol can run the check of section 5.
+
+| Code point | Assigned |
+|---|---|
+| MsgType 0x54 | PROOF: one piece of a proof object (8.1) |
+| Flag 0x04 in ANNOUNCE, DIGEST and PROOF | the sender asks for the hop's terms |
+| Extension 0x06 (ACK) | terms: what the hop offers and asks of this sender (8.2). Not critical |
+| Extension 0x88 (record area) | proof: what admits the topic at this hop (8.3). Critical |
+| Extension 0x08 (record area) | evidence: entries of evidence of the hosts that want the topic (8.4). Not critical |
+| Status 0x07 | proof required: the topic is past the sender's bound and carries no proof |
+| Status 0x08 | proof unknown: the door does not hold the sheet the carrier spends (send it), or cannot decide now |
+| Status 0x09 | proof refused |
+| Status 0x83 | note: held, and the proof that admits it ends within the renewal window (renew) |
+
+#### 8.1 PROOF
+
+A proof object travels in pieces, each in one PROOF message after the
+BRC-223 header (40 bytes):
+
+| Offset | Size | Field |
+|---|---|---|
+| 40 | 1 | Kind |
+| 41 | 3 | Reserved, zero |
+| 44 | 4 | Total: the object's length |
+| 48 | 4 | Offset of this piece |
+| 52 | 32 | Hash: SHA-256 of the whole object |
+| 84 | 2 | PieceLen |
+| 86 | ... | Piece, then the message's extensions, the signature last |
+
+Pieces MAY arrive in any order. The object is whole when every byte of Total
+has arrived, and is checked against Hash. Kinds:
+
+| Kind | Object |
+|---|---|
+| 1 | a sheet object (section 4) |
+| 2 | a certificate binding an address to a key (reserved) |
+| 3 | a signed contract (reserved) |
+| 4 | evidence of who a key belongs to (reserved) |
+| 5 | an ownership proof (7.3), handed over by its owner: the proof's owner MUST be the key that signs the PROOF message, else 0x09 |
+
+A sender hands a sheet over once, before its first carrier on it, and again
+when the door answers 0x08. Under terms flag bit 1 (owned topics), a sender
+hands over the ownership proof of a topic before its first carrier for it; a
+carrier for a topic the door holds no ownership of from that sender is
+answered 0x09, not 0x08, so a sender that does not know the flag does not
+loop sending its sheet. A door takes kind 5 objects whether the flag is set
+or not.
+
+The answers to PROOF. Only the piece that completes an object carries a
+status; a completed object sent again is answered as before, unless that
+answer was 0x08.
+
+| Case | Status |
+|---|---|
+| the object is held | 0x00 |
+| Total is 0 or above the hop's MaxObject (terms) | 0x09 |
+| the whole object does not match Hash | 0x09 |
+| a kind the hop does not take | 0x05 |
+| a sheet from an unsigned sender, or a sheet or ownership proof that fails its check | 0x09 |
+| the door cannot hold it now (full, or no verdict from its header source) | 0x08 |
+
+PROOF is a version 1 message: a hop ignores it in version 0. A sender keeps the objects that the hops above
+need, and hands them over again after an upstream restarts.
+
+#### 8.2 Terms
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 1 | Version: 1 |
+| 1 | 33 | Door: the door's key |
+| 34 | 1 | Accepts: modes the hop accepts |
+| 35 | 1 | Requires: modes the hop requires |
+| 36 | 1 | Flags: bit 0, stamps must be made out to the door; bit 1, a bought topic must be the sender's own provable topic |
+| 37 | 8 | Floor: a stamp's least face value, satoshis |
+| 45 | 4 | Period: seconds one stamp holds a topic |
+| 49 | 4 | MaxAge: blocks a sheet may lie below the tip; 0 none |
+| 53 | 4 | MaxObject: the largest proof object, bytes |
+| 57 | 2 | LanePort: a channel lane's port; 0 none |
+
+Modes: bit 0 open, bit 1 signed, bit 2 postage, bit 3 channel. A hop sets
+bit 3 in Accepts when it takes proofs of kind 2 (section 8.3). A
+reader takes any version of 1 or more and refuses a value shorter than 59
+bytes; it ignores bytes past these and flag bits it does not know, so a
+later version may append fields. A hop sends terms in its ACK only when the
+message asked for them (flag 0x04), is version 1 or later, and the terms
+fit in the ACK.
+
+#### 8.3 Proof extension
+
+The value is a kind byte and then the kind's value:
+
+| Kind | Value |
+|---|---|
+| 1 | a carrier of the interest profile (7.1), raw, made out to this hop |
+| 2 | the id of a funded payment channel with this hop, 32 bytes |
+| 3 | the SHA-256 of a signed contract this hop holds (reserved) |
+
+The door answers in BRC-223's statuses: 0x00 held; 0x83 held and ending
+soon; 0x07 no proof where one is needed; 0x08 the sheet is not held, or no
+verdict now; 0x09 refused. A topic inside the sender's free bound needs no
+proof. A proof extension with no value is answered 0x05. A hop that does not
+take a kind (3 always; 2 at a door with no channel source) answers 0x05.
+
+A proof of kind 2 names a payment channel that the key which signed the
+message funds with this hop; a channel funded by another key admits
+nothing. The door does not speak the channel's protocol: it asks the hop's
+channel agent for the channel's standing and holds the topic only while
+that answer stands (at most the answer's own window, and at most one
+period). A refresh with no proof asks the agent again. Answers: funded is
+0x00, or 0x83 when no more than half the grant is left; lapsed (behind on
+payment) is 0x83, and a hop that admits per sender serves it below its full
+rate; unknown or stopped is 0x09; an answer too old, or made more than one
+second ahead of the door's clock, is 0x08. A value that is not 32 bytes is
+0x09.
+
+#### 8.4 Evidence extension
+
+The value is one or more entries:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 1 | Kind |
+| 1 | 2 | Len: big-endian, at least 1 |
+| 3 | Len | Value |
+
+| Kind | Value |
+|---|---|
+| 1 | a carrier of the host profile (7.2), raw; its sheet travels as a PROOF object of kind 1 |
+
+Rules:
+
+- A hop that does not know the extension skips it. Evidence never admits or
+  refuses a topic by itself, except at a hop that requires it (7.4).
+- A value that does not parse (empty, an entry whose Len is 0, or one that
+  runs past the end) is skipped, not refused. Only the first evidence
+  extension of a record is read, and only on a record the hop accepted.
+- Host evidence whose sheet the hop does not hold waits for it, bounded,
+  and is answered 0x08 until the sheet arrives.
+- A hop still announces each topic once upward, however many hosts asked. It
+  passes upward the evidence of at least one host that asked for the topic,
+  and MAY pass more, within the hop above's bound. A hop SHOULD pass the
+  entries that end latest (by NotAfter, ties broken by the host key's
+  bytes), so the entry it presents does not change at every refresh.
+- When the host whose evidence went upward leaves, the hop presents
+  another's, so delivery to the hosts that remain does not stop.
+- A sender that cannot fit a record with its evidence in one datagram sends
+  the record without it. A sender sends no evidence to a version 0 hop.
+- Evidence ends when the record that carried it is replaced without it, is
+  withdrawn, or expires. Hosts refresh by sending the same record again, so
+  a hop MUST NOT age evidence by its own clock while the record stands; the
+  carrier's NotAfter is its only end.
+
+### 9. Taking the coin back
+
+In the default form the minter takes its coin back by spending its stamps to an output of its
+own. From then on those stamps fail a door with a view of spends (step 10);
+a door without one bounds its exposure with max age and its period. A
+minter SHOULD NOT spend a stamp that backs a topic until that topic's period
+has passed.
+
+### 10. Forms of use not specified yet
+
+The carrier was shaped for broadcast: many receivers, no answer coming
+back, and no spend wanted on chain. Nothing in the stamp or the check
+depends on that. These forms are left room and are **not specified** in
+this version; an implementation MUST NOT claim them under this BRC:
+
+| Form | What it would add | State |
+|---|---|---|
+| A spent stamp | on a direct link between two parties, the stamp is spent on chain, so one use is one use for everyone and "unspent" is proven by the mined spend | not specified |
+| A stamp that pays | the stamp's value goes to the door, by terms both sides know beforehand | not specified |
+| A receipt | the door's signed word that it took a stamp | not specified |
+
+A later version adds a form as a new profile or a new proof kind. The stamp
+of section 2 and the check order of section 5 do not change.
+
+## Rationale
+
+| Choice | Why |
+|---|---|
+| A carrier that can never be mined, by default | the stamp's coin never moves when it is used, so using a stamp costs nothing but a signature, and many receivers can check one use |
+| The sheet must carry its own Merkle path | an ancestor's path proves nothing about the stamp's own output |
+| Exact lock time and sequence | one rule, so two doors never disagree about one carrier |
+| Arithmetic before the header lookup | a refused stamp costs the door arithmetic only |
+| REFUSED-FORK after step 8 only | an observer can copy a record and sign a carrier of its own; only after the stamp's signature is checked does a second carrier show the minter signed two |
+| Open host stamps | a stamp made out to each door on a path cannot be checked upstream and would need one sheet per hop |
+| Evidence per host and topic | a second host's evidence is as good as the first's; no host claims a topic |
+| A payload of its own for ownership | a subscriber signs an interest payload naming a topic every time it buys one; reused as ownership, a copied record would make the subscriber look like the owner of someone else's topic |
+
+## Security considerations
+
+- A stamp shows that a key committed coin at a height. It does not show who
+  the key belongs to, or that the coin is still unspent, unless the door
+  asks a view of spends.
+- A minter may spend a stamp the moment after a door accepts it. Block
+  headers alone cannot show that. A door bounds the exposure with max age
+  and its period.
+- A floor on face value ties up a flood's coin only at a door that also
+  checks that stamps are unspent (the spends knob, step 10). With block
+  headers alone a door cannot see a take-back, and the same coin can be
+  minted, taken back and minted again inside one block. At a door without a
+  view of spends a stamp is a count, a key to hold responsible and a fee.
+- A topic is not secret: anyone who sees a sheet can compute its provable
+  topics, and a sheet's topics are linked to each other and to its key.
+- A door's header source is trusted for one thing, which roots are on the
+  best chain. A door SHOULD follow several independent sources of headers.
+- On a reorg a door re-checks the roots of the sheets, ownership and host
+  evidence it holds and drops those no longer on the chain. Topics already
+  bought stay held until their period ends.
+
+## Test vectors
+
+Three files in the reference implementation's `testdata/vectors`, written
+by a generator that shares no code with the reference verifier. Every
+transaction in them is on a test chain built for the vectors (three or four
+blocks, tip 110); no key or transaction of a real chain appears. Every case is built to pass, or to fail at exactly one step of its
+order with every step before it whole, and records the code a door must
+report:
+
+| File | Covers |
+|---|---|
+| `postage-v1.json` (49 cases, 10 sheets, 12 carriers on held sheets, 7 interest) | the check of section 5 and the door's policy knobs, the sheet object (section 4), carriers on a held sheet, and the interest profile. Its two cases under the older "lock time at least" rule are informative only |
+| `host-v1.json` (18 cases) | the host profile, checked with no door |
+| `topic-v1.json` (14 names, 21 cases) | provable topic names that pass and fail, and the ownership check of 7.3 |
+
+## Reference implementation
+
+Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
+profiles, the provable topic name), `carrier` and `mint` (building carriers
+and sheets), `door` (a hop's side: sheets, carriers,
+terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
+per topic); `github.com/lightwebinc/shard-common` package `interest` (the
+BRC-223 messages and extensions).
+
+## References
+
+- BRC-42: key derivation
+- BRC-43: security levels, protocol ids, key ids and counterparties
+- BRC-62, BRC-95: BEEF and Atomic BEEF
+- BRC-74: BSV Unified Merkle Path
+- BRC-77: message signatures
+- BRC-100: wallet interface
+- BRC-223: topic interest
+- RFC 2119
