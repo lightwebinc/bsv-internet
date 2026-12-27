@@ -1,7 +1,7 @@
 # The Accountable Internet: a network engineer's guide
 
-> **Status:** draft, unpublished. Chapters 1 to 20 and the appendices are
-> written; Part V (chapters 21 to 23) is being written.
+> **Status:** draft, unpublished. Chapters 1 to 23 and the appendices are
+> written.
 
 This guide is for network engineers and cloud architects. It explains how
 the network is built, addressed, configured and run, from one frame on a
@@ -37,9 +37,9 @@ this guide shows it, explains why, and says how to deploy it.
 | | [18 Tiers](18-tiers.md) | place the system at transit providers, regional ISPs and access networks |
 | | [19 Cloud](19-cloud.md) | deploy in virtual private clouds and on Kubernetes |
 | | [20 Virtual networks across providers](20-virtual-networks-across-providers.md) | join sites and providers into one network |
-| V Assurance | 21 Privacy and provenance, end to end | say what each hop can see and what it can prove |
-| | 22 Threats | name each attack and what refuses it |
-| | 23 Operating it | measure, alarm and diagnose |
+| V Assurance | [21 Privacy and provenance, end to end](21-privacy-and-provenance.md) | say what each hop can see and what it can prove |
+| | [22 Threats](22-threats.md) | name each attack and what refuses it |
+| | [23 Operating it](23-operating-it.md) | measure, alarm and diagnose |
 | Appendices | [A Field reference](appendix-a-field-reference.md) | find any frame, message or record on one page |
 | | [B Ports and protocols](appendix-b-ports-and-protocols.md) | look up a port, a magic value, a message type, a group or a refusal code |
 | | [C Glossary](appendix-c-glossary.md) | look up a term and the chapter that defines it |
@@ -201,5 +201,7 @@ anatomy and key-map figures. Captions and tables are numbered by chapter
 with a hyphen ("Figure 4-1.", "Table 4-1"), in order of appearance, and
 referred to the same way.
 Style text through classes only. A dozen boxes at most in one figure;
-split a figure before it crowds. Render each figure to an image and look
+split a figure before it crowds. A figure that is a table in picture
+form (a matrix, a decision tree) is exempt: it may have as many cells
+or branches as its subject has, as long as every label stays readable. Render each figure to an image and look
 at it before it is committed (`rsvg-convert name.svg -o name.png`).

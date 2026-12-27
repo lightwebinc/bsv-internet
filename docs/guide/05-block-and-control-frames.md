@@ -521,7 +521,9 @@ epoch `0x6955B900`, and a time to live of `0x0384` = 900 seconds.
 > send to `0xFFFC` can steer what subtree filters let through, so a
 > listener limits whose announcements it takes by source address, and
 > with source-specific joins the group itself admits only named sources
-> (chapter 3, Addressing scopes).
+> (chapter 3, Addressing scopes). Chapter 22, *Threats*, Section 22.7,
+> says in one place what an unsigned announcement or manifest leaves
+> open.
 
 ## 5.10 The shard manifest
 

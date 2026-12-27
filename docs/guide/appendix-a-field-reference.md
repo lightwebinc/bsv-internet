@@ -420,7 +420,7 @@ Fixed part: 8 bytes.
 
 ## Delivery record
 
-![The delivery record an edge writes to a subscriber's stream: the 32-byte topic ID that matched, a 4-byte payload length and the frame payload unchanged](figures/brc-149-delivery-record.svg)
+![The delivery record an edge writes to a subscriber's stream: the 32-byte TopicID that matched, a 4-byte payload length and the frame payload unchanged](figures/brc-149-delivery-record.svg)
 
 Taught in [Chapter 6, *The object plane, gaps and repair*](06-object-plane-and-repair.md), section 6.3 (Figure 6-4). Defined by BRC-149.
 
@@ -532,7 +532,7 @@ Fixed part: 40 bytes.
 
 ## ANNOUNCE record
 
-![One record of an ANNOUNCE: the 32-byte topic ID, a 4-byte lifetime in seconds, a 2-byte extension length and the record's extensions](figures/brc-223-record.svg)
+![One record of an ANNOUNCE: the 32-byte TopicID, a 4-byte lifetime in seconds, a 2-byte extension length and the record's extensions](figures/brc-223-record.svg)
 
 Taught in [Chapter 7, *Topic interest*](07-topic-interest.md), section 7.4 (Figure 7-3). Defined by BRC-223.
 

@@ -86,6 +86,11 @@ from the subscriber's own address prefixes, a relay from the prefixes it
 is set to accept. A datagram from any other address gets no answer at
 all.
 
+> **Privacy and provenance.** Each hop in this chain learns which topics
+> are wanted below it. A relay sees its senders' topics one by one; its
+> upstream sees only their union. Section 7.8 says what a deployment
+> that needs more can do.
+
 ## 7.3 The header
 
 ![The 40-byte interest header](figures/brc-223-header.svg)

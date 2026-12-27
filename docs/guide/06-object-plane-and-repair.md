@@ -541,6 +541,11 @@ Message type `20`, scope `05` (site: the beacon was sent to
 `00`, preference `80` (128), interval `003c` (60 seconds), flags `0010`
 (repairs go to the group), instance `6a1b2c3d`.
 
+A listener refuses a beacon or a repair message whose protocol version
+is not `0x02BF` (`shard-listener` from v1.40.0). Beacons and repair
+messages are unsigned; Chapter 22, *Threats*, Section 22.6, says in one
+place what that leaves open and what bounds it.
+
 ### The request
 
 ![The 64-byte NACK](figures/brc-126-nack.svg)

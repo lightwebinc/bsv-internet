@@ -62,7 +62,7 @@ whole deployment adds more. This is the full list to fill in.
 | Kernel backlog | a core cannot drain its queue | `/proc/net/softnet_stat`, second column |
 | Socket receive buffer | the worker reads slower than frames arrive | `Udp6RcvbufErrors`, `Udp6InErrors` |
 | Listener worker and reassembly | too many open reassemblies, or downstream delivery is slow | `bsl_frames_dropped_total`, `bsl_reassembly_abandoned_total`, `bsl_lane_drops_total` |
-| Repair cache | requests exceed its limits, or the object has aged out | `bre_rate_limit_drops_total`, `bre_cache_misses_total`, `bre_cache_size` |
+| Retry endpoint | requests exceed its limits, or the object has aged out | `bre_rate_limit_drops_total`, `bre_cache_misses_total`, `bre_cache_size` |
 | Interest relay | senders or topics beyond what it holds; a slow upstream | `bir_topics_unserved`, `bir_upstream_in_flight`, `bir_publish_up_queue_depth`, `bir_publish_up_shed_total` |
 | Delivery lane to a consumer | the consumer reads slower than its topics deliver | `bir_distributor_host_queued_bytes`, `bsl_lane_drops_total` |
 | Tunnel or link between sites | the unicast path is slower than the fabric feeding it | the tunnel interface's drops; the gateway's link counters |
@@ -112,7 +112,7 @@ are the names as the daemons print them.
 | `bsl_lane_bytes_total`, `_objects_total`, `_drops_total`, `_reconnects_total` | delivery to consumers |
 | `bsl_subtree_group_announces_rejected_total` | announcements refused (Section 5.9) |
 
-### Repair cache (`bre_`)
+### Retry endpoint (`bre_`)
 
 | Counter | Meaning |
 |---|---|
