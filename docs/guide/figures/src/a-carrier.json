@@ -67,7 +67,7 @@
    "name": "Record locking script",
    "size": 0,
    "kind": "proof",
-   "note": "figure 8.5",
+   "note": "figure 8-5",
    "span": "key, payload, signature"
   },
   {

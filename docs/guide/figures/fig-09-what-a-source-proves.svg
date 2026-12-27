@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">What a source address can prove</title>
+  <desc id="d">Four ways to judge an IPv6 source address. Reverse path filtering checks that a route back exists. Route origin validation checks that an AS may originate a prefix. A cryptographically generated address ties the interface identifier to a key. A certified address ties it to a key and a mined registration, checked from block headers.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #d98a8a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+  <text class="hd" x="24" y="34">What a source address can prove</text>
+  <rect class="box" x="24" y="56" width="219" height="260" rx="10"/>
+  <text class="h" x="36" y="82">Reverse path filter</text>
+  <text class="mono" x="36" y="102">uRPF, BCP 38</text>
+  <text class="s" x="36" y="130">asks: do I have a route</text>
+  <text class="s" x="36" y="148">back out this interface?</text>
+  <text class="s" x="36" y="166"></text>
+  <text class="s" x="36" y="184">proves: the prefix is</text>
+  <text class="s" x="36" y="202">plausible here</text>
+  <text class="s" x="36" y="220"></text>
+  <text class="s" x="36" y="238">not: which host, which key</text>
+  <rect class="box" x="255" y="56" width="219" height="260" rx="10"/>
+  <text class="h" x="267" y="82">Route origin validation</text>
+  <text class="mono" x="267" y="102">RPKI</text>
+  <text class="s" x="267" y="130">asks: may this AS</text>
+  <text class="s" x="267" y="148">originate this prefix?</text>
+  <text class="s" x="267" y="166"></text>
+  <text class="s" x="267" y="184">proves: the prefix's origin,</text>
+  <text class="s" x="267" y="202">from registry certificates</text>
+  <text class="s" x="267" y="220"></text>
+  <text class="s" x="267" y="238">not: the sender of a packet</text>
+  <rect class="node" x="486" y="56" width="219" height="260" rx="10"/>
+  <text class="h" x="498" y="82">Generated address</text>
+  <text class="mono" x="498" y="102">SEND, CGA (RFC 3972)</text>
+  <text class="s" x="498" y="130">asks: does the identifier</text>
+  <text class="s" x="498" y="148">hash from this key?</text>
+  <text class="s" x="498" y="166"></text>
+  <text class="s" x="498" y="184">proves: the last 64 bits</text>
+  <text class="s" x="498" y="202">belong to a key</text>
+  <text class="s" x="498" y="220"></text>
+  <text class="s" x="498" y="238">cost to mint: the owner's</text>
+  <text class="s" x="498" y="256">own hash work, once</text>
+  <rect class="proof" x="717" y="56" width="219" height="260" rx="10"/>
+  <text class="h" x="729" y="82">Certified address</text>
+  <text class="mono" x="729" y="102">this chapter</text>
+  <text class="s" x="729" y="130">asks: the same, over a</text>
+  <text class="s" x="729" y="148">mined registration</text>
+  <text class="s" x="729" y="166"></text>
+  <text class="s" x="729" y="184">proves: the last 64 bits</text>
+  <text class="s" x="729" y="202">belong to a key, at the</text>
+  <text class="s" x="729" y="220">cost of a block's work</text>
+  <text class="s" x="729" y="238"></text>
+  <text class="s" x="729" y="256">checked from headers</text>
+  <text class="s" x="24" y="346">Left to right: from the prefix (first 64 bits) toward the interface (last 64 bits). The four do not compete.</text>
+  <text class="s" x="24" y="366">A network that wants both halves proven uses a grant or a registry for the prefix and a certified address for the interface.</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Buying a topic with a stamp over BRC-223 wire version 1</title>
+  <desc id="d">A sender and a door exchange messages. The sender announces a topic and asks for terms; the door answers with its terms and status 0x07, proof required. The sender hands over its sheet in PROOF messages, acknowledged 0x00. It announces again with a proof extension holding a carrier and is answered 0x00, held. Refreshes need no proof. Near the end of the period the door answers 0x83, renew.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #d98a8a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="520" fill="#000000"/>
+  <text class="hd" x="24" y="34">Buying a topic with a stamp (BRC-223 wire version 1, an open amendment)</text>
+  <rect class="node" x="120" y="54" width="180" height="40" rx="10"/>
+  <text class="h" x="210" y="79" text-anchor="middle">Sender (signs)</text>
+  <rect class="node" x="660" y="54" width="180" height="40" rx="10"/>
+  <text class="h" x="750" y="79" text-anchor="middle">Door</text>
+  <path class="dash" d="M210 94 V500"/>
+  <path class="dash" d="M750 94 V500"/>
+  <path class="line" d="M214 126 L746 126" marker-end="url(#a)"/>
+  <text class="s" x="480" y="118" text-anchor="middle">ANNOUNCE topic T, flag 0x04: send me your terms</text>
+  <path class="line" d="M746 168 L214 168" marker-end="url(#a)"/>
+  <text class="s" x="480" y="160" text-anchor="middle">ACK: terms (extension 0x06); T is 0x07, proof required</text>
+  <path class="pline" d="M214 210 L746 210" marker-end="url(#p)"/>
+  <text class="pl" x="480" y="202" text-anchor="middle">PROOF kind 1: the sheet object, in pieces</text>
+  <path class="line" d="M746 252 L214 252" marker-end="url(#a)"/>
+  <text class="s" x="480" y="244" text-anchor="middle">ACK: 0x00, the sheet is held</text>
+  <path class="pline" d="M214 294 L746 294" marker-end="url(#p)"/>
+  <text class="pl" x="480" y="286" text-anchor="middle">ANNOUNCE T + proof extension 0x88, kind 1: the carrier</text>
+  <path class="line" d="M746 336 L214 336" marker-end="url(#a)"/>
+  <text class="s" x="480" y="328" text-anchor="middle">ACK: 0x00, T is held for one period</text>
+  <path class="line" d="M214 378 L746 378" marker-end="url(#a)"/>
+  <text class="s" x="480" y="370" text-anchor="middle">ANNOUNCE T again (refresh, no proof needed)</text>
+  <path class="line" d="M746 420 L214 420" marker-end="url(#a)"/>
+  <text class="s" x="480" y="412" text-anchor="middle">ACK: 0x83, held, the proof ends soon: renew</text>
+  <path class="pline" d="M214 462 L746 462" marker-end="url(#p)"/>
+  <text class="pl" x="480" y="454" text-anchor="middle">ANNOUNCE T + a carrier on the next stamp</text>
+  <text class="lab" x="24" y="150">asks</text>
+  <text class="lab" x="24" y="234">hands over</text>
+  <text class="lab" x="24" y="250">the sheet once</text>
+  <text class="lab" x="24" y="318">one stamp,</text>
+  <text class="lab" x="24" y="334">one topic</text>
+  <text class="lab" x="24" y="402">refresh</text>
+  <text class="lab" x="24" y="466">renew</text>
+  <text class="lab" x="770" y="192">door checks the</text>
+  <text class="lab" x="770" y="208">sheet: steps 1, 7,</text>
+  <text class="lab" x="770" y="224">8 and 9</text>
+  <text class="lab" x="770" y="300">door checks the</text>
+  <text class="lab" x="770" y="316">carrier against</text>
+  <text class="lab" x="770" y="332">the held sheet</text>
+</svg>

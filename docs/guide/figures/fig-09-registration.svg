@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">From a key to an address</title>
+  <desc id="d">The registrant derives a registration key from its identity key, mines one registration output locked to that key, signs an acceptance of that output's outpoint off chain, and then writes one certificate per modifier. Each certificate gives one address. Spending the registration output withdraws them all.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #d98a8a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+  <text class="hd" x="24" y="34">From a key to an address</text>
+  <text class="lab" x="24" y="70">ON CHAIN</text>
+  <text class="lab" x="24" y="232">OFF CHAIN</text>
+  <path class="dash" d="M24 210 H936"/>
+  <rect class="proof" x="300" y="56" width="250" height="134" rx="10"/>
+  <text class="h" x="314" y="80">2  Register</text>
+  <text class="s" x="314" y="99">one output in a mined</text>
+  <text class="s" x="314" y="116">transaction: tag, identity hash,</text>
+  <text class="s" x="314" y="133">modifier root, /64 prefix,</text>
+  <text class="s" x="314" y="150">field signature</text>
+  <rect class="proof" x="700" y="56" width="236" height="134" rx="10"/>
+  <text class="h" x="714" y="80">6  Withdraw</text>
+  <text class="s" x="714" y="99">spend the output. A checker</text>
+  <text class="s" x="714" y="116">with a view of spends then</text>
+  <text class="s" x="714" y="133">refuses every address of</text>
+  <text class="s" x="714" y="150">the registration</text>
+  <rect class="node" x="60" y="246" width="210" height="130" rx="10"/>
+  <text class="h" x="74" y="270">1  Derive</text>
+  <text class="s" x="74" y="289">identity key to</text>
+  <text class="s" x="74" y="306">registration key (BRC-42).</text>
+  <text class="s" x="74" y="323">Anyone can recompute it</text>
+  <text class="s" x="74" y="340">from the identity key</text>
+  <rect class="node" x="300" y="246" width="180" height="130" rx="10"/>
+  <text class="h" x="314" y="270">3  Accept</text>
+  <text class="s" x="314" y="289">the registration key signs</text>
+  <text class="s" x="314" y="306">the outpoint. A copy of</text>
+  <text class="s" x="314" y="323">the lock elsewhere has</text>
+  <text class="s" x="314" y="340">no acceptance</text>
+  <rect class="node" x="510" y="246" width="200" height="130" rx="10"/>
+  <text class="h" x="524" y="270">4  Certify</text>
+  <text class="s" x="524" y="289">one certificate per</text>
+  <text class="s" x="524" y="306">modifier: header, tx, two</text>
+  <text class="s" x="524" y="323">paths, acceptance.</text>
+  <text class="s" x="524" y="340">Up to 32 addresses</text>
+  <rect class="box" x="740" y="246" width="196" height="130" rx="10"/>
+  <text class="h" x="754" y="270">5  Use</text>
+  <text class="s" x="754" y="289">configure the address;</text>
+  <text class="s" x="754" y="306">hand the certificate to</text>
+  <text class="s" x="754" y="323">whoever must check it</text>
+  <path class="line" d="M165 246 V124 H298" marker-end="url(#a)"/>
+  <path class="pline" d="M390 190 L390 244" marker-end="url(#p)"/>
+  <path class="line" d="M480 311 L508 311" marker-end="url(#a)"/>
+  <path class="line" d="M710 311 L738 311" marker-end="url(#a)"/>
+  <path class="line" d="M838 246 L838 192" marker-end="url(#a)"/>
+  <text class="pl" x="560" y="128">the block's header goes</text>
+  <text class="pl" x="560" y="145">into every certificate</text>
+  <path class="pline" d="M556 150 C 580 200, 600 210, 610 244" marker-end="url(#p)"/>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Life of a stamp</title>
+  <desc id="d">A stamp's life in the default form. The minter mines a sheet whose outputs are stamps. Once a block holds it, the minter signs a carrier for each use; the carrier is never mined and the coin does not move. A door checks the carrier against the sheet and its own block headers. When the period is over the minter spends its stamps back to itself in a mined transaction.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #d98a8a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="430" fill="#000000"/>
+  <text class="hd" x="24" y="34">Life of a stamp, in the default form</text>
+  <text class="lab" x="24" y="70">ON CHAIN</text>
+  <text class="lab" x="24" y="262">OFF CHAIN</text>
+  <path class="dash" d="M24 236 H936"/>
+  <rect class="proof" x="110" y="56" width="190" height="150" rx="10"/>
+  <text class="h" x="124" y="80">1  Mint</text>
+  <text class="s" x="124" y="99">one transaction: the sheet</text>
+  <text class="s" x="124" y="116">outputs 0..n are stamps,</text>
+  <text class="s" x="124" y="133">each locked to a key the</text>
+  <text class="s" x="124" y="150">minter derives; plus change</text>
+  <text class="s" x="124" y="167">up to 1,023 stamps</text>
+  <rect class="proof" x="340" y="56" width="170" height="150" rx="10"/>
+  <text class="h" x="354" y="80">2  A block mines it</text>
+  <text class="s" x="354" y="99">the sheet gets a Merkle</text>
+  <text class="s" x="354" y="116">path to a block header.</text>
+  <text class="s" x="354" y="133">From now any door can</text>
+  <text class="s" x="354" y="150">prove it from headers</text>
+  <rect class="proof" x="736" y="56" width="200" height="150" rx="10"/>
+  <text class="h" x="750" y="80">6  Take back</text>
+  <text class="s" x="750" y="99">one mined transaction</text>
+  <text class="s" x="750" y="116">spends the stamps to an</text>
+  <text class="s" x="750" y="133">output of the minter's own.</text>
+  <text class="s" x="750" y="150">A door with a view of</text>
+  <text class="s" x="750" y="167">spends now refuses them</text>
+  <rect class="node" x="330" y="276" width="190" height="130" rx="10"/>
+  <text class="h" x="344" y="300">3  Use</text>
+  <text class="s" x="344" y="319">sign a carrier that spends</text>
+  <text class="s" x="344" y="336">one stamp. It can never</text>
+  <text class="s" x="344" y="353">be mined, so the coin</text>
+  <text class="s" x="344" y="370">does not move</text>
+  <rect class="node" x="548" y="276" width="170" height="130" rx="10"/>
+  <text class="h" x="562" y="300">4  The door checks</text>
+  <text class="s" x="562" y="319">carrier + sheet + path</text>
+  <text class="s" x="562" y="336">against its own headers.</text>
+  <text class="s" x="562" y="353">Ten steps, in order,</text>
+  <text class="s" x="562" y="370">no one asked</text>
+  <rect class="box" x="756" y="276" width="180" height="130" rx="10"/>
+  <text class="h" x="770" y="300">5  The period runs</text>
+  <text class="s" x="770" y="319">the door holds the topic</text>
+  <text class="s" x="770" y="336">for one period. Renew</text>
+  <text class="s" x="770" y="353">with a new stamp, or</text>
+  <text class="s" x="770" y="370">let it end</text>
+  <path class="pline" d="M300 131 L338 131" marker-end="url(#p)"/>
+  <path class="pline" d="M425 206 L425 274" marker-end="url(#p)"/>
+  <path class="line" d="M520 341 L546 341" marker-end="url(#a)"/>
+  <path class="line" d="M718 341 L754 341" marker-end="url(#a)"/>
+  <path class="pline" d="M846 276 L846 208" marker-end="url(#p)"/>
+  <text class="pl" x="436" y="246">the path is what makes a stamp checkable</text>
+  <text class="s" x="24" y="131">coin is</text>
+  <text class="s" x="24" y="148">committed</text>
+  <text class="s" x="623" y="124" text-anchor="middle">the coin sits unspent on chain</text>
+  <path class="dash" d="M516 136 H730"/>
+</svg>

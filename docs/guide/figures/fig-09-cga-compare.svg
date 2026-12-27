@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">A generated address and a certified address</title>
+  <desc id="d">Side by side. A cryptographically generated address hashes a modifier, the prefix, a collision count and the public key; its cost is a second hash puzzle the owner solves alone, and it is verified with the address parameters and a signature. A certified address hashes a modifier, a block header, the prefix, a collision count and a mined transaction; its cost is the block's proof of work, and it is verified with a certificate and block headers.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #d98a8a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="410" fill="#000000"/>
+  <text class="hd" x="24" y="34">The same layout, a different source of cost</text>
+  <rect class="box" x="24" y="54" width="220" height="330" rx="10"/>
+  <rect class="node" x="254" y="54" width="330" height="330" rx="10"/>
+  <rect class="proof" x="594" y="54" width="342" height="330" rx="10"/>
+  <text class="h" x="268" y="80">Generated address (RFC 3972)</text>
+  <text class="h" x="608" y="80">Certified address</text>
+  <text class="s" x="38" y="112">Hashed into the identifier</text>
+  <text class="s" x="268" y="112">modifier, prefix, collision count,</text>
+  <text class="s" x="268" y="129">public key</text>
+  <text class="s" x="608" y="112">modifier, block header, prefix,</text>
+  <text class="s" x="608" y="129">collision count, registering transaction</text>
+  <text class="s" x="38" y="158">Where the key is</text>
+  <text class="s" x="268" y="158">inside the hash</text>
+  <text class="s" x="268" y="175"></text>
+  <text class="s" x="608" y="158">in the registration, whose lock and</text>
+  <text class="s" x="608" y="175">signatures only that key could make</text>
+  <path class="dash" d="M34 136 H926"/>
+  <text class="s" x="38" y="204">What makes forging cost</text>
+  <text class="s" x="268" y="204">a second hash puzzle (Hash2) the</text>
+  <text class="s" x="268" y="221">owner solves: 16 x sec zero bits</text>
+  <text class="s" x="608" y="204">the proof of work of the block that</text>
+  <text class="s" x="608" y="221">mined the registration</text>
+  <path class="dash" d="M34 182 H926"/>
+  <text class="s" x="38" y="250">Who can raise the cost</text>
+  <text class="s" x="268" y="250">the owner, by choosing sec</text>
+  <text class="s" x="268" y="267"></text>
+  <text class="s" x="608" y="250">the chain: sec follows the block's</text>
+  <text class="s" x="608" y="267">difficulty</text>
+  <path class="dash" d="M34 228 H926"/>
+  <text class="s" x="38" y="296">Checked with</text>
+  <text class="s" x="268" y="296">the parameters and a signature</text>
+  <text class="s" x="268" y="313">on each message (SEND)</text>
+  <text class="s" x="608" y="296">a certificate, the key and the</text>
+  <text class="s" x="608" y="313">checker's own block headers</text>
+  <path class="dash" d="M34 274 H926"/>
+  <text class="s" x="38" y="342">Given up by</text>
+  <text class="s" x="268" y="342">nothing: valid forever</text>
+  <text class="s" x="268" y="359"></text>
+  <text class="s" x="608" y="342">spending the registration output</text>
+  <text class="s" x="608" y="359"></text>
+  <path class="dash" d="M34 320 H926"/>
+</svg>

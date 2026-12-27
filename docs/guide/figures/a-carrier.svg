@@ -53,7 +53,7 @@
   <path d="M64 308 H928 V348 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 l-18 6 l-18 -6 Z" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5" stroke-dasharray="5 4"/>
   <text class="off" x="54" y="335.0" text-anchor="end">+14</text>
   <text class="h" x="78" y="328">Record locking script</text>
-  <text class="s" x="78" y="344">key, payload, signature · figure 8.5</text>
+  <text class="s" x="78" y="344">key, payload, signature · figure 8-5</text>
   <text class="off" x="54" y="381.0" text-anchor="end">+14</text>
   <rect x="64" y="354" width="216" height="46" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
   <text class="h" x="172.0" y="374" text-anchor="middle">Lock time</text>
