@@ -249,13 +249,20 @@ one answer, or send it by unicast to the asker. Multicast repair suits a
 shared drop; unicast repair suits a single host's loss. An endpoint that
 does not hold the frame says so, and the listener moves on.
 
-**Tiers.** Tier 0 is nearest the sources. A higher tier sits nearer
-receivers and can pass a miss up to a lower tier.
+**Tiers.** Listeners try the lowest tier number first and fall back to
+higher ones. An endpoint can also pass a miss on to an upstream endpoint
+itself, once, so that the listener need not know the upstream exists.
+
+**Reach.** A retry endpoint's beacons and multicast repairs, and a
+manifest sender's manifests, are sent with a hop limit of 1: they stay
+on the sender's segment. Unicast NACKs and unicast repairs cross
+routers. So every segment with listeners needs an endpoint whose
+beacons it can hear, or listeners with a configured endpoint list.
 
 | Design | Endpoints | Behavior |
 |---|---|---|
-| One tier | two endpoints beside the proxies | every NACK crosses the site; simple |
-| Two tiers | tier 0 beside the proxies, tier 1 in each receiver segment | most repair stays in the segment; a tier 1 miss is fetched from tier 0 |
+| One segment | two endpoints on the fabric segment | beacons heard by all; repair by multicast or unicast |
+| Several segments | endpoints in each receiver segment, which pass misses to endpoints beside the proxies | listeners hear their own segment's beacons; a local miss is fetched from upstream by the endpoint |
 | Between sites | each site's endpoints pass misses to the upstream site's | a site repairs its own losses and asks upstream only for what never arrived |
 
 Placement rule, from Chapter 13: an endpoint repairs only what it
@@ -314,7 +321,7 @@ A numbering plan for a site answers five questions.
 | Question | This plan |
 |---|---|
 | Which prefix is each plane's segment? | source `2001:db8:0:1::/64`, receiver `2001:db8:0:2::/64`, delivery `2001:db8:0:3::/64`, submit `2001:db8:0:4::/64`, management `2001:db8:0:f::/64` |
-| Which address does each multicast source bind? | proxies `::10` and `::11` in the source segment; manifest sender `::40`; retry endpoints `::30` and `::31` in the receiver segment |
+| Which address does each multicast source bind? | proxies `::10` and `::11` in the source segment; retry endpoints `::30` and `::31` and the manifest sender `::40` in the receiver segment |
 | Which scope and group ID? | site, `0x000B`: groups `FF05::B:idx` |
 | Which shard bits for each plane? | 4 and 4: indices `0x0000` to `0x000F` and `0x1000` to `0x100F` |
 | What is the source-specific range and the filter? | `FF05::B:0/112` on every router and in every switch filter |

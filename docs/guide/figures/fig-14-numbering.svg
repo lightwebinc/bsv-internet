@@ -37,32 +37,32 @@
   </defs>
   <rect width="960" height="470" fill="#000000"/>
   <text class="hd" x="24" y="34">One site, numbered: prefix 2001:db8::/48, shard bits 4</text>
-  <rect class="node" x="24" y="56" width="176" height="170" rx="10"/>
+  <rect class="node" x="24" y="56" width="176" height="180" rx="10"/>
   <text class="h" x="34" y="80">Source segment</text>
   <text class="mono" x="34" y="99">2001:db8:0:1::/64</text>
   <text class="s" x="34" y="116">proxy-1  ::10</text>
   <text class="s" x="34" y="133">proxy-2  ::11</text>
-  <text class="s" x="34" y="150">manifest-1  ::40</text>
-  <text class="s" x="34" y="167">router r1  ::1</text>
-  <rect class="node" x="208" y="56" width="176" height="170" rx="10"/>
+  <text class="s" x="34" y="150">router r1  ::1</text>
+  <rect class="node" x="208" y="56" width="176" height="180" rx="10"/>
   <text class="h" x="218" y="80">Receiver segment</text>
   <text class="mono" x="218" y="99">2001:db8:0:2::/64</text>
   <text class="s" x="218" y="116">listener-1  ::20</text>
   <text class="s" x="218" y="133">listener-2  ::21</text>
   <text class="s" x="218" y="150">retry-1  ::30</text>
   <text class="s" x="218" y="167">retry-2  ::31</text>
-  <text class="s" x="218" y="184">router r1  ::1</text>
-  <rect class="box" x="392" y="56" width="176" height="170" rx="10"/>
+  <text class="s" x="218" y="184">manifest-1  ::40</text>
+  <text class="s" x="218" y="201">router r1  ::1</text>
+  <rect class="box" x="392" y="56" width="176" height="180" rx="10"/>
   <text class="h" x="402" y="80">Delivery segment</text>
   <text class="mono" x="402" y="99">2001:db8:0:3::/64</text>
   <text class="s" x="402" y="116">listeners, second interface</text>
   <text class="s" x="402" y="133">consumers</text>
-  <rect class="box" x="576" y="56" width="176" height="170" rx="10"/>
+  <rect class="box" x="576" y="56" width="176" height="180" rx="10"/>
   <text class="h" x="586" y="80">Submit segment</text>
   <text class="mono" x="586" y="99">2001:db8:0:4::/64</text>
   <text class="s" x="586" y="116">senders</text>
   <text class="s" x="586" y="133">proxies, second interface</text>
-  <rect class="box" x="760" y="56" width="176" height="170" rx="10"/>
+  <rect class="box" x="760" y="56" width="176" height="180" rx="10"/>
   <text class="h" x="770" y="80">Management</text>
   <text class="mono" x="770" y="99">2001:db8:0:f::/64</text>
   <text class="s" x="770" y="116">every host</text>

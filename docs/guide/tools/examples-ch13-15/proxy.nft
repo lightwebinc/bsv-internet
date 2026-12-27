@@ -6,11 +6,6 @@ table inet fabric_proxy {
         elements = { 2001:db8:0:4::/64 }
     }
 
-    set manifest_sources {
-        type ipv6_addr
-        elements = { 2001:db8:0:1::40 }
-    }
-
     chain input {
         type filter hook input priority 0; policy drop;
 
@@ -29,9 +24,6 @@ table inet fabric_proxy {
         # Submissions: transactions by UDP or TCP, BEEF objects by TCP.
         iifname "eth0" ip6 saddr @senders udp dport 8725 accept
         iifname "eth0" ip6 saddr @senders tcp dport { 8725, 8728 } accept
-
-        # Shard manifests from the beacon group, if the proxy reads them.
-        iifname "eth1" ip6 saddr @manifest_sources ip6 daddr ff05::b:fffd udp dport 9001 accept
 
         counter drop
     }

@@ -276,8 +276,8 @@ is where they sit.
 |---|---|---|
 | Ingress proxy | submit, fabric | as near the senders as the submit VLAN allows; at least two, each with its own fabric source address |
 | Listener | fabric, delivery | one per delivery point; in pairs, on different switches |
-| Retry endpoint | fabric | **on the receivers' side of anything that can drop.** A retry endpoint can only repair what it received itself. One that sits beside the proxy holds every frame; one that sits behind the same congested port as the listeners has the same gaps they have. Run a first tier near the sources and, at larger sites, a second tier near the receivers that falls back to the first |
-| Manifest sender | fabric | anywhere on the fabric; it sends a small periodic frame |
+| Retry endpoint | fabric | **upstream of anything that can drop.** A retry endpoint can only repair what it received itself. One that sits beside the proxy holds every frame; one that sits behind the same congested port as the listeners has the same gaps they have. Its beacons and multicast repairs do not cross routers (hop limit 1), so in a routed fabric put endpoints in each receiver segment and let them pass misses to endpoints beside the sources (Chapter 14, Section 14.6) |
+| Manifest sender | fabric | on the segment of those that read manifests: it sends a small periodic frame with a hop limit of 1 |
 | Edge | fabric, delivery | a listener that also terminates topic interest from consumers (Chapter 7, *Topic interest*) |
 | Gateway | gateway, and often delivery | at the boundary of the sites it serves (Chapter 16, *Joining the b-stack*) |
 
