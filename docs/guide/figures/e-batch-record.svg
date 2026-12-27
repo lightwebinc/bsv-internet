@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 596" width="960" height="596" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The batch record (document E 3.2)</title>
+  <desc id="d">The ten keys of a batch record: magic, publisher, network, seq, sheet key, payload type, suite, key reference, body and created. The carrier signs the whole record; the body is sealed.</desc>
+  <style>
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 13.5px; font-weight: 650; fill: #eef1f7; }
+    .k { font-size: 13px; font-weight: 650; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .s { font-size: 11.5px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .col { font-size: 11px; fill: #7d8799; }
+    .grp { font-size: 12.5px; font-weight: 650; fill: #b4bccb; }
+  </style>
+  <rect width="960" height="596" fill="#000000"/>
+  <text class="hd" x="32" y="34">The batch record (document E 3.2)</text>
+  <text class="lab" x="32" y="56">deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; at most 1 MiB</text>
+  <text class="col" x="44" y="82">Key</text><text class="col" x="108" y="82">Field</text><text class="col" x="304" y="82">Type</text><text class="col" x="474" y="82">Rule</text>
+    <rect x="32" y="92" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
+  <path d="M96 92 v30 M292 92 v30 M462 92 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="112" text-anchor="middle">0</text>
+  <text class="h" x="108" y="112">magic</text>
+  <text class="s" x="304" y="112">bytes 4</text>
+  <text class="s" x="474" y="112">gwr 0x02; another version is refused, not passed over</text>
+  <rect x="32" y="122" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 122 v30 M292 122 v30 M462 122 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="142" text-anchor="middle">1</text>
+  <text class="h" x="108" y="142">publisher</text>
+  <text class="s" x="304" y="142">bytes 33</text>
+  <text class="s" x="474" y="142">the sending gateway's identity key, in its one canonical encoding</text>
+  <rect x="32" y="152" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 152 v30 M292 152 v30 M462 152 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="172" text-anchor="middle">2</text>
+  <text class="h" x="108" y="172">network</text>
+  <text class="s" x="304" y="172">bytes 32</text>
+  <text class="s" x="474" y="172">the network's TopicID: SHA-256 of the data topic's name</text>
+  <rect x="32" y="182" width="896" height="45" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 182 v45 M292 182 v45 M462 182 v45" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="202" text-anchor="middle">3</text>
+  <text class="h" x="108" y="202">seq</text>
+  <text class="s" x="304" y="202">uint</text>
+  <text class="s" x="474" y="202">1 or more; never repeats for a publisher and network in one run. The nonce</text>
+  <text class="s" x="474" y="217">of the seal, and nothing else</text>
+  <rect x="32" y="227" width="896" height="30" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/>
+  <path d="M96 227 v30 M292 227 v30 M462 227 v30" stroke="#e0a53a" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="247" text-anchor="middle">4</text>
+  <text class="h" x="108" y="247">sheet key</text>
+  <text class="s" x="304" y="247">bytes 16</text>
+  <text class="s" x="474" y="247">what the stamp's key is derived from</text>
+  <rect x="32" y="257" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 257 v30 M292 257 v30 M462 257 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="277" text-anchor="middle">5</text>
+  <text class="h" x="108" y="277">payload type</text>
+  <text class="s" x="304" y="277">uint 0 to 255</text>
+  <text class="s" x="474" y="277">1 packets, 2 key offer, 3 handover, 4 probe, 5 hop carrier; 0 refused</text>
+  <rect x="32" y="287" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 287 v30 M292 287 v30 M462 287 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="307" text-anchor="middle">6</text>
+  <text class="h" x="108" y="307">suite</text>
+  <text class="s" x="304" y="307">uint 0 to 255</text>
+  <text class="s" x="474" y="307">0 not sealed, 1 one-time keys (link), 2 period key (topic)</text>
+  <rect x="32" y="317" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 317 v30 M292 317 v30 M462 317 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="337" text-anchor="middle">7</text>
+  <text class="h" x="108" y="337">key reference</text>
+  <text class="s" x="304" y="337">bytes 0 to 64</text>
+  <text class="s" x="474" y="337">49 bytes under suite 1, 20 under suite 2, empty under suite 0</text>
+  <rect x="32" y="347" width="896" height="30" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/>
+  <path d="M96 347 v30 M292 347 v30 M462 347 v30" stroke="#3fbf7f" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="367" text-anchor="middle">8</text>
+  <text class="h" x="108" y="367">body</text>
+  <text class="s" x="304" y="367">bytes 1+</text>
+  <text class="s" x="474" y="367">the payload: sealed under suites 1 and 2</text>
+  <rect x="32" y="377" width="896" height="45" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M96 377 v45 M292 377 v45 M462 377 v45" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="397" text-anchor="middle">9</text>
+  <text class="h" x="108" y="397">created</text>
+  <text class="s" x="304" y="397">uint</text>
+  <text class="s" x="474" y="397">publisher clock, Unix microseconds; advisory, except on the first offer of</text>
+  <text class="s" x="474" y="412">a stream</text>
+  <rect x="32" y="422" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M96 422 v30 M292 422 v30 M462 422 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="442" text-anchor="middle">10</text>
+  <text class="h" x="108" y="442">probe interval</text>
+  <text class="s" x="304" y="442">uint, ms</text>
+  <text class="s" x="474" y="442">on an offer's record only; a reader may ignore it</text>
+  <rect x="32" y="452" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M96 452 v30 M292 452 v30 M462 452 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="472" text-anchor="middle">11-63</text>
+  <text class="h" x="108" y="472">(later fields)</text>
+  <text class="s" x="304" y="472">any</text>
+  <text class="s" x="474" y="472">kept, written back, ignored by a reader that does not know them</text>
+  <rect x="32" y="482" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M96 482 v30 M292 482 v30 M462 482 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="502" text-anchor="middle">64+</text>
+  <text class="h" x="108" y="502">(later fields)</text>
+  <text class="s" x="304" y="502">any</text>
+  <text class="s" x="474" y="502">a reader that does not know one refuses the record</text>
+  <rect x="32" y="530" width="16" height="16" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/><text class="lab" x="56" y="543">fixed value or reserved</text><rect x="237" y="530" width="16" height="16" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="261" y="543">names an object or a party</text><rect x="463" y="530" width="16" height="16" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="487" y="543">read to forward</text><rect x="612" y="530" width="16" height="16" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/><text class="lab" x="636" y="543">proof: provenance</text><rect x="775" y="530" width="16" height="16" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/><text class="lab" x="799" y="543">sealed: privacy</text><rect x="32" y="556" width="16" height="16" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/><text class="lab" x="56" y="569">length, count or time</text><rect x="223" y="556" width="16" height="16" fill="#000" stroke="#9aa3b5" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lab" x="247" y="569">optional</text>
+</svg>

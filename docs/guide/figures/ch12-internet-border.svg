@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">A border to the Internet</title>
+  <desc id="d">A member's gateway sends a packet for an address outside the network's declared space over a sealed link to a gateway the owner marked as an Internet border. The border writes it to its site, where an ordinary router carries it to the Internet. In the other direction the border signs outside packets, only for unicast destinations inside the declared space, and members accept an outside source only from a marked border on a link.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="450" fill="#000000"/>
+  <text class="hd" x="32" y="34">A border to the Internet</text>
+  <rect class="node" x="32" y="96" width="190" height="80" rx="10"/>
+  <text class="hs" x="127.0" y="120" text-anchor="middle">Member gateway</text>
+  <text class="lab" x="127.0" y="139" text-anchor="middle">installs ::/0 toward</text>
+  <text class="lab" x="127.0" y="155" text-anchor="middle">the border</text>
+  <rect class="pbox" x="330" y="96" width="220" height="80" rx="10"/>
+  <text class="hs" x="440.0" y="120" text-anchor="middle">Marked border gateway</text>
+  <text class="lab" x="440.0" y="139" text-anchor="middle">grant key 11, set by the owner</text>
+  <text class="lab" x="440.0" y="155" text-anchor="middle">route record: own prefixes, ::/0</text>
+  <rect class="box" x="650" y="96" width="120" height="80" rx="10"/>
+  <text class="hs" x="710.0" y="120" text-anchor="middle">Site router</text>
+  <text class="lab" x="710.0" y="139" text-anchor="middle">stock BGP</text>
+  <rect class="box" x="820" y="96" width="108" height="80" rx="10"/>
+  <text class="hs" x="874.0" y="120" text-anchor="middle">Internet</text>
+  <text class="lab" x="874.0" y="139" text-anchor="middle">outside</text>
+  <path class="seal" d="M222 124 H322" marker-end="url(#g)"/>
+  <text class="gl" x="272" y="116" text-anchor="middle">sealed link</text>
+  <path class="seal" d="M330 152 H230" marker-end="url(#g)"/>
+  <path class="line" d="M550 124 H642" marker-end="url(#a)"/>
+  <text class="lab" x="596" y="116" text-anchor="middle">plain IPv6</text>
+  <path class="line" d="M650 152 H558" marker-end="url(#a)"/>
+  <path class="line" d="M770 124 H812" marker-end="url(#a)"/>
+  <path class="line" d="M820 152 H778" marker-end="url(#a)"/>
+  <rect class="box" x="32" y="210" width="430" height="110" rx="10"/>
+  <text class="hs" x="46" y="234">Out: a member's packet for an outside address</text>
+  <text class="lab" x="46" y="253">Outside means: not in the space the network record</text>
+  <text class="lab" x="46" y="269">declares, in no live grant, imported by no peering.</text>
+  <text class="lab" x="46" y="285">The member sends it to the border; the border writes</text>
+  <text class="lab" x="46" y="301">it to its site. Counted as in_internet at the border.</text>
+  <rect class="pbox" x="498" y="210" width="430" height="110" rx="10"/>
+  <text class="hs" x="512" y="234">In: a packet from an outside source</text>
+  <text class="lab" x="512" y="253">The border signs it, only for a unicast destination</text>
+  <text class="lab" x="512" y="269">inside the declared space (out_internet).</text>
+  <text class="lab" x="512" y="285">A member accepts an outside source only on a link,</text>
+  <text class="lab" x="512" y="301">only from a gateway whose live grant carries the mark.</text>
+  <rect class="box" x="32" y="340" width="896" height="90" rx="10"/>
+  <text class="hs" x="46" y="364">What the mark does not do</text>
+  <text class="lab" x="46" y="383">An address inside the declared space with no live grant has no path; it is never sent to ::/0. A default route by peering is refused.</text>
+  <text class="lab" x="46" y="399">A network that declares no space has no Internet border. A revoked or expired mark takes the default route away at every member.</text>
+  <text class="lab" x="46" y="415">For an outside packet the border's stamp and signature answer. Nothing proves who first sent it: accountability stops at the border.</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 536" width="960" height="536" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Prefix and locator (document F 3.6)</title>
+  <desc id="d">A prefix is a map of family, address, length and, in grants and lists, a maximum length. A locator is a map of family, address, port, priority, weight, transport and an optional via key.</desc>
+  <style>
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 13.5px; font-weight: 650; fill: #eef1f7; }
+    .k { font-size: 13px; font-weight: 650; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .s { font-size: 11.5px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .col { font-size: 11px; fill: #7d8799; }
+    .grp { font-size: 12.5px; font-weight: 650; fill: #b4bccb; }
+  </style>
+  <rect width="960" height="536" fill="#000000"/>
+  <text class="hd" x="32" y="34">Prefix and locator (document F 3.6)</text>
+  <text class="lab" x="32" y="56">nested CBOR maps inside a record; neither holds key 0</text>
+  <text class="col" x="44" y="82">Key</text><text class="col" x="108" y="82">Field</text><text class="col" x="304" y="82">Type</text><text class="col" x="474" y="82">Rule</text>
+    <text class="grp" x="32" y="111">Prefix</text>
+  <rect x="32" y="120" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 120 v30 M292 120 v30 M462 120 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="140" text-anchor="middle">1</text>
+  <text class="h" x="108" y="140">family</text>
+  <text class="s" x="304" y="140">uint</text>
+  <text class="s" x="474" y="140">1 IPv4, 2 IPv6</text>
+  <rect x="32" y="150" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 150 v30 M292 150 v30 M462 150 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="170" text-anchor="middle">2</text>
+  <text class="h" x="108" y="170">address</text>
+  <text class="s" x="304" y="170">bytes</text>
+  <text class="s" x="474" y="170">only the bytes the length needs; no bit set past the length</text>
+  <rect x="32" y="180" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M96 180 v30 M292 180 v30 M462 180 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="200" text-anchor="middle">3</text>
+  <text class="h" x="108" y="200">length</text>
+  <text class="s" x="304" y="200">uint</text>
+  <text class="s" x="474" y="200">0 to 32, or 0 to 128</text>
+  <rect x="32" y="210" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M96 210 v30 M292 210 v30 M462 210 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="230" text-anchor="middle">4</text>
+  <text class="h" x="108" y="230">maximum length</text>
+  <text class="s" x="304" y="230">uint</text>
+  <text class="s" x="474" y="230">in grants, import and export lists; refused in a route record</text>
+  <text class="grp" x="32" y="259">Locator</text>
+  <rect x="32" y="268" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 268 v30 M292 268 v30 M462 268 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="288" text-anchor="middle">1</text>
+  <text class="h" x="108" y="288">family</text>
+  <text class="s" x="304" y="288">uint</text>
+  <text class="s" x="474" y="288">1 IPv4, 2 IPv6</text>
+  <rect x="32" y="298" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 298 v30 M292 298 v30 M462 298 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="318" text-anchor="middle">2</text>
+  <text class="h" x="108" y="318">address</text>
+  <text class="s" x="304" y="318">bytes 4 or 16</text>
+  <text class="s" x="474" y="318">an outer address</text>
+  <rect x="32" y="328" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 328 v30 M292 328 v30 M462 328 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="348" text-anchor="middle">3</text>
+  <text class="h" x="108" y="348">port</text>
+  <text class="s" x="304" y="348">uint</text>
+  <text class="s" x="474" y="348">1 to 65535</text>
+  <rect x="32" y="358" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 358 v30 M292 358 v30 M462 358 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="378" text-anchor="middle">4</text>
+  <text class="h" x="108" y="378">priority</text>
+  <text class="s" x="304" y="378">uint 0 to 255</text>
+  <text class="s" x="474" y="378">lower first</text>
+  <rect x="32" y="388" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 388 v30 M292 388 v30 M462 388 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="408" text-anchor="middle">5</text>
+  <text class="h" x="108" y="408">weight</text>
+  <text class="s" x="304" y="408">uint 0 to 255</text>
+  <text class="s" x="474" y="408">among equal priorities, chosen at random in proportion</text>
+  <rect x="32" y="418" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M96 418 v30 M292 418 v30 M462 418 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="438" text-anchor="middle">6</text>
+  <text class="h" x="108" y="438">transport</text>
+  <text class="s" x="304" y="438">uint</text>
+  <text class="s" x="474" y="438">1 the link, over TCP</text>
+  <rect x="32" y="448" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M96 448 v30 M292 448 v30 M462 448 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="64" y="468" text-anchor="middle">7</text>
+  <text class="h" x="108" y="468">via</text>
+  <text class="s" x="304" y="468">bytes 33</text>
+  <text class="s" x="474" y="468">route records only: the transit station the gateway is reached through</text>
+  <rect x="32" y="496" width="16" height="16" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="56" y="509">read to forward</text><rect x="181" y="496" width="16" height="16" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/><text class="lab" x="205" y="509">length, count or time</text><rect x="372" y="496" width="16" height="16" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="396" y="509">names an object or a party</text><rect x="598" y="496" width="16" height="16" fill="#000" stroke="#9aa3b5" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lab" x="622" y="509">optional</text>
+</svg>

@@ -1,0 +1,103 @@
+{
+ "layout": "keymap",
+ "title": "Route record",
+ "spec": "document F 3.3",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; envelope kind 3, signed by its gateway",
+ "desc": "The thirteen keys of a route record: magic, network, gateway, prefixes, locators, origin AS, site, preference, tags, authority, terms, expiry and sequence.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwo 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the TopicID",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "gateway",
+   "type": "bytes 33",
+   "rule": "the gateway that signs the record and holds the prefixes",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "prefixes",
+   "type": "list, 1 to 64",
+   "rule": "no maximum length; each inside a prefix its grant gives",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "locators",
+   "type": "list, 1 to 16",
+   "rule": "outer addresses the gateway is reached at; a locator may name a transit station (via)",
+   "kind": "route"
+  },
+  {
+   "key": 5,
+   "name": "origin AS",
+   "type": "uint 32 bits",
+   "rule": "",
+   "kind": "id",
+   "optional": true
+  },
+  {
+   "key": 6,
+   "name": "site",
+   "type": "bytes 1 to 32",
+   "rule": "must equal the grant's site",
+   "kind": "id",
+   "optional": true
+  },
+  {
+   "key": 7,
+   "name": "preference",
+   "type": "uint 32 bits",
+   "rule": "higher wins; 100 by default",
+   "kind": "route"
+  },
+  {
+   "key": 8,
+   "name": "tags",
+   "type": "list, 0 to 32",
+   "rule": "each 1 to 32 bytes",
+   "kind": "data"
+  },
+  {
+   "key": 9,
+   "name": "authority",
+   "type": "list",
+   "rule": "one entry in a record that travels alone: kind 1 (the grant) or kind 4 (peering, with the peer's TopicID)",
+   "kind": "proof"
+  },
+  {
+   "key": 10,
+   "name": "terms",
+   "type": "map",
+   "rule": "admission terms and a channel endpoint",
+   "kind": "data",
+   "optional": true
+  },
+  {
+   "key": 11,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds",
+   "kind": "len"
+  },
+  {
+   "key": 12,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more",
+   "kind": "len"
+  }
+ ]
+}

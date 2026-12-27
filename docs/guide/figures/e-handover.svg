@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Handover of a period secret (document E 3.9)</title>
+  <desc id="d">The 57-byte body of a handover: version, the sender's run id, the period number, the 32-byte period secret and the time the period ends. The whole body travels sealed on a link.</desc>
+  <style>
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 13.5px; font-weight: 650; fill: #eef1f7; }
+    .t { font-size: 11px; font-weight: 650; fill: #eef1f7; }
+    .s { font-size: 11.5px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .off { font-size: 11px; fill: #7d8799; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+  <rect width="960" height="320" fill="#000000"/>
+  <text class="hd" x="64" y="34">Handover of a period secret (document E 3.9)</text>
+  <text class="lab" x="928" y="34" text-anchor="end">one row = 16 bytes · offsets in bytes · 57 B fixed</text>
+  <text class="off" x="91.0" y="68" text-anchor="middle">0</text><text class="off" x="145.0" y="68" text-anchor="middle">1</text><text class="off" x="199.0" y="68" text-anchor="middle">2</text><text class="off" x="253.0" y="68" text-anchor="middle">3</text><text class="off" x="307.0" y="68" text-anchor="middle">4</text><text class="off" x="361.0" y="68" text-anchor="middle">5</text><text class="off" x="415.0" y="68" text-anchor="middle">6</text><text class="off" x="469.0" y="68" text-anchor="middle">7</text><text class="off" x="523.0" y="68" text-anchor="middle">8</text><text class="off" x="577.0" y="68" text-anchor="middle">9</text><text class="off" x="631.0" y="68" text-anchor="middle">10</text><text class="off" x="685.0" y="68" text-anchor="middle">11</text><text class="off" x="739.0" y="68" text-anchor="middle">12</text><text class="off" x="793.0" y="68" text-anchor="middle">13</text><text class="off" x="847.0" y="68" text-anchor="middle">14</text><text class="off" x="901.0" y="68" text-anchor="middle">15</text>
+    <text class="off" x="54" y="105.0" text-anchor="end">0</text>
+  <rect x="64" y="78" width="54" height="46" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
+  <text class="t" x="91.0" y="98" text-anchor="middle">Ver</text>
+  <text class="s" x="91.0" y="114" text-anchor="middle">1</text>
+  <rect x="118" y="78" width="810" height="46" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <text class="off" x="54" y="151.0" text-anchor="end">16</text>
+  <rect x="64" y="124" width="54" height="46" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <text class="h" x="523.0" y="98" text-anchor="middle">Run id</text>
+  <text class="s" x="523.0" y="114" text-anchor="middle">16 B · one run of the sender</text>
+  <rect x="118" y="124" width="216" height="46" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <text class="h" x="226.0" y="144" text-anchor="middle">Period</text>
+  <text class="s" x="226.0" y="160" text-anchor="middle">4 B</text>
+  <rect x="334" y="124" width="594" height="46" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/>
+  <text class="off" x="54" y="197.0" text-anchor="end">32</text>
+  <rect x="64" y="170" width="864" height="46" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/>
+  <text class="off" x="54" y="243.0" text-anchor="end">48</text>
+  <rect x="64" y="216" width="270" height="46" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/>
+  <text class="h" x="496.0" y="190" text-anchor="middle">Secret</text>
+  <text class="s" x="496.0" y="206" text-anchor="middle">32 B · the period's secret</text>
+  <rect x="334" y="216" width="216" height="46" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <text class="h" x="442.0" y="236" text-anchor="middle">Not after</text>
+  <text class="s" x="442.0" y="252" text-anchor="middle">4 B</text>
+  <rect x="64" y="280" width="16" height="16" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/><text class="lab" x="88" y="293">fixed value or reserved</text><rect x="269" y="280" width="16" height="16" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="293" y="293">names an object or a party</text><rect x="495" y="280" width="16" height="16" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/><text class="lab" x="519" y="293">length or count</text><rect x="644" y="280" width="16" height="16" fill="#0a2418" stroke="#3fbf7f" stroke-width="1.5"/><text class="lab" x="668" y="293">sealed: privacy</text>
+</svg>

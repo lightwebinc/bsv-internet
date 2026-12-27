@@ -1,0 +1,66 @@
+{
+ "layout": "keymap",
+ "title": "Peering record",
+ "spec": "document F 3.5",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; envelope kind 5, signed by the owner",
+ "desc": "The eight keys of a peering record: magic, network, peer, import list, borders, expiry, sequence and export list.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwp 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the signer's network",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "peer",
+   "type": "bytes 32",
+   "rule": "the other network",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "import",
+   "type": "list, 1 to 64",
+   "rule": "prefixes of the peer this network accepts as sources, each with a maximum length",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "borders",
+   "type": "list, 1 to 16",
+   "rule": "the gateway keys allowed to carry between the two",
+   "kind": "id"
+  },
+  {
+   "key": 5,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds",
+   "kind": "len"
+  },
+  {
+   "key": 6,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more",
+   "kind": "len"
+  },
+  {
+   "key": 7,
+   "name": "export",
+   "type": "list, 1 to 64",
+   "rule": "prefixes of this network opened to the peer. Absent opens nothing",
+   "kind": "route",
+   "optional": true
+  }
+ ]
+}

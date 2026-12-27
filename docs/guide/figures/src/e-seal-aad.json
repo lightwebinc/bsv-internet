@@ -1,0 +1,49 @@
+{
+ "title": "Associated data of a sealed body (suite 1)",
+ "spec": "document E 3.6",
+ "desc": "The 120 bytes bound to a sealed body under suite 1: the record magic, the publisher, the network, the payload type, the suite and the 49-byte key reference.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 4,
+   "kind": "fixed",
+   "note": "gwr 0x02"
+  },
+  {
+   "name": "Publisher",
+   "size": 33,
+   "kind": "id"
+  },
+  {
+   "name": "Network",
+   "size": 32,
+   "kind": "id",
+   "note": "TopicID"
+  },
+  {
+   "name": "PT",
+   "size": 1,
+   "kind": "route",
+   "short": "PT"
+  },
+  {
+   "name": "Suite",
+   "size": 1,
+   "kind": "route",
+   "short": "Su"
+  },
+  {
+   "name": "Sender one-time key",
+   "size": 33,
+   "kind": "route",
+   "note": "key reference, part 1"
+  },
+  {
+   "name": "Offer reference",
+   "size": 16,
+   "kind": "route",
+   "note": "key reference, part 2"
+  }
+ ],
+ "total": 120
+}

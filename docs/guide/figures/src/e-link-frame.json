@@ -1,0 +1,27 @@
+{
+ "title": "Link frame",
+ "spec": "document E 3.7",
+ "desc": "A link frame: a 4-byte big-endian length that counts the kind byte and the object, the kind byte, then the object.",
+ "fields": [
+  {
+   "name": "Length",
+   "size": 4,
+   "kind": "len",
+   "note": "kind + object"
+  },
+  {
+   "name": "Kind",
+   "size": 1,
+   "kind": "route",
+   "short": "Kind"
+  },
+  {
+   "name": "Object",
+   "size": 0,
+   "kind": "proof",
+   "span": "length - 1 bytes",
+   "note": "1 a sheet, 2 a carrier, 3 a sheet request, 4 a certificate, 5 show certificates again"
+  }
+ ],
+ "total": 5
+}

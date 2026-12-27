@@ -1,0 +1,99 @@
+{
+ "layout": "keymap",
+ "title": "The static file: envelope and table",
+ "spec": "document E 3.8",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; at most 1 MiB; nesting at most 16",
+ "desc": "A static file is a signed envelope of five keys around a table of seven keys. The table lists member grants and route records for one network.",
+ "fields": [
+  {
+   "group": "Envelope (the same envelope carries every record of chapter 12)"
+  },
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwf 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "kind",
+   "type": "uint",
+   "rule": "1 a table; 2 to 6 single records",
+   "kind": "route"
+  },
+  {
+   "key": 2,
+   "name": "body",
+   "type": "bytes 1+",
+   "rule": "the table below, encoded",
+   "kind": "data"
+  },
+  {
+   "key": 3,
+   "name": "signer",
+   "type": "bytes 33",
+   "rule": "the owner's identity key",
+   "kind": "id"
+  },
+  {
+   "key": 4,
+   "name": "signature",
+   "type": "DER, 8 to 72 bytes",
+   "rule": "by the signer's \"grants\" child key, over SHA-256 of magic, kind (2 bytes) and body",
+   "kind": "proof"
+  },
+  {
+   "group": "Table (envelope kind 1)"
+  },
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwt 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the TopicID",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more; a gateway refuses one below the highest it took",
+   "kind": "len"
+  },
+  {
+   "key": 3,
+   "name": "issued",
+   "type": "uint",
+   "rule": "Unix seconds; no more than five minutes ahead of the clock",
+   "kind": "len"
+  },
+  {
+   "key": 4,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds, after issued; no slack",
+   "kind": "len"
+  },
+  {
+   "key": 5,
+   "name": "grants",
+   "type": "list, 0 to 1,024",
+   "rule": "member grants as nested maps, in ascending order of their encodings",
+   "kind": "data"
+  },
+  {
+   "key": 6,
+   "name": "routes",
+   "type": "list, 0 to 1,024",
+   "rule": "route records as nested maps, in ascending order of their encodings",
+   "kind": "data"
+  }
+ ]
+}

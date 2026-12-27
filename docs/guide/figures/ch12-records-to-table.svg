@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">From signed records to a forwarding table</title>
+  <desc id="d">A gateway holds grants and route records, runs the ordered checks on each, and builds two things for the network: a forwarding table that maps each granted prefix of another site to that site's gateway link, and a source filter that accepts from each peer gateway only sources inside that gateway's grant. The table ends in an unreachable default.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="470" fill="#000000"/>
+  <text class="hd" x="32" y="34">From signed records to a forwarding table (at gateway A)</text>
+  <text class="hs" x="32" y="64">Records held</text>
+  <rect class="pbox" x="32" y="76" width="290" height="70" rx="10"/>
+  <text class="hs" x="46" y="100">Grant to gateway A</text>
+  <text class="mono" x="46" y="119">2001:db8:100::/48, max 64</text>
+  <text class="mono" x="46" y="135">site-a, role 1</text>
+  <rect class="box" x="32" y="156" width="290" height="70" rx="10"/>
+  <text class="hs" x="46" y="180">Route of gateway A</text>
+  <text class="mono" x="46" y="199">2001:db8:100:1::/64</text>
+  <text class="mono" x="46" y="215">site-a, preference 100</text>
+  <rect class="pbox" x="32" y="236" width="290" height="70" rx="10"/>
+  <text class="hs" x="46" y="260">Grant to gateway B</text>
+  <text class="mono" x="46" y="279">2001:db8:200::/48, max 56</text>
+  <text class="mono" x="46" y="295">no site named</text>
+  <rect class="box" x="32" y="316" width="290" height="70" rx="10"/>
+  <text class="hs" x="46" y="340">Route of gateway B</text>
+  <text class="mono" x="46" y="359">2001:db8:200::/56</text>
+  <text class="mono" x="46" y="375">two locators, preference 100</text>
+  <rect class="node" x="360" y="150" width="190" height="170" rx="10"/>
+  <text class="hs" x="374" y="174">The checks</text>
+  <text class="lab" x="374" y="193">stamp and signature</text>
+  <text class="lab" x="374" y="209">signer may sign this kind</text>
+  <text class="lab" x="374" y="225">owner proven</text>
+  <text class="lab" x="374" y="241">sequence not lower</text>
+  <text class="lab" x="374" y="257">route inside its grant</text>
+  <text class="lab" x="374" y="273">site matches</text>
+  <path class="proof" d="M322 111 H340 V235 H352" marker-end="url(#p)"/>
+  <path class="proof" d="M322 191 H340 V235 H352" marker-end="url(#p)"/>
+  <path class="proof" d="M322 271 H340 V235 H352" marker-end="url(#p)"/>
+  <path class="proof" d="M322 351 H340 V235 H352" marker-end="url(#p)"/>
+  <path class="line" d="M550 235 H582" marker-end="url(#a)"/>
+  <text class="hs" x="590" y="64">The network's table</text>
+  <rect class="box" x="590" y="76" width="338" height="34" rx="4"/>
+  <text class="mono" x="602" y="98">2001:db8:100:1::/64</text>
+  <text class="lab" x="916" y="98" text-anchor="end">my own site: local</text>
+  <rect class="sbox" x="590" y="114" width="338" height="34" rx="4"/>
+  <text class="mono" x="602" y="136">2001:db8:200::/56</text>
+  <text class="lab" x="916" y="136" text-anchor="end">link to gateway B, sealed</text>
+  <rect class="sbox" x="590" y="152" width="338" height="34" rx="4"/>
+  <text class="mono" x="602" y="174">a group</text>
+  <text class="lab" x="916" y="174" text-anchor="end">the topic, sealed</text>
+  <rect class="lost" x="590" y="190" width="338" height="34" rx="4"/>
+  <text class="mono" x="602" y="212">anything else</text>
+  <text class="lab" x="916" y="212" text-anchor="end">unreachable</text>
+  <text class="hs" x="590" y="252">The source filter</text>
+  <rect class="pbox" x="590" y="264" width="338" height="34" rx="4"/>
+  <text class="lab" x="602" y="286">from gateway B</text>
+  <text class="mono" x="916" y="286" text-anchor="end">only 2001:db8:200::/48</text>
+  <rect class="pbox" x="590" y="302" width="338" height="34" rx="4"/>
+  <text class="lab" x="602" y="324">from the site</text>
+  <text class="mono" x="916" y="324" text-anchor="end">only 2001:db8:100::/48</text>
+  <rect class="box" x="32" y="406" width="896" height="44" rx="10"/>
+  <text class="lab" x="46" y="427">No routing protocol runs between gateways. Routes and source filters are both rebuilt from the records: when a grant is withdrawn or expires,</text>
+  <text class="lab" x="46" y="443">its routes stop reaching anything and its sources stop being accepted, at every gateway that holds the records.</text>
+</svg>

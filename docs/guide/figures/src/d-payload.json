@@ -1,0 +1,44 @@
+{
+ "title": "Settlement payload",
+ "spec": "document D 3.10",
+ "desc": "The 104-byte record in every settlement: the tag MCH, a version byte, the contract hash, the commitment number, the usage root and the summary hash.",
+ "fields": [
+  {
+   "name": "MCH",
+   "size": 3,
+   "kind": "fixed",
+   "short": "MCH"
+  },
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Contract hash",
+   "size": 32,
+   "kind": "proof",
+   "note": "what was agreed"
+  },
+  {
+   "name": "Seq",
+   "size": 4,
+   "kind": "len",
+   "note": "or the period"
+  },
+  {
+   "name": "Usage root",
+   "size": 32,
+   "kind": "proof",
+   "note": "Merkle root of the period's usage"
+  },
+  {
+   "name": "Summary hash",
+   "size": 32,
+   "kind": "proof",
+   "note": "the reconciled summary"
+  }
+ ],
+ "total": 104
+}

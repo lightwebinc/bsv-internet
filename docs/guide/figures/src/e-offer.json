@@ -1,0 +1,38 @@
+{
+ "title": "Key offer body",
+ "spec": "document E 3.5",
+ "desc": "The 87-byte body of a key offer: a version byte, a fresh one-time public key, the identity key of the one gateway it is made out to, the reference of the peer one-time key it answers, and the time it ends.",
+ "fields": [
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "One-time key",
+   "size": 33,
+   "kind": "id",
+   "note": "fresh; private half in memory only"
+  },
+  {
+   "name": "Receiver",
+   "size": 33,
+   "kind": "id",
+   "note": "the one gateway it is made out to"
+  },
+  {
+   "name": "Answers",
+   "size": 16,
+   "kind": "id",
+   "note": "reference of the peer's one-time key, or zero"
+  },
+  {
+   "name": "Not after",
+   "size": 4,
+   "kind": "len",
+   "note": "Unix seconds"
+  }
+ ],
+ "total": 87
+}

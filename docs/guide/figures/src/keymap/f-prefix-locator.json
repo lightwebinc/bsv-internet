@@ -1,0 +1,94 @@
+{
+ "layout": "keymap",
+ "title": "Prefix and locator",
+ "spec": "document F 3.6",
+ "encoding": "nested CBOR maps inside a record; neither holds key 0",
+ "desc": "A prefix is a map of family, address, length and, in grants and lists, a maximum length. A locator is a map of family, address, port, priority, weight, transport and an optional via key.",
+ "fields": [
+  {
+   "group": "Prefix"
+  },
+  {
+   "key": 1,
+   "name": "family",
+   "type": "uint",
+   "rule": "1 IPv4, 2 IPv6",
+   "kind": "route"
+  },
+  {
+   "key": 2,
+   "name": "address",
+   "type": "bytes",
+   "rule": "only the bytes the length needs; no bit set past the length",
+   "kind": "route"
+  },
+  {
+   "key": 3,
+   "name": "length",
+   "type": "uint",
+   "rule": "0 to 32, or 0 to 128",
+   "kind": "len"
+  },
+  {
+   "key": 4,
+   "name": "maximum length",
+   "type": "uint",
+   "rule": "in grants, import and export lists; refused in a route record",
+   "kind": "len",
+   "optional": true
+  },
+  {
+   "group": "Locator"
+  },
+  {
+   "key": 1,
+   "name": "family",
+   "type": "uint",
+   "rule": "1 IPv4, 2 IPv6",
+   "kind": "route"
+  },
+  {
+   "key": 2,
+   "name": "address",
+   "type": "bytes 4 or 16",
+   "rule": "an outer address",
+   "kind": "route"
+  },
+  {
+   "key": 3,
+   "name": "port",
+   "type": "uint",
+   "rule": "1 to 65535",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "priority",
+   "type": "uint 0 to 255",
+   "rule": "lower first",
+   "kind": "route"
+  },
+  {
+   "key": 5,
+   "name": "weight",
+   "type": "uint 0 to 255",
+   "rule": "among equal priorities, chosen at random in proportion",
+   "kind": "route"
+  },
+  {
+   "key": 6,
+   "name": "transport",
+   "type": "uint",
+   "rule": "1 the link, over TCP",
+   "kind": "route"
+  },
+  {
+   "key": 7,
+   "name": "via",
+   "type": "bytes 33",
+   "rule": "route records only: the transit station the gateway is reached through",
+   "kind": "id",
+   "optional": true
+  }
+ ]
+}

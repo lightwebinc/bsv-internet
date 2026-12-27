@@ -1,0 +1,38 @@
+{
+ "title": "Handover of a period secret",
+ "spec": "document E 3.9",
+ "desc": "The 57-byte body of a handover: version, the sender's run id, the period number, the 32-byte period secret and the time the period ends. The whole body travels sealed on a link.",
+ "fields": [
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Run id",
+   "size": 16,
+   "kind": "id",
+   "note": "one run of the sender"
+  },
+  {
+   "name": "Period",
+   "size": 4,
+   "kind": "len",
+   "note": "1 or more"
+  },
+  {
+   "name": "Secret",
+   "size": 32,
+   "kind": "sealed",
+   "note": "the period's secret"
+  },
+  {
+   "name": "Not after",
+   "size": 4,
+   "kind": "len",
+   "note": "Unix seconds"
+  }
+ ],
+ "total": 57
+}

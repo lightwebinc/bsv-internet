@@ -1,0 +1,44 @@
+{
+ "title": "Commitment token",
+ "spec": "document D 3.10",
+ "desc": "The 142-byte lock of output 0 of a settlement: a push of the recipient's one-time key, OP_CHECKSIG, a push of the 104-byte payload and OP_DROP.",
+ "fields": [
+  {
+   "name": "Push",
+   "size": 1,
+   "kind": "fixed",
+   "short": "0x21"
+  },
+  {
+   "name": "Recipient key",
+   "size": 33,
+   "kind": "id",
+   "note": "a one-time key, derived for this payment"
+  },
+  {
+   "name": "CHECKSIG",
+   "size": 1,
+   "kind": "fixed",
+   "short": "0xAC"
+  },
+  {
+   "name": "PUSHDATA1 104",
+   "size": 2,
+   "kind": "len",
+   "short": "4C 68"
+  },
+  {
+   "name": "Payload",
+   "size": 104,
+   "kind": "proof",
+   "note": "the 104-byte commitment payload"
+  },
+  {
+   "name": "DROP",
+   "size": 1,
+   "kind": "fixed",
+   "short": "0x75"
+  }
+ ],
+ "total": 142
+}

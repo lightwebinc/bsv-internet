@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Grants enforced by an ordinary router</title>
+  <desc id="d">Grants in force that carry an AS number are exported as RFC 8416 assertions. A validator cache serves them to the site router over the RPKI to router protocol, RFC 8210. The site router speaks external BGP with each gateway, each in its own private AS, and applies origin validation in the network's VRF, permitting only valid routes.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="380" fill="#000000"/>
+  <text class="hd" x="32" y="34">Grants enforced by an ordinary router</text>
+  <rect class="pbox" x="32" y="80" width="190" height="90" rx="10"/>
+  <text class="hs" x="127.0" y="104" text-anchor="middle">Grants in force</text>
+  <text class="lab" x="127.0" y="123" text-anchor="middle">each prefix, its maximum</text>
+  <text class="lab" x="127.0" y="139" text-anchor="middle">length, the gateway's</text>
+  <text class="lab" x="127.0" y="155" text-anchor="middle">AS number</text>
+  <rect class="node" x="270" y="80" width="190" height="90" rx="10"/>
+  <text class="hs" x="365.0" y="104" text-anchor="middle">Assertion export</text>
+  <text class="lab" x="365.0" y="123" text-anchor="middle">one RFC 8416 assertion</text>
+  <text class="lab" x="365.0" y="139" text-anchor="middle">per prefix of each grant</text>
+  <text class="lab" x="365.0" y="155" text-anchor="middle">that carries an AS number</text>
+  <rect class="node" x="508" y="80" width="190" height="90" rx="10"/>
+  <text class="hs" x="603.0" y="104" text-anchor="middle">Validator cache</text>
+  <text class="lab" x="603.0" y="123" text-anchor="middle">one per network;</text>
+  <text class="lab" x="603.0" y="139" text-anchor="middle">serves the file over</text>
+  <text class="lab" x="603.0" y="155" text-anchor="middle">RFC 8210</text>
+  <rect class="box" x="746" y="80" width="182" height="90" rx="10"/>
+  <text class="hs" x="837.0" y="104" text-anchor="middle">Site router</text>
+  <text class="lab" x="837.0" y="123" text-anchor="middle">origin validation</text>
+  <text class="lab" x="837.0" y="139" text-anchor="middle">(RFC 6811) in the</text>
+  <text class="lab" x="837.0" y="155" text-anchor="middle">network's VRF</text>
+  <path class="proof" d="M222 125 H262" marker-end="url(#p)"/>
+  <path class="proof" d="M460 125 H500" marker-end="url(#p)"/>
+  <path class="proof" d="M698 125 H738" marker-end="url(#p)"/>
+  <rect class="node" x="508" y="230" width="190" height="70" rx="10"/>
+  <text class="hs" x="603.0" y="254" text-anchor="middle">Gateway</text>
+  <text class="lab" x="603.0" y="273" text-anchor="middle">in its own private AS</text>
+  <path class="line" d="M698 265 H836 V178" marker-end="url(#a)"/>
+  <text class="lab" x="808" y="296" text-anchor="middle">external BGP: the network's routes</text>
+  <rect class="box" x="32" y="220" width="430" height="90" rx="10"/>
+  <text class="hs" x="46" y="244">The result</text>
+  <text class="lab" x="46" y="263">The router accepts a gateway's announcement only when the</text>
+  <text class="lab" x="46" y="279">owner's grant says that AS may originate that prefix, up to</text>
+  <text class="lab" x="46" y="295">that length. Only valid is permitted.</text>
+  <text class="lab" x="480" y="346" text-anchor="middle">A withdrawn grant leaves the router's table at the next export and cache notification.</text>
+  <text class="lab" x="480" y="364" text-anchor="middle">AS numbers here are private ones chosen by the site, one per gateway, entered in the grant by the owner.</text>
+</svg>

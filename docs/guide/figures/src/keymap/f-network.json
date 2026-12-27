@@ -1,0 +1,87 @@
+{
+ "layout": "keymap",
+ "title": "Network record",
+ "spec": "document F 3.4",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; envelope kind 4, signed by the owner",
+ "desc": "The eleven keys of a network record: magic, network, control topic, group, inner size limit, period, clear topic, prefix derivation, expiry, sequence and space.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwn 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the TopicID",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "control topic",
+   "type": "text",
+   "rule": "the topic the network's records travel on; its owner is proven on chain",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "group",
+   "type": "map",
+   "rule": "the organization record on chain that lists the members",
+   "kind": "proof"
+  },
+  {
+   "key": 4,
+   "name": "inner size limit",
+   "type": "uint",
+   "rule": "1280 to 9000 bytes: the largest inner packet",
+   "kind": "len"
+  },
+  {
+   "key": 5,
+   "name": "period",
+   "type": "uint, seconds",
+   "rule": "how long an offer and a topic key live; a gateway runs by 120 to 86,400",
+   "kind": "len"
+  },
+  {
+   "key": 6,
+   "name": "clear topic",
+   "type": "uint",
+   "rule": "0 never, 1 allowed",
+   "kind": "route"
+  },
+  {
+   "key": 7,
+   "name": "prefix derivation",
+   "type": "uint",
+   "rule": "0 none, or the version of the derived prefix rule (chapter 9)",
+   "kind": "route"
+  },
+  {
+   "key": 8,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds",
+   "kind": "len"
+  },
+  {
+   "key": 9,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more",
+   "kind": "len"
+  },
+  {
+   "key": 10,
+   "name": "space",
+   "type": "list, 1 to 64",
+   "rule": "the address space the owner declares; never a default route. Needed for an Internet border",
+   "kind": "route",
+   "optional": true
+  }
+ ]
+}

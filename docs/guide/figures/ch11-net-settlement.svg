@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Net settlement between two stations</title>
+  <desc id="d">Stations A and B carry for each other. Through period 5, A owes B a cumulative 9,000 and B owes A 2,500, so the position is 6,500 in B's favor. At the last payment it was 4,000. A pays the change, 2,500, in one transaction whose output 0 is a token to B's one-time key. B counts the period paid only when it holds the transaction with a Merkle proof that checks against its own block headers.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="430" fill="#000000"/>
+  <text class="hd" x="32" y="34">Net settlement between two stations</text>
+  <rect class="node" x="60" y="70" width="220" height="84" rx="10"/>
+  <text class="h" x="170.0" y="94" text-anchor="middle">Station A</text>
+  <text class="s" x="170.0" y="113" text-anchor="middle">side a: its key sorts first</text>
+  <rect class="node" x="680" y="70" width="220" height="84" rx="10"/>
+  <text class="h" x="790.0" y="94" text-anchor="middle">Station B</text>
+  <text class="s" x="790.0" y="113" text-anchor="middle">side b</text>
+  <path class="plane" d="M280 96 H672" marker-end="url(#b)"/>
+  <text class="lab" x="476" y="88" text-anchor="middle">B carries for A: A owes 9,000 (cumulative floor, half a_to_b)</text>
+  <path class="plane" d="M680 132 H288" marker-end="url(#b)"/>
+  <text class="lab" x="476" y="150" text-anchor="middle">A carries for B: B owes 2,500 (cumulative floor, half b_to_a)</text>
+  <rect class="box" x="100" y="190" width="360" height="110" rx="10"/>
+  <text class="hs" x="114" y="214">The position, through period 5</text>
+  <text class="s" x="114" y="233">9,000 - 2,500 = 6,500 in B's favor</text>
+  <text class="s" x="114" y="249">at the last payment it was 4,000</text>
+  <text class="s" x="114" y="265">change: 6,500 - 4,000 = 2,500</text>
+  <text class="s" x="114" y="281">positive: a pays. Negative: b pays. Zero: nothing.</text>
+  <rect class="box" x="500" y="190" width="360" height="110" rx="10"/>
+  <text class="hs" x="514" y="214">The net period document</text>
+  <text class="s" x="514" y="233">canonical JSON both stations build alike:</text>
+  <text class="s" x="514" y="249">period, a, b, both halves' owed_sat, summary</text>
+  <text class="s" x="514" y="265">hash and usage root, payer, net_sat.</text>
+  <text class="s" x="514" y="281">Its SHA-256 goes into the token.</text>
+  <rect class="pbox" x="60" y="330" width="840" height="70" rx="10"/>
+  <text class="hs" x="74" y="354">One transaction per period, from A's own coins: no deposit</text>
+  <text class="s" x="74" y="373">Output 0: 2,500 satoshis to B's one-time key for this period, carrying the 104-byte payload.  Output 1: A's change.</text>
+  <text class="s" x="74" y="389">B counts period 5 paid only when it holds this transaction with a Merkle proof that checks against B's own block headers.</text>
+  <path class="proof" d="M80 154 V322" marker-end="url(#p)"/>
+  <path class="proof" d="M880 322 V162" marker-end="url(#p)"/>
+  <text class="pl" x="868" y="180" text-anchor="end">NET_SETTLEMENT (the proof), then NET_ACK</text>
+  <text class="lab" x="480" y="420" text-anchor="middle">Deadlines are counted in blocks of the payee's own headers, never by the clock.</text>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">What a sealed batch shows and hides</title>
+  <desc id="d">The batch record's ten keys. The carrier's signature covers all of them. The body is encrypted. The magic, publisher, network, payload type, suite and key reference are bound to the body as associated data. A station in between sees who sent to which network, sizes and timing, and cannot read the packets.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .pbox { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .sbox { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .pay { fill: #101216; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .len { fill: #1b1b24; stroke: #8f7fd6; stroke-width: 1.5; }
+      .lost { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .note { fill: #14171e; stroke: #4a5366; stroke-width: 1; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .hs { font-size: 13px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .proof { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+      .seal { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .bad { stroke: #c26b6b; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="430" fill="#000000"/>
+  <text class="hd" x="32" y="34">What a sealed batch shows, hides and proves</text>
+  <rect class="node" x="64" y="62" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="81">0</text>
+  <text class="hs" x="112" y="81">magic</text>
+  <text class="lab" x="302" y="81" text-anchor="end">bound</text>
+  <rect class="node" x="64" y="94" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="113">1</text>
+  <text class="hs" x="112" y="113">publisher</text>
+  <text class="lab" x="302" y="113" text-anchor="end">bound</text>
+  <rect class="node" x="64" y="126" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="145">2</text>
+  <text class="hs" x="112" y="145">network</text>
+  <text class="lab" x="302" y="145" text-anchor="end">bound</text>
+  <rect class="node" x="64" y="158" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="177">3</text>
+  <text class="hs" x="112" y="177">seq</text>
+  <text class="lab" x="302" y="177" text-anchor="end">nonce</text>
+  <rect class="node" x="64" y="190" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="209">4</text>
+  <text class="hs" x="112" y="209">sheet key</text>
+  <rect class="node" x="64" y="222" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="241">5</text>
+  <text class="hs" x="112" y="241">payload type</text>
+  <text class="lab" x="302" y="241" text-anchor="end">bound</text>
+  <rect class="node" x="64" y="254" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="273">6</text>
+  <text class="hs" x="112" y="273">suite</text>
+  <text class="lab" x="302" y="273" text-anchor="end">bound</text>
+  <rect class="node" x="64" y="286" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="305">7</text>
+  <text class="hs" x="112" y="305">key reference</text>
+  <text class="lab" x="302" y="305" text-anchor="end">bound</text>
+  <rect class="sbox" x="64" y="318" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="337">8</text>
+  <text class="hs" x="112" y="337">body</text>
+  <text class="gl" x="302" y="337" text-anchor="end">sealed</text>
+  <rect class="node" x="64" y="350" width="250" height="28" rx="4"/>
+  <text class="mono" x="82" y="369">9</text>
+  <text class="hs" x="112" y="369">created</text>
+  <path class="proof" d="M48 62 h-12 v316 h12"/>
+  <text class="pl" x="64" y="404">Amber bracket: the carrier's signature covers the whole record, on a stamp of a mined sheet.</text>
+  <rect class="box" x="380" y="62" width="548" height="92" rx="10"/>
+  <text class="h" x="394" y="86">A station or network in between</text>
+  <text class="s" x="394" y="105">Sees: the publisher's key, the network, the sheet, sizes and timing.</text>
+  <text class="s" x="394" y="121">Can check: that a funded key signed this batch (from block headers).</text>
+  <text class="s" x="394" y="137">Cannot: read a packet, an address or a port inside the body.</text>
+  <rect class="sbox" x="380" y="170" width="548" height="92" rx="10"/>
+  <text class="h" x="394" y="194">The receiving gateway</text>
+  <text class="s" x="394" y="213">Link (suite 1): opens the body with a key agreed under its own offer.</text>
+  <text class="s" x="394" y="229">Topic (suite 2): opens it with the period key the sender handed it.</text>
+  <text class="s" x="394" y="245">The bound keys must match, or the body does not open.</text>
+  <rect class="box" x="380" y="278" width="548" height="92" rx="10"/>
+  <text class="h" x="394" y="302">Someone who takes a disk or a key later</text>
+  <text class="s" x="394" y="321">Link: nothing. One-time keys live in memory and are destroyed.</text>
+  <text class="s" x="394" y="337">Topic: nothing past two periods back.</text>
+  <text class="s" x="394" y="353">Not hidden from anyone: how much flows, and when.</text>
+</svg>
