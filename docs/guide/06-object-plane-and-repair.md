@@ -36,7 +36,7 @@ application community an object is published to.
 
 ![The group index split into a plane and a shard index](figures/ch06-planes.svg)
 
-*Figure 6.1. The last 16 bits of a group address. The first hex digit
+*Figure 6-1. The last 16 bits of a group address. The first hex digit
 selects the plane.*
 
 A **plane** is a range of group indexes with its own shard key and its
@@ -97,7 +97,7 @@ joins a topic late catches up by other means and then stays current here.
 
 ![The 92-byte header of a BEEF object frame](figures/brc-149-object-frame.svg)
 
-*Figure 6.2. The BEEF object frame. The layout is the transaction frame's
+*Figure 6-2. The BEEF object frame. The layout is the transaction frame's
 of chapter 4 with three fields given new meaning.*
 
 | Offset | Size | Field | Value and meaning |
@@ -164,7 +164,7 @@ stream it is wrapped in a small record that carries its length.
 
 ![The submission record](figures/brc-149-submission-record.svg)
 
-*Figure 6.3. The submission record. Rows after a variable-length field
+*Figure 6-3. The submission record. Rows after a variable-length field
 are labeled +n.*
 
 | Field | Size | Value and meaning |
@@ -212,7 +212,7 @@ receives the object once, under the first of them in record order.
 
 ![The delivery record](figures/brc-149-delivery-record.svg)
 
-*Figure 6.4. The delivery record.*
+*Figure 6-4. The delivery record.*
 
 A delivery edge that sends objects to a subscriber on a stream writes one
 delivery record per object: the TopicID that matched the subscriber's
@@ -347,7 +347,7 @@ on that topic's group.
 
 ![The path of one BEEF object](figures/ch06-object-path.svg)
 
-*Figure 6.5. One object, sent once, delivered to the subscribers that
+*Figure 6-5. One object, sent once, delivered to the subscribers that
 chose its topic.*
 
 Selection happens in three steps, each at the station best placed for it.
@@ -395,7 +395,7 @@ frame version recorded as `0x09`.
 
 ![Objects sorted to groups by topic, and one object fragmented](figures/ch06-fragments.svg)
 
-*Figure 6.6. Three topics on three groups. Object B is cut into three
+*Figure 6-6. Three topics on three groups. Object B is cut into three
 fragments that stay on its topic's group.*
 
 Bytes 0 to 91 of a fragment have the layout of figure 6.2, so every
@@ -491,7 +491,7 @@ frames that never existed.
 
 ![The 56-byte ADVERT beacon](figures/brc-126-advert.svg)
 
-*Figure 6.7. ADVERT, the beacon a repair cache sends.*
+*Figure 6-7. ADVERT, the beacon a repair cache sends.*
 
 A cache announces itself with an **ADVERT** sent to the beacon group,
 control index `0xFFFD` (chapter 5), at one or more scopes.
@@ -513,7 +513,7 @@ control index `0xFFFD` (chapter 5), at one or more scopes.
 
 ![The flag bits of an ADVERT](figures/brc-126-advert-flags.svg)
 
-*Figure 6.8. ADVERT flags.*
+*Figure 6-8. ADVERT flags.*
 
 | Bit | Name | Meaning |
 |---|---|---|
@@ -545,7 +545,7 @@ Message type `20`, scope `05` (site: the beacon was sent to
 
 ![The 64-byte NACK](figures/brc-126-nack.svg)
 
-*Figure 6.9. NACK, the repair request.*
+*Figure 6-9. NACK, the repair request.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
@@ -569,7 +569,7 @@ of them.
 
 ![The 16-byte answer to a NACK](figures/brc-126-response.svg)
 
-*Figure 6.10. MISS, ACK and THROTTLED share one 16-byte layout.*
+*Figure 6-10. MISS, ACK and THROTTLED share one 16-byte layout.*
 
 | Type | Name | Flags | SeqNum | Means | The listener then |
 |---|---|---|---|---|---|
@@ -619,7 +619,7 @@ flow.
 
 ![Loss and repair of one frame](figures/ch06-repair-ladder.svg)
 
-*Figure 6.11. Frame 43 is lost on the way to one listener and repaired
+*Figure 6-11. Frame 43 is lost on the way to one listener and repaired
 from a cache.*
 
 The repair copy is the original frame, byte for byte, with its original
@@ -630,7 +630,7 @@ duplicate.
 
 ![The states of a gap](figures/ch06-gap-states.svg)
 
-*Figure 6.12. The life of one gap.*
+*Figure 6-12. The life of one gap.*
 
 | Event | What the listener does |
 |---|---|
@@ -652,7 +652,7 @@ seconds.
 
 ![Loss on one branch of a multicast tree](figures/ch06-loss-local.svg)
 
-*Figure 6.13. A frame lost on one link is missing only below that link.*
+*Figure 6-13. A frame lost on one link is missing only below that link.*
 
 A multicast frame is copied at each router toward the receivers that
 joined. A frame dropped on one link is missing for the receivers below

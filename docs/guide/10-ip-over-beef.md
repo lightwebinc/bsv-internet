@@ -62,7 +62,7 @@ IPv6.
 
 ![The layers from an inner packet to the wire](figures/ch10-encapsulation.svg)
 
-*Figure 10.1. The encapsulation. An inner packet is placed in a body, the
+*Figure 10-1. The encapsulation. An inner packet is placed in a body, the
 body is sealed, the sealed body is one field of a signed record, and the
 record rides a carrier that spends one stamp.*
 
@@ -128,7 +128,7 @@ takes the coin back later with a sweep.
 
 ![Key map of the batch record](figures/e-batch-record.svg)
 
-*Figure 10.2. The batch record. A CBOR map has no byte offsets, so the
+*Figure 10-2. The batch record. A CBOR map has no byte offsets, so the
 figure lists each key with its name, type and bound.*
 
 | Key | Field | Type | Rule |
@@ -244,7 +244,7 @@ sixteen packets in one batch cost a sixteenth of the proof each. Section
 
 ![What a sealed batch shows and hides](figures/ch10-seal.svg)
 
-*Figure 10.3. One batch record. Amber fields are signed. The green field
+*Figure 10-3. One batch record. Amber fields are signed. The green field
 is also encrypted. The fields marked as bound are tied to the sealed body
 as associated data.*
 
@@ -262,7 +262,7 @@ record and placed in another does not open.
 
 ![The associated data of a sealed body](figures/e-seal-aad.svg)
 
-*Figure 10.4. The associated data of a suite 1 body, 120 bytes: the
+*Figure 10-4. The associated data of a suite 1 body, 120 bytes: the
 magic, the publisher, the network, one byte each for payload type and
 suite, and the 49-byte key reference.*
 
@@ -295,7 +295,7 @@ offering gateway. The carrier's signature is the offer's signature.
 
 ![Anatomy of the 87-byte key offer body](figures/e-offer.svg)
 
-*Figure 10.5. The key offer body, 87 bytes.*
+*Figure 10-5. The key offer body, 87 bytes.*
 
 | Offset | Size | Field | Rule |
 |---|---|---|---|
@@ -409,7 +409,7 @@ frames and learn nothing more.
 
 ![Anatomy of a link frame](figures/e-link-frame.svg)
 
-*Figure 10.6. A link frame: a 4-byte length that counts the kind byte and
+*Figure 10-6. A link frame: a 4-byte length that counts the kind byte and
 the object, the kind byte, then the object.*
 
 | Kind | Object |
@@ -432,7 +432,7 @@ the sheet with a kind 3 frame.
 
 ![Ladder from a stream opening to sealed traffic and rekey](figures/ch10-link-ladder.svg)
 
-*Figure 10.7. A link from its first offer to sealed traffic, and the new
+*Figure 10-7. A link from its first offer to sealed traffic, and the new
 offers of the next period.*
 
 Follow the ladder.
@@ -486,7 +486,7 @@ key ref = run id (16) | period (4)
 
 ![Anatomy of the 57-byte handover body](figures/e-handover.svg)
 
-*Figure 10.8. The handover body, 57 bytes. It travels sealed under suite
+*Figure 10-8. The handover body, 57 bytes. It travels sealed under suite
 1, so the secret in it is never in the clear.*
 
 **Worked example.** The handover of the vectors:
@@ -524,7 +524,7 @@ one by one.
 
 ![Key map of the static file envelope and table](figures/e-static-file.svg)
 
-*Figure 10.9. The static file: an envelope of five keys around a table of
+*Figure 10-9. The static file: an envelope of five keys around a table of
 seven.*
 
 | Envelope key | Field | Form |
@@ -722,7 +722,7 @@ it under its own counter.
 
 ![Decision tree for a packet from the site](figures/ch10-forwarding.svg)
 
-*Figure 10.10. Step 7 in full: where a packet goes.*
+*Figure 10-10. Step 7 in full: where a packet goes.*
 
 | The destination | Goes |
 |---|---|
@@ -784,7 +784,7 @@ their network.
 
 ![Life of a batch across a transit station](figures/ch10-transit.svg)
 
-*Figure 10.11. A batch across a transit station. The link between the two
+*Figure 10-11. A batch across a transit station. The link between the two
 gateways stays sealed end to end.*
 
 The link between gateways A and B is the same link as in section 10.8.
@@ -795,7 +795,7 @@ suite 1 with keys of its own.
 
 ![Anatomy of the hop carrier header](figures/e-hop-carrier.svg)
 
-*Figure 10.12. The hop carrier: a 110-byte header, then the object.*
+*Figure 10-12. The hop carrier: a 110-byte header, then the object.*
 
 | Offset | Size | Field | Rule |
 |---|---|---|---|

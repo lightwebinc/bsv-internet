@@ -44,7 +44,7 @@ index space, far above the shard indexes.
 
 ![Which multicast group carries which frame](figures/ch05-groups.svg)
 
-*Figure 5.1. Frames and the groups that carry them.*
+*Figure 5-1. Frames and the groups that carry them.*
 
 The rule behind the figure: a frame goes to a shard group when a
 receiver may choose not to have it, and to a service group when everyone
@@ -57,7 +57,7 @@ Only three places change: the frame version at byte 6, the use of byte
 7, and what the two 32-byte slots hold. The flow fields at offsets 40
 and 48 never move.
 
-*Table 5.1. The 92-byte header family.*
+*Table 5-1. The 92-byte header family.*
 
 | Byte 6 | Frame | Byte 7 | Offset 8 (32 bytes) | Offset 56 (32 bytes) | Group index used for HashKey |
 |---|---|---|---|---|---|
@@ -85,7 +85,7 @@ second such value, `0xFFF8`, belongs to a retired message (section 5.4).
 
 ![The 92-byte header of a block frame](figures/brc-131-block-frame.svg)
 
-*Figure 5.2. The block frame, frame version `0x04`.*
+*Figure 5-2. The block frame, frame version `0x04`.*
 
 A block frame is sent to the block broadcast group, index `0xFFFE`. The
 specification gives the global-scope address `FF0E::B:FFFE` as the
@@ -104,7 +104,7 @@ as the sender supplied it.
 
 ![The block object](figures/brc-144-block-object.svg)
 
-*Figure 5.3. The block object. Rows after a variable-length field are
+*Figure 5-3. The block object. Rows after a variable-length field are
 labeled with the count of fixed bytes since it, because their offset
 depends on the lengths before them.*
 
@@ -126,7 +126,7 @@ roots, with no coinbase, is malformed.
 
 ![The 80-byte block header](figures/block-header-80.svg)
 
-*Figure 5.4. The block header. Its integers are little-endian, as in the
+*Figure 5-4. The block header. Its integers are little-endian, as in the
 chain itself.*
 
 The same object is used in two places. On a push link, a byte stream
@@ -250,7 +250,7 @@ at bytes 6 and 7 in a capture, you are looking at old software.
 
 ![The 92-byte header of a subtree data frame](figures/brc-132-subtree-frame.svg)
 
-*Figure 5.5. The subtree data frame, frame version `0x05`.*
+*Figure 5-5. The subtree data frame, frame version `0x05`.*
 
 Subtree data frames go to group index `0xFFFB`, at site, organization or
 global scope as the deployment chooses. The 32-byte ID at offset 8 is
@@ -263,7 +263,7 @@ Byte 7 selects the payload form:
 
 ![The subtree data payload](figures/brc-132-payload.svg)
 
-*Figure 5.6. The subtree data payload.*
+*Figure 5-6. The subtree data payload.*
 
 | Byte 7 | Form | Each node | Use |
 |---|---|---|---|
@@ -286,7 +286,7 @@ network.
 
 ![The subtree object](figures/brc-143-subtree-object.svg)
 
-*Figure 5.7. The subtree object used on push links.*
+*Figure 5-7. The subtree object used on push links.*
 
 On a push link a subtree travels as a smaller object: the root, a node
 count and the node hashes. Fees, sizes and the conflict set are left
@@ -375,7 +375,7 @@ the second has fee 250 and size `0xC27` = 3111. The conflict count is 0.
 
 ![How a block arrives as three kinds of frame](figures/ch05-block-assembly.svg)
 
-*Figure 5.8. Three kinds of frame, each naming the next by hash.*
+*Figure 5-8. Three kinds of frame, each naming the next by hash.*
 
 Put sections 5.3 and 5.5 together with chapter 4. Transactions travel as
 they are made, on shard groups. As a producer fills a subtree it sends
@@ -393,7 +393,7 @@ transactions, and can still check the block and every subtree.
 
 ![The 92-byte header of an anchor transaction frame](figures/brc-134-anchor-frame.svg)
 
-*Figure 5.9. The anchor transaction frame, frame version `0x06`.*
+*Figure 5-9. The anchor transaction frame, frame version `0x06`.*
 
 An anchor is the first transaction of a chain: later transactions spend
 its outputs, and they may land in any shard. A receiver that follows
@@ -428,7 +428,7 @@ offset 6.
 
 ![The block header frame](figures/brc-135-header-frame.svg)
 
-*Figure 5.10. The block header frame, frame version `0x07`: always 172
+*Figure 5-10. The block header frame, frame version `0x07`: always 172
 bytes.*
 
 Some consumers want only the chain of headers: a wallet checking
@@ -480,7 +480,7 @@ sent again every so often instead.
 
 ![The 64-byte subtree group announcement](figures/brc-127-subtree-group-announce.svg)
 
-*Figure 5.11. The subtree group announcement, message type `0x30`.*
+*Figure 5-11. The subtree group announcement, message type `0x30`.*
 
 A listener can filter transaction frames by subtree ID. Listing subtree
 IDs by hand does not scale, because producers open new subtrees all the
@@ -533,7 +533,7 @@ and change the number of shard bits without stopping.
 
 ![The 64-byte header of a shard manifest](figures/brc-139-manifest.svg)
 
-*Figure 5.12. The shard manifest, message type `0x40`.*
+*Figure 5-12. The shard manifest, message type `0x40`.*
 
 Each participant sends its manifest every so often to the beacon group,
 index `0xFFFD`.
@@ -559,7 +559,7 @@ index `0xFFFD`.
 
 ![The flag bits of a shard manifest](figures/brc-139-flags.svg)
 
-*Figure 5.13. Byte 7, most significant bit first.*
+*Figure 5-13. Byte 7, most significant bit first.*
 
 | Bit | Flag | When set |
 |---|---|---|
@@ -598,7 +598,7 @@ time:
 
 ![The 24-byte successor block](figures/brc-139-successor.svg)
 
-*Figure 5.14. The successor block.*
+*Figure 5-14. The successor block.*
 
 It names the next generation ID, the next shard bits (which may differ
 from the current by at most 1) and the time at which the change takes
@@ -672,7 +672,7 @@ packet's worth of that work instead of eight.
 
 ![The 66-byte header of a bundle frame](figures/brc-142-bundle.svg)
 
-*Figure 5.15. The bundle frame, frame version `0x08`.*
+*Figure 5-15. The bundle frame, frame version `0x08`.*
 
 A bundle cannot reuse the 92-byte layout, because there is no single
 transaction ID to put at offset 8. Note that the flow fields are still
@@ -694,7 +694,7 @@ at offsets 40 and 48.
 
 ![One member of a bundle](figures/brc-142-member.svg)
 
-*Figure 5.16. A bundle member.*
+*Figure 5-16. A bundle member.*
 
 Each member is a 2-byte length, the 32-byte transaction ID if the flag
 says so, and the transaction, raw or in Extended Format. A reader walks

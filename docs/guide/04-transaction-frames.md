@@ -40,14 +40,14 @@ to parse the transaction:
 
 ![The 92-byte header of a transaction frame](figures/brc-124-frame.svg)
 
-*Figure 4.1. The transaction frame. One row is 16 bytes; offsets are on
+*Figure 4-1. The transaction frame. One row is 16 bytes; offsets are on
 the left.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
 | 0 | 4 | Network magic | `0xE3E1F3E8`. Every frame and control message in this guide starts with it, so a filter or a capture tool can pick them out by four bytes |
 | 4 | 2 | Protocol version | `0x02BF` (703). Informational |
-| 6 | 1 | Frame version | `0x02`. This byte selects the layout of everything after it. Table 4.1 lists every value |
+| 6 | 1 | Frame version | `0x02`. This byte selects the layout of everything after it. Table 4-1 lists every value |
 | 7 | 1 | Reserved | `0x00` |
 | 8 | 32 | Transaction ID | the 256-bit ID, in the byte order it is hashed in (not the reversed order that block explorers print) |
 | 40 | 8 | HashKey | names the flow this frame belongs to. Zero until the ingress proxy stamps it |
@@ -61,7 +61,7 @@ The header was laid out so that the 32-byte and 8-byte fields start on
 them at fixed offsets 40 and 48 in every frame kind in this chapter and
 the next.
 
-*Table 4.1. Frame versions (byte 6). Message types `0x10` and above at
+*Table 4-1. Frame versions (byte 6). Message types `0x10` and above at
 the same byte are control messages, not frames; chapter 5 covers `0x30`
 and `0x40`, chapter 6 the repair messages `0x10` to `0x20`.*
 
@@ -83,7 +83,7 @@ A receiver that meets a frame version it does not know drops the frame.
 
 ![Who writes which field of a transaction frame](figures/ch04-stamping.svg)
 
-*Figure 4.2. The sender builds the frame; the ingress proxy stamps two
+*Figure 4-2. The sender builds the frame; the ingress proxy stamps two
 fields; nothing after that changes a byte.*
 
 Three roles touch a frame.
@@ -241,7 +241,7 @@ which form it is:
 
 ![The first ten bytes of an Extended Format payload](figures/brc-128-ef-payload.svg)
 
-*Figure 4.3. The marker that tells the two payload forms apart.*
+*Figure 4-3. The marker that tells the two payload forms apart.*
 
 Look at payload bytes 4 to 9, which are frame bytes 96 to 101. If they
 are `00 00 00 00 00 EF`, the payload is in Extended Format. Anything
@@ -285,7 +285,7 @@ consumer has to pick a parser. Both forms can be mixed on one group.
 
 ![A frame inside UDP, IPv6 and Ethernet](figures/ch04-encapsulation.svg)
 
-*Figure 4.4. Encapsulation, and the arithmetic for a 1500-byte path.*
+*Figure 4-4. Encapsulation, and the arithmetic for a 1500-byte path.*
 
 A frame is the payload of one UDP datagram in one IPv6 packet. IPv6
 routers do not fragment packets in transit, and relying on IPv6
@@ -318,14 +318,14 @@ can be repaired on its own.
 
 ![Fragmentation and reassembly](figures/ch04-fragmentation.svg)
 
-*Figure 4.5. The proxy cuts; the listener puts back together.*
+*Figure 4-5. The proxy cuts; the listener puts back together.*
 
 When a payload is larger than the path allows, the ingress proxy cuts it
 into fragments and sends each one as a *fragment frame*:
 
 ![The 104-byte header of a fragment frame](figures/brc-130-fragment.svg)
 
-*Figure 4.6. The fragment frame.*
+*Figure 4-6. The fragment frame.*
 
 Bytes 0 to 91 keep the transaction frame's layout, so equipment that
 reads the transaction ID, HashKey, SeqNum or subtree ID at their usual
@@ -444,7 +444,7 @@ An older frame layout is still accepted and forwarded as it is:
 
 ![The 44-byte header of the legacy transaction frame](figures/brc-12-legacy-frame.svg)
 
-*Figure 4.7. The legacy frame, frame version `0x01`.*
+*Figure 4-7. The legacy frame, frame version `0x01`.*
 
 It has the magic, the versions, the transaction ID and the payload
 length, and nothing else:
