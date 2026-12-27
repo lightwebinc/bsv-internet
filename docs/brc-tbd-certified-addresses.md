@@ -140,6 +140,18 @@ the last field.
 
 Version 1 (`cac` `0x01`) had no acceptance and MUST be refused.
 
+A reader MUST hold a certificate to these bounds while it decodes, before
+it allocates for any field:
+
+| Part | Bound |
+|---|---|
+| Registering transaction | at most 4 MiB; a checker MAY set a lower bound of its own |
+| Transaction proof | at most 64 KiB; a path of at most 28 levels, every offset inside its level |
+| Identity key | 33 bytes, prefix `0x02` or `0x03`, on the curve, written back as the same bytes |
+| Collision count | 0 to 2; a decoder refuses 3 or more as `encoding`, so step 1 of section 4 is reached only by a certificate that did not come off the wire |
+| Modifier index, count, path length | index below count; count 1 to 32; path length 0 to 5 |
+| Acceptance | 8 to 72 bytes, strict DER, low S |
+
 ### 3.5 The address
 
 ```text
@@ -165,7 +177,21 @@ A network's inner prefix MAY be computed from its topic's TopicID.
 | 1 | `fd00::/8` | the TopicID's first 40 | a /48 in RFC 4193's unique local layout, with the TopicID as its Global ID |
 
 The version, the root and the bit count are one parameter set, so another
-root changes no other format in this document.
+root changes no other format in this document. The rule is the same for
+every set:
+
+```text
+network = the root's bits, then the first n bits of the TopicID
+subnet  = the network, then a subnet number in the bits up to /64, big-endian
+```
+
+A set MUST leave room for a /64: the root's length plus n is at most 64,
+and a subnet number MUST fit the bits between. Version 1 gives a /48 and a
+16-bit subnet number. Version 1 is the only set assigned; a reader derives
+nothing under a version it does not know. The first implementation's
+vector file also derives under a set made for the test alone (version 9,
+root `2001:20::/28`, 20 bits), to show that the rule does not depend on
+the root; that set is not assigned and MUST NOT be used on a network.
 
 ## 4. Checks, in order
 
@@ -188,6 +214,15 @@ has its own name.
 | 10 | Hash1 equals the interface identifier, ignoring sec, u and g | mismatch |
 | 11 | where the checker has a view of spends: the registration output is unspent | withdrawn (or: the view did not answer) |
 
+Steps 0 to 6 and 8 to 10 need nothing but the certificate, the key and
+the address. Step 7 asks the header source for one header. Step 11 is
+OPTIONAL and is the only step that needs a view of spends.
+
+The names in the right-hand column are this document's. The first
+implementation's vector file writes two of them differently
+(`tx-proof` for transaction proof, `modifier-proof` for modifier proof)
+and calls the test work rule `lab`; they mean the same.
+
 Before step 0, a call made without what a check needs (no certificate, no
 key, no header source), or an encoder given a value outside its bounds, is
 refused as parameters: the caller's mistake, not the certificate's.
@@ -198,6 +233,38 @@ refused as parameters: the caller's mistake, not the certificate's.
 |---|---|---|
 | Mainnet (the paper's) | the header's hash has at least 16 x (sec + 2) leading zero bits, counted as a difficulty target compares the hash | everywhere, by default |
 | Test | at least a stated number of leading zero bits | only by explicit parameter, on a test chain whose headers carry almost no work. An address under it costs a transaction and nothing more |
+
+### 4.1 A worked example
+
+The first accepted case of the vector file (section 8), on a test chain
+under the test work rule of 8 leading zero bits. Hex throughout.
+
+| Item | Value |
+|---|---|
+| Address claimed | `2001:db8:0:2a:c4b:61e8:3fed:bafb` |
+| Identity key | `03baf7689c0a3558fb604589036a8d1e4b685d909f6e0e2c6018a14049ae64ec26` |
+| Certificate | 673 bytes: magic `63616302`, then the fields below |
+| Modifier | `63636363636363636363636363636363` |
+| Prefix | `20010db80000002a` |
+| Collision count | 0 |
+| Header (80 bytes) | hash `00c4893c17c0c2bddf3e8efa5fa85670542025360b0964efa5b9dd6b50f2e48b`, bits `ffff7f20` |
+| Registering transaction | 283 bytes, txid `436f90c3f93aa9d454993c6813aff959feaa36da9c6cb7b83fc53f7531e854d0` |
+| Transaction proof | 73 bytes, height 401 |
+| Modifier index, count | 3 of 5, a path of 3 hashes |
+| Acceptance | 71 bytes |
+
+| Step | What the checker finds |
+|---|---|
+| 0, 1 | the certificate parses to its last byte; collision count 0 |
+| 2 | the address has no zone and its first 64 bits are `20010db80000002a` |
+| 3 | the key given is the certificate's identity key |
+| 4 | output 0 is the one registration: tag `636101`, identity hash `e1e8c537...710bd3` (SHA-256 of the key), modifier root `de6c7caf...0030fe86`, prefix `20010db80000002a` |
+| 5 | the registration key derived from the identity key is `034a1ca88049c0973c07f61d590254a5eacf8485434902d774b3e14415c0f8273a`; it is the key of the lock, it signed fields 1 to 4, and it signed `63616101`, the txid as hashed and `00000000` |
+| 6 | the path takes the txid to the Merkle root in the header |
+| 7 | the checker's own header at height 401 is these 80 bytes |
+| 8 | leaf `SHA-256(00 \| modifier)` = `d71b6603...d84939ea`, index 3 of 5, reaches the modifier root |
+| 9 | the address carries sec 0; the header's hash has 8 leading zero bits, which meets the test rule (the mainnet rule would ask 32 and refuse it as work) |
+| 10 | Hash1 = first 8 bytes of `SHA-256(modifier \| header \| prefix \| 00 \| tx)` = `6d4b61e83fedbafb`. With its three leftmost bits set to sec 0 and u and g cleared, the first byte `6d` becomes `0c`: `0c4b61e83fedbafb`, the address's interface identifier |
 
 ## 5. Assigned numbers
 
@@ -235,7 +302,9 @@ All provisional until the first registration on the real chain.
 | A reorganization | the address depends on the header. If the transaction is mined again in another block, the old certificate fails step 7 and the registrant issues new ones. A checker MAY ask for confirmations before it trusts a new registration |
 | What a registration commits its holder to | every address its modifiers give, at collision counts 0 to 2, under whichever block holds the transaction |
 | A key that should stop | spend the output. Only a checker with a view of spends notices; a network that needs prompt withdrawal must give its checkers that view |
-| Work asked of a checker by a stranger | each check parses one transaction within a bound and asks the header source for one header. A checker facing strangers SHOULD cache headers and bound how many certificates it checks per peer |
+| Work asked of a checker by a stranger | bounded per certificate: at most 4 MiB and 64 KiB parsed (section 3.4), one transaction hashed for its txid and again for Hash1, two signature checks (the field signature and the acceptance), at most 28 and 5 hashes for the two paths, one header asked for. Everything before step 7 is done without the header source, so a certificate that cannot pass costs it nothing |
+| A flood of certificates | a checker facing strangers SHOULD set its own transaction bound to what its network's registrations need, SHOULD bound how many certificates it checks per peer and at once, SHOULD cache headers by height, and MAY keep a verdict by the certificate's hash for as long as its header at that height is unchanged. A refusal SHOULD be remembered as briefly as an acceptance, so a refused certificate is not checked again at once |
+| A large registering transaction | the certificate carries the whole transaction and Hash1 covers it. A registrant SHOULD register in a small transaction; a checker MAY refuse a certificate whose transaction is above its bound, as `encoding` |
 | Linking a station's addresses | all addresses of one registration share a transaction and a key. A station that wants unlinked addresses registers again under another identity |
 | What it does not prove | the /64. A certificate proves the interface identifier under a key, never the right to a prefix; that is a grant or an assignment |
 
@@ -246,8 +315,11 @@ All provisional until the first registration on the real chain.
 | Implementation | [bcommon](https://github.com/lightwebinc/bcommon), package `bca` |
 | Vectors | bcommon `testdata/vectors/bca-v1.json`: 75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4) from a generator that shares no code with the package. The mainnet work rule is shown on a synthetic difficulty-1 header; no real-chain data is used |
 
-No second implementation exists yet. The format freezes only with vectors
-that a second, independent implementation reproduces.
+A second reader, written from this text and sharing no code with the
+package, reads every case of that file and agrees with it
+([vectors.md](vectors.md)). No second implementation that writes
+registrations exists yet. The format freezes only with vectors that a
+second, independent implementation reproduces.
 
 ## 9. Left open on purpose
 
