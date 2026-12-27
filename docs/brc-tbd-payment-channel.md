@@ -160,7 +160,20 @@ decimal without leading zeros.
 | `<channel_id> fund <leg>` | each party | the other | the two keys of leg `leg`'s 2-of-2 |
 | `<channel_id> change <leg>` | payer | payee | output 1 of a commitment on leg `leg` |
 | `<channel_id> refund <leg>` | payer | payee | the refund of leg `leg` |
+| `<channel_id> credit-refund <leg>` | payer | payee | output 0 of the credit refund of leg `leg` (section 4.5) |
+| `<channel_id> credit <leg>` | payee | payer | output 1, the payee's change, of that credit refund |
+| `<channel_id> credit-owed <leg> <n>` | payer | payee | output 0 of the n-th owed return of leg `leg`, n from 1 |
+| `<channel_id> credit-owed-change <leg> <n>` | payee | payer | the payee's change of that owed return |
+| `<channel_id> credit-owed-bump <leg> <n>` | payee | payer | the output of a child that raises that owed return's fee |
 | `<channel_id> lane` | each sender | anyone | envelope signatures |
+
+"Owner" holds the private key; the other party computes the public key
+from the owner's identity key and its own private key (BRC-42). For the
+`lane` key the counterparty is "anyone": the private key 1, so anyone
+computes it from the sender's identity key.
+
+In `<channel_id> net <period>` the channel id is that of the half-channel
+in which the net payer is the payer. The owner is the net payee.
 
 | Rule | Why |
 |---|---|
@@ -185,7 +198,9 @@ Every message travels in a signed canonical JSON envelope. Bound: 1 MiB.
 | `v` | 1 |
 
 The sender's lane key signs the domain hash `"channel-lane-v1"` over the
-canonical envelope without its `sig` member. Signed envelopes are evidence:
+canonical envelope without its `sig` member. The 32-byte domain hash is
+itself the ECDSA digest; it is not hashed again. `sig` is the DER
+signature in lowercase hex, with no sighash byte. Signed envelopes are evidence:
 a `METER_SUMMARY` or contract acceptance verifies from the identity key
 alone, long after the session ends.
 
@@ -207,11 +222,12 @@ until its first general message verifies, and send nothing before.
 | `CHANNEL_OPEN` | payer | `contract_hash`, `leg`, `funding_txid`, `funding_vout`, `deposit_sat`, `settle_fee_sat`, `refund_locktime`, `refund_tx`, `payer_refund_sig`, `reanchor_of` |
 | `CHANNEL_OPEN_ACK` | payee | `leg`, `payee_refund_sig` |
 | `CHANNEL_FUNDED` | payer | `leg`, `atomic_beef` (BRC-95), at most 512 KiB |
-| `METER_SUMMARY` | both | the sender's own view of one period |
+| `METER_SUMMARY` | both | the sender's own view of one period (section 3.9) |
 | `COMMITMENT` | payer | `channel_id`, `leg`, `seq`, `cumulative_sat`, `usage_summary_hash`, `payer_sig` |
 | `COMMITMENT_RESULT` | payee | `seq`, `reason` |
 | `SETTLE_INTENT` | payee | `leg` |
-| `LEG_SETTLED` | payee | `leg`, `seq`, `txid` |
+| `LEG_SETTLED` | payee | `leg`, `seq`, `txid`; with a credit refund also `refund_txid` and `refund_sat`; `late_sat` when not zero (section 4.5). `seq` 0 with a zero `txid` says the leg ended with nothing to settle |
+| `CREDIT_RETURNED` | payee | `leg`, `n`, `refund_txid`, `refund_sat`; `late` (`true`) when the return was mined only after the next leg was counter-signed |
 | `CLOSE` | either | `reason`, optional `final_period` (net-settle) |
 | `REANCHOR_PROPOSE` | payer | `leg`, `seq` |
 | `REANCHOR_SIGNED` | payee | `leg`, `seq`, `payee_sig` |
@@ -260,6 +276,14 @@ direction, `units_cumulative`, `units_delta`, `leaf_count`, `leaf_root` and
 `dims`. `METER_SUMMARY` is one party's own view of period n with up to
 1,024 leaves.
 
+A payee's `METER_SUMMARY` MAY carry `off_channel`: an array of
+`{period, subject}` pairs, sorted by period then subject, no pair twice,
+at most 1,024, for its own period and the 63 before it. A pair says the
+payee's source reported that subject off this channel for some of that
+period. The member is absent when empty. A payer applies each pair once:
+it caps its own count of the subject in that period at the rise of the
+payee's cumulatives for it. A mark can only lower what the payee is paid.
+
 ### 3.10 The payload and the commitment token
 
 | Offset | Bytes | Field |
@@ -287,7 +311,11 @@ OP_2 OP_CHECKMULTISIG`.
 | Commitment on leg k | input: leg k's outpoint; output 0: the token for the cumulative less the settled base; output 1: change to the payer's `change <k>` key |
 | Re-anchor | as a commitment, with output 1 the 2-of-2 of leg k+1 |
 | Refund of leg k | nSequence 0xFFFFFFFE, nLockTime `refund_locktime` (a height); output 0: the deposit less fee to the payer's `refund <k>` key |
-| Net settlement of period n | one coin of the net payer per period; output 0: the token for the net amount to the net payee's `net <n>` key; output 1: change |
+| Net settlement of period n | one coin of the net payer per period, of any form the payer can spend; every input final (sequence `0xFFFFFFFF`); output 0: the token for the net amount to the net payee's `net <n>` key; output 1: change, left out when there is none. One or two outputs, never more |
+| Credit refund of leg k | inputs: only output 0 tokens of settlements of this channel; output 0: the credit returned, to the payer's `credit-refund <k>` key; output 1: the payee's change, to its `credit <k>` key. The payee pays the fee |
+| Owed return n of leg k | inputs: any coins of the payee's; output 0: the amount returned, to the payer's `credit-owed <k> <n>` key; output 1: the payee's change, to its `credit-owed-change <k> <n>` key |
+
+In every settlement output 1 is left out when it would be zero.
 
 ## 4. The channel, step by step
 
@@ -307,11 +335,36 @@ floor = rate(usage summary)
 floor <= cumulative_sat <= floor + prepay_cap_sat
 ```
 
-The payee checks, cheapest first: the sender is the payer; the leg is
-active and funded; the refund window is not reached; seq and cumulative
-rise; output 0 fits the deposit; the signature encoding; the summary is
-held; floor and cap; the signature over the rebuilt commitment. Only the
-best commitment is ever completed, so no revocation is needed.
+A payee MUST run these checks in this order and stop at the first
+failure. The cheapest come first and the signature last. Its answer is
+`COMMITMENT_RESULT` with reason `accepted` or the name below.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 0 | the envelope passes section 3.4, from the session's proven peer | the session ends |
+| 1 | a commitment byte for byte the same as the leg's best is answered `accepted` again and nothing else is done | - |
+| 2 | the channel is open | `channel_closed` |
+| 3 | fewer refusals than the payee's bound are counted against the channel in this period | `ban_budget_exhausted` |
+| 4 | the channel id is this channel's | `unknown_channel` |
+| 5 | the leg is known, not ended by a settlement in progress, funded to depth, and the active one | `leg_inactive`, `leg_frozen`, `leg_not_funded` |
+| 6 | the payee's tip, plus its safety margin, is below the leg's `refund_locktime` | `leg_refund_window` |
+| 7 | `seq` is 1 or more and above the best taken | `seq_not_increasing` |
+| 8 | `cumulative_sat` is not below the best taken (the close is exempt) | `cumulative_decreased` |
+| 9 | `cumulative_sat` is above the leg's settled base | `output0_not_positive` |
+| 10 | output 0 is at most the deposit less `settle_fee_sat` | `above_deposit` |
+| 11 | `payer_sig` is strict DER with low S | `sig_encoding` |
+| 12 | `usage_summary_hash` is the hash of a reconciled summary the payee holds for that seq, or of the empty opening summary; a close is over the payee's latest reconciled summary | `summary_mismatch`, `close_not_final` |
+| 13 | `cumulative_sat` is at least the floor of that summary; a close also covers the late returns | `below_floor`, `close_not_final` |
+| 14 | `cumulative_sat` is at most the floor plus `prepay_cap_sat` (plus late returns, section 4.5) | `above_prepay_cap` |
+| 15 | the payee can derive its key for this seq, and the signature is the payer's fund key's over the commitment transaction the payee rebuilds | `settlement_key_unavailable`, `bad_signature` |
+
+A refusal as `channel_closed`, `ban_budget_exhausted`, `leg_frozen`,
+`leg_refund_window`, `close_not_final` or `settlement_key_unavailable` is
+a matter of state or timing and MUST NOT be counted against the channel. Any other
+is counted against the channel only when the envelope verified under the
+payer's identity, and otherwise against the connection.
+
+Only the best commitment is ever completed, so no revocation is needed.
 
 ### 4.3 Metering and reconciliation
 
@@ -321,8 +374,30 @@ settled_delta(n) = settled_cum(n) - settled_cum(n-1)
 ```
 
 The lower settles, never the average, on cumulatives so a lost report
-heals at the next. A period is flagged when the two sides differ by more
-than `reconciliation_tolerance_bp`; the lower still settles.
+heals at the next. Each leaf key settles this way on its own. Both sides
+MUST compute the same reconciled summary, byte for byte.
+
+A period is flagged, and the lower still settles, when either holds for a
+metered direction or a priced dimension of it:
+
+| Test | Flagged when |
+|---|---|
+| Totals | the payer's delta and the payee's delta differ by more than `reconciliation_tolerance_bp` of the larger |
+| Shortfall | the sum over the payee's keys of what the payee counted above the payer on that key, with no credit for a key where the payer counted more, is above `reconciliation_tolerance_bp` of the payee's delta |
+
+The payee's delta on a key is measured from the settled cumulative. The
+payer's delta on a key is measured from the settled cumulative too, except
+where the payer's own last report of that key was above it and measuring
+from that report brings its delta nearer the payee's: then from that
+report. So a one-time gap where the payer counted more is flagged in the
+period it opens and not after; a payer that counts less is flagged in
+every period until the cumulatives meet; and counting more on one key
+cannot hide counting less on another.
+
+A flag is evidence only. Several flagged periods in a row (3 in the first
+implementation, a local setting) are recorded as a dispute with proofs of
+the leaves that differ. No gate, lapse or settlement reads a flag or a
+dispute.
 
 ```text
 rate(summary) = segment_base.sat
@@ -338,6 +413,29 @@ funded leg or re-anchors, in which the payer broadcasts first and carries
 at most a cap of the deposit (10% by default) into the next leg. A close is
 a commitment at seq 0xFFFFFFFF paying the payee's `close` key.
 
+### 4.5 Prepaid credit and its return
+
+A commitment is the settled floor plus prepaid credit. A settlement pays
+the settled floor. Credit above it is the payer's and MUST be returned.
+
+| Settlement | Pays | Credit above the floor |
+|---|---|---|
+| Close | the final settled floor | returned in a credit refund |
+| The payee settles on its own | the smallest commitment it holds on the leg that covers the settled floor | returned in a credit refund |
+| Re-anchor | the settled floor of its commitment's summary | stays in output 1, the next leg's 2-of-2 |
+| Roll to a newly funded leg | the best commitment | carried as the next leg's base; a later settlement or the close returns it |
+
+| Rule | Detail |
+|---|---|
+| The credit refund | a transaction of the payee's (section 3.11). It is built before the leg is settled, so `LEG_SETTLED` names the settlement, the refund (`refund_txid`, `refund_sat`) and so the net the payee keeps |
+| What the payer checks before it takes `LEG_SETTLED` | both transactions by SPV to `confirmation_depth`; every input of the refund is output 0 of a settlement of this channel that it has verified; the refund pays exactly `refund_sat` to its `credit-refund <leg>` key. Its next leg's base is the settlement's cumulative less the refund |
+| Credit not returned with the settlement | recorded by both as owed. No credit is kept for good |
+| An owed return | the payee's n-th return of a leg pays the payer's `credit-owed <leg> <n>` key. The payee announces it with `CREDIT_RETURNED` only once it is mined to `confirmation_depth`, and again on every new connection |
+| What the payer checks | the return by SPV to depth; the leg is settled; exactly `refund_sat` is paid to that key; each txid is taken once. The transaction on chain is what counts; the message only names it |
+| A late return (`late`) | mined only after the next leg was counter-signed on the old base: neither side moves the leg's net; both add it to a late total that the next settlement pays on top of the floor (`late_sat`). Commitments may then be up to the floor plus the late total plus `prepay_cap_sat` |
+| Dust | credit below 20 satoshis after the fee is recorded, not sent |
+| The payee's fee | the payee pays the fee of a credit refund and of an owed return from its own share |
+
 ## 5. Net settlement
 
 Two stations on a link, each paying for the carriage it receives, pay one
@@ -350,15 +448,52 @@ payee's own block headers; the messages are hints.
 |---|---|
 | Deposits | none |
 | Sides | side `a` is the station whose identity key sorts first; `b` the other |
-| Payment | the change in the net position since the last payment; positive `a` pays, negative `b` pays |
+| Position | through period n: the cumulative rated floor of the half in which `a` pays, less that of the half in which `b` pays |
+| Payment | the change in the position since the last payment; positive `a` pays, negative `b` pays, zero pays nothing |
 | Minimum | a change below `minimum_settlement_sat` is carried forward |
 | Deadlines | counted in blocks of the payee's own headers, never by the clock |
 | Final | a mined period is final once buried 6 blocks |
 | One coin per period | every version of a period's transaction spends that same coin, so at most one mines |
 
-The net period document (`channel-net-v1`) holds `period`, `a`, `b`, each
-half's `channel_id`, `owed_sat`, `summary_hash` and `usage_root`, `payer`
-and `net_sat`; its SHA-256 is the payload's summary hash.
+The net period document is canonical JSON (section 2) with exactly these
+members:
+
+| Member | Value |
+|---|---|
+| `schema` | `channel-net-v1` |
+| `period` | the period's number |
+| `a`, `b` | the two identity keys, hex; `a` sorts first by its bytes |
+| `a_to_b` | the half-channel in which `a` is the payer: `channel_id`, `owed_sat`, `summary_hash`, `usage_root` |
+| `b_to_a` | the half-channel in which `b` is the payer, the same four members |
+| `payer` | `a`, `b`, or `none` when nothing is paid |
+| `net_sat` | this period's payment |
+
+`owed_sat` is that half's cumulative rated floor through the period (the
+rate of its reconciled summary), not the period's delta. `summary_hash`
+and `usage_root` are those of that half's reconciled summary of the
+period. Both stations build the same bytes, because both hold the same
+reconciled summaries.
+
+The net transaction's token (section 3.10) is labeled by the half-channel
+in which the net payer is the payer: its key id is that half's
+`<channel_id> net <period>`, its `contract_hash` is that half's contract's,
+its `seq` field is the period, its usage root is that half's `usage_root`,
+and its summary hash is SHA-256 of the net period document.
+
+A net payee MUST count a period paid only after these checks, in order,
+on a `NET_SETTLEMENT` it holds:
+
+| Step | Check | Otherwise |
+|---|---|---|
+| 1 | `beef` is Atomic BEEF of one transaction with a Merkle proof | no proof: dropped without an answer; not BEEF of the named transaction: `NET_REFUSED` |
+| 2 | the proof checks against the payee's own headers | headers cannot answer yet: kept for the next try; a block more than 144 above the tip, or a proof that fails: `NET_REFUSED` |
+| 3 | the transaction has at least one input and every input is final | `NET_REFUSED` |
+| 4 | it has one or two outputs, summing within the money supply | `NET_REFUSED` |
+| 5 | output 0's lock is, byte for byte, the token of the payee's own derived key and of the payload the payee builds from its own net period document | `NET_REFUSED` |
+| 6 | output 0 pays at least `net_sat` | `NET_REFUSED` |
+
+What passes is acknowledged with `NET_ACK` naming that transaction.
+Paying more than `net_sat` is a gift: both ledgers follow the document.
 
 The payee's gate throttles `settle_blocks` blocks after an unpaid period's
 end and lapses at `settle_blocks` x (1 + `stale_windows`) blocks. It also
@@ -407,7 +542,7 @@ All provisional until first publish.
 | Kind | Value |
 |---|---|
 | Protocol | `[2, "metered channel"]` |
-| Key ids | `<channel_id> <seq>`, `close`, `net <period>`, `fund <leg>`, `change <leg>`, `refund <leg>`, `lane` |
+| Key ids | `<channel_id> <seq>`, `close`, `net <period>`, `fund <leg>`, `change <leg>`, `refund <leg>`, `credit <leg>`, `credit-refund <leg>`, `credit-owed <leg> <n>`, `credit-owed-change <leg> <n>`, `credit-owed-bump <leg> <n>`, `lane` |
 | Domains | `channel-lane-v1`, `ip gateway site link v1` |
 | Payload | tag `MCH`, version `0x03`, 104 bytes |
 | Contract versions | 3, 4 |
@@ -444,7 +579,15 @@ after would orphan settlements on chain.
 | A double spend of a settlement | settled only at `confirmation_depth`, by SPV, on both sides |
 | Non-payment under `net-settle` | no deposit; a period counts paid only on a Merkle proof; the gate throttles, then lapses, by blocks |
 | A reorganization that drops a net payment | rechecked until buried 6 blocks; the period returns to awaiting |
-| A re-anchor signed twice by the payee | not closed: the remainder up to the cap can be held |
+| Credit kept by the payee | credit above the settled floor is returned in a credit refund the payer checks on chain, or recorded as owed and returned later; what a payee never returns is at most `prepay_cap_sat` and is the payer's evidence |
+| A payer that reports low use | each key settles at the lower count, so the payee is underpaid by the gap; the period is flagged every period until the counts meet (section 4.3). A flag stops nothing by itself: the payee's gate reads its own meter |
+| A payer that pads one key to hide another | the shortfall test gives no credit for an excess on another key |
+| A flood of forged commitments | checked cheapest first; a refusal is counted against the channel only under the payer's proven identity |
+| A re-anchor signed twice by the payee | **open**: the remainder up to the cap can be held |
+| A net transaction that is held and never mined | **open**: the payer cannot finish that period with another coin; it is recorded unsettled after `settle_blocks` x (1 + `stale_windows`) + 6 blocks, and the payee's gate stays lapsed |
+| A payee whose headers lag | **open**: block deadlines are counted on the payee's own headers, so a stalled header source makes nothing late and nothing paid |
+| A close notice that is lost | **open**: the final period is set after two credit windows without an answer; whether a close needs an acknowledged notice is not settled |
+| More keys than a summary carries | **open**: use on a key past 1,024 is not metered on that side and settles nothing |
 | Address reuse and linking | every output pays a fresh BRC-42 key; identity keys never appear on chain |
 | What the chain shows | a contract hash, a seq, two roots, amounts and one-time keys; no units, rates or flows |
 

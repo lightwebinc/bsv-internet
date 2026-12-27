@@ -83,7 +83,9 @@ Every record is a deterministic CBOR map with unsigned integer keys
 | One encoding | anything that is not the exact deterministic encoding is refused |
 | Bounds first | a record's size is checked before decoding |
 | Unknown keys | a key above the last defined and below 64 is kept, ignored and written back; 64 or above refuses the record |
-| Lists | ascending by element encoding, no element twice |
+| Lists | ascending by element encoding, no element twice. Each element is encoded on its own and the encodings are compared as byte strings, byte by byte, a prefix before what it is a prefix of (not shorter first) |
+| Magic | every record body carries its magic at key 0; a record without it, or with another, is refused. A nested map with no magic (a prefix, a locator, an authority, terms) MUST NOT hold key 0 |
+| Maps and nesting | at most 64 pairs in any map; at most 16 levels |
 | Numbered fields | one byte; 0 and 255 refused, 1 to 127 assigned, 128 to 191 first come, 192 to 254 private |
 | Sizes | a body at most 65,536 bytes, an envelope at most 65,792 |
 
@@ -107,6 +109,7 @@ big-endian, and the body, by the signer's child key for protocol
 
 | Key | Field | Form |
 |---|---|---|
+| 0 | magic | `gwg` `0x01` |
 | 1 | network | 32 bytes, the data topic's TopicID |
 | 2 | member | 33-byte key |
 | 3 | prefixes | 1 to 64, each with a maximum length. Never a default route (`::/0`, `0.0.0.0/0`), and never shorter than /16 for IPv6 or /8 for IPv4: a writer MUST NOT sign such a grant and a reader MUST refuse it. A wider allocation is granted as its parts |
@@ -123,6 +126,7 @@ big-endian, and the body, by the signer's child key for protocol
 
 | Key | Field | Form |
 |---|---|---|
+| 0 | magic | `gwo` `0x01` |
 | 1 | network | 32 bytes |
 | 2 | gateway | 33-byte key |
 | 3 | prefixes | 1 to 64, no maximum length |
@@ -131,8 +135,8 @@ big-endian, and the body, by the signer's child key for protocol
 | 6 | site | optional; MUST equal the grant's site |
 | 7 | preference | 32 bits, higher wins; 100 by default |
 | 8 | tags | 0 to 32, each 1 to 32 bytes |
-| 9 | authority | exactly one in a record that travels alone: kind 1 (the grant, no evidence) or kind 4 (peering, evidence the peer's 32-byte TopicID) |
-| 10 | terms | optional: 1 admission terms (0 to 1,024 bytes), 2 channel endpoint (text, at most 255 bytes) |
+| 9 | authority | a list of authorities (section 3.6). Exactly one in a record that travels alone: kind 1 (the grant, empty evidence) or kind 4 (peering, evidence the peer's 32-byte TopicID). 1 to 8 in a static table (document E section 3.8) |
+| 10 | terms | optional: a terms map (section 3.6) |
 | 11 | expiry | Unix seconds |
 | 12 | sequence | 1 or more |
 
@@ -140,6 +144,7 @@ big-endian, and the body, by the signer's child key for protocol
 
 | Key | Field | Form |
 |---|---|---|
+| 0 | magic | `gwn` `0x01` |
 | 1 | network | 32 bytes |
 | 2 | control topic | text: the name of a topic whose owner is proven on chain |
 | 3 | group | 1 hall (text, 12 to 42 bytes), 2 origin (36 bytes), 3 group id (16 bytes): an organization record on chain |
@@ -155,6 +160,7 @@ big-endian, and the body, by the signer's child key for protocol
 
 | Key | Field | Form |
 |---|---|---|
+| 0 | magic | `gwp` `0x01` |
 | 1 | network | 32 bytes: the signer's network |
 | 2 | peer | 32 bytes: the other network |
 | 3 | import | 1 to 64 prefixes of the peer, each with a maximum length |
@@ -182,6 +188,20 @@ big-endian, and the body, by the signer's child key for protocol
 | 6 | transport | 1 the link, over TCP |
 | 7 | via | optional, 33 bytes, route records only: the transit station the gateway is reached through |
 
+| Authority key | Field | Form |
+|---|---|---|
+| 1 | kind | an evidence kind, one byte |
+| 2 | evidence | bytes, 0 to 4,096; MUST be present, and is empty for kind 1 |
+
+| Terms key | Field | Form |
+|---|---|---|
+| 1 | admission terms | bytes, 0 to 1,024 |
+| 2 | channel endpoint | text, at most 255 bytes |
+
+A prefix, a locator, an authority and terms are each a nested CBOR map
+inside their record, never a byte string holding an encoded map, and none
+holds key 0.
+
 A via locator's address, port, priority and weight are the station's,
 weighed against the gateway's direct locators: the destination chooses its
 providers. A gateway MUST handle via locators, or refuse records with
@@ -190,8 +210,10 @@ network's configuration names the station and its transit topic.
 
 ### 3.7 The carrier
 
-A record travels as the one output of a carrier that can never be mined
-and spends one stamp of its signer (document E section 3.1). The proof is
+A record travels as the one output of a carrier in document A's default
+form: it cannot be mined, and it spends one stamp of its signer
+([document A](brc-tbd-internet-postage.md) sections 2 to 4; document E
+section 3.1). The proof is
 Atomic BEEF with the carrier, the stamp's sheet and its Merkle path, at
 most 131,328 bytes.
 
@@ -238,6 +260,7 @@ site      = "site-a"
 
 | Key | Field | Form |
 |---|---|---|
+| 0 | magic | `gws` `0x01` |
 | 1 | topic | 32 bytes, the transit topic's TopicID |
 | 2 | station | 33-byte key |
 | 3 | locators | 1 to 16, with no via key |
@@ -279,9 +302,10 @@ nothing on a host.
 
 A grant by kind 2 or 3 says a registry vouches for the member. It gives
 authority only to a holder with an evidence checker; with none, or on any
-refusal, its routes are refused. An acceptance is cached for a bounded
-time (10 minutes by default) and survives a validator outage only within a
-short grace.
+refusal, its routes are refused. An acceptance is kept for a bounded
+time (5 minutes by default), a refusal for a shorter one (1 minute by
+default), and a validator that did not answer is not kept at all. An
+acceptance survives a validator outage only within a short grace.
 
 **Kind 2: a binding and its RSC.** The owner writes the binding: a
 deterministic CBOR map with keys 0 magic `gwb` `0x01`, 1 version (1), 2
@@ -300,12 +324,14 @@ after a two-byte big-endian length.
 | 5 | the RSC lists the binding's SHA-256 once | `digest_not_listed` |
 | 6 | the binding's resources lie inside the RSC's | `as_outside`, `prefix_outside` |
 | 7 | now is within the EE certificate's validity and before the binding's not-after | `not_yet_valid`, `expired` |
-| 8 | every configured RPKI validator accepts the RSC with the binding as its document | `no_validator`, `revoked`, `rsc_invalid`, `validator_down` |
+| 8 | every configured RPKI validator accepts the RSC with the binding as its document. A revoked certificate is refused as any other the validator refuses | `no_validator`, `rsc_invalid`, `validator_down` |
 
 **Kind 3: origin validation.** Every prefix of the grant, up to its
 maximum length, is Valid (RFC 6811) for the grant's AS number against the
 local validator's ROA payloads. Weaker than kind 2; taken only where the
-network's policy lists it.
+network's policy lists it (`kind_not_accepted` otherwise). A prefix that
+is not Valid is refused as `origin_invalid`; a checker with no source of
+ROA payloads refuses as `no_vrp_source`.
 
 ## 5. Members
 
@@ -505,4 +531,4 @@ independent generator.
 
 - RFC 2119, RFC 6811, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
 - BRC-42, BRC-43, BRC-223
-- Documents C, D and E of this repository
+- Documents A, C, D and E of this repository

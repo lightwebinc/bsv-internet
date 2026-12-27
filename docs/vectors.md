@@ -52,7 +52,9 @@ net transaction spends does not exist.
 
 A second reader of the formats: it encodes, decodes, signs, verifies,
 seals and opens. It is not a second gateway. It does not build or check a
-carrier or a stamp (document A is held), speak a link, run the forwarding
+carrier or a stamp (they are laid out in
+[document A](brc-tbd-internet-postage.md) sections 2 to 4; this tool does
+not build them yet), speak a link, run the forwarding
 checks of document E section 7.1 and 7.2 or a transit station's, run a
 channel (commitments, refunds, summaries, leaves and reconciliation), or
 run document F's checks across records (section 4) and its evidence kinds
@@ -60,24 +62,32 @@ run document F's checks across records (section 4) and its evidence kinds
 
 ## Where the text was not enough
 
-Writing from the text alone found these. Each was settled by reading the
-first implementation, and each is a place for the documents to say more.
+Writing from the text alone found the gaps below. Each was settled then by
+reading the first implementation for that one point. The documents have
+since been changed so that the tool could be written from the text alone.
 
-| Document | Section | What is missing or unclear |
+### Resolved in the text
+
+| Document | Was missing or unclear | Now in |
 |---|---|---|
-| E | 3.1, 3.5 | "The carrier's signature is the offer's signature", but the carrier's and the stamp's layouts are document A's, which is held: an offer cannot be produced past its record from this set |
-| E | 3.8 | A table's grants and route records are nested maps (not byte strings holding an encoded record). "Byte for byte the same" does not say so |
-| E, F | 3.8; 2 | "Ascending order of its elements' encodings" does not say the order is bytewise over the whole encoding (not shorter first) |
-| E | 7.4 | The file check also refuses a route record whose site is not its grant's (document F section 3.3 states the rule; the ordered list here leaves it out) |
-| E | 3.8 | Which bounds of section 3.2 (64 pairs, 8 levels, 256 elements) hold inside a static file, whose lists go to 1,024 |
-| F | 3.2 to 3.5, 3.10 | A record that travels alone carries its magic at key 0 too; the tables start at key 1 and only document E says "at key 0", and only of table entries |
-| F | 3.3 | The form of an authority (a map: 1 the kind, 2 the evidence bytes, present when empty) and of terms (a map: 1 bytes, 2 text) is not laid out |
-| F | 3.2, 16 | The first implementation refuses a grant prefix shorter than /16 (IPv6) or /8 (IPv4); section 16 still says there is no floor |
-| D | 5 | The net period document's members are named loosely. As built: `schema`, `period`, `a`, `b`, `a_to_b` and `b_to_a` (each `channel_id`, `owed_sat`, `summary_hash`, `usage_root`), `payer` (`a`, `b` or `none`), `net_sat` |
-| D | 3.3, 3.10, 5 | Which half-channel labels a net settlement: the channel id of the `net <period>` key, the payload's contract hash and its usage root are those of the net payer's own half-channel |
-| D | 5 | `owed_sat` is the half's cumulative rated floor, and the position is `a_to_b` less `b_to_a`; "the change in the net position" leaves both to the reader |
-| D | 3.11, 5 | The net transaction's inputs: every input final (sequence `0xFFFFFFFF`), at most one change output. The form of the payer's coin is not stated (any) |
-| D | 3.4 | The lane signature's digest is the domain hash itself, not hashed again; `sig` is the DER signature in hex |
-| D | 3.3 | The key table is behind the first implementation, which also derives credit keys |
-| C | 4 | No gap stopped the reader: all 32 cases passed as first written. The vector file names two refusals `tx-proof` and `modifier-proof` and the test rule `lab`; a collision count of 3 is refused at decode there, where the text gives it step 1 and a name of its own |
-| C | 3.6 | The vector file carries a second parameter set (version 9, `2001:20::/28`, 20 bits) that the text does not list |
+| E | a table's grants and route records are nested maps, not byte strings | E 3.8 |
+| E, F | list order is bytewise over each element's whole encoding | E 3.8; F 2 |
+| E | the file check refuses a route whose site is not its grant's | E 7.4, step 14 |
+| E | which bounds hold inside a static file | E 3.8, "Bounds" |
+| F | a record body carries its magic at key 0; nested maps do not | F 2, 3.2 to 3.5, 3.10 |
+| F | the forms of an authority and of terms | F 3.6 |
+| F | the grant prefix floor (/16 for IPv6, /8 for IPv4) | F 3.2 |
+| D | the net period document's members | D 5 |
+| D | which half-channel labels a net settlement | D 3.3, 5 |
+| D | `owed_sat` is a cumulative floor; the position | D 5 |
+| D | the net transaction's inputs and outputs | D 3.11; D 5, steps 3 to 6 |
+| D | the lane signature's digest and the form of `sig` | D 3.4 |
+| D | the credit keys | D 3.3, 4.5 |
+| C | the vector file's names for two refusals and for the test rule; a collision count of 3 refused at decode | C 3.4, 4 |
+| C | the vector file's second parameter set (version 9) | C 3.6 |
+
+### Still open
+
+| Document | Section | What is missing |
+|---|---|---|
+| E | 3.1, 3.5 | The carrier's signature is the offer's signature. The carrier and the stamp are laid out in [document A](brc-tbd-internet-postage.md) sections 2 to 4, but this tool does not build carriers yet, so the offer vectors stop at the record |

@@ -43,8 +43,9 @@ Two carriers move a batch, with the same record on both:
 
 This document covers the encapsulation and the forwarding a site gateway
 does with a static signed file. Addresses are document C. The stamp and
-the sheet are document A, which is held; this document uses only their
-outward properties (section 3.1). Records that are looked up, not read
+the sheet are [document A](brc-tbd-internet-postage.md) (the stamp in its
+section 2, the carrier in section 3, the stamp proof in section 4); this
+document gives the gateway's profile of them (section 3.1). Records that are looked up, not read
 from a file, are document F.
 
 The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
@@ -59,7 +60,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
 | Owner | the identity the topic's ownership proof names; it signs the static file |
 | Sheet | a mined transaction whose outputs are stamps |
 | Stamp | one output of a sheet, spendable by a key derived from its minter's identity |
-| Carrier | a transaction that is never mined: it spends one stamp and its output 0 holds the signed record |
+| Carrier | the default form of use of a stamp (document A): a transaction that spends one stamp, cannot be mined, and holds the signed record in its output 0 |
 | Batch | one record: 1 to 256 inner packets, or one control body |
 | Inner, outer | the packet's own addresses; the addresses gateways reach each other at (locators) |
 | Offer | a one-time public key a gateway publishes so that one named peer can seal to it |
@@ -94,11 +95,16 @@ bound is checked before anything is allocated.
 | Made out to | no one: the stamp is open |
 | Largest sheet proof or carrier a verifier takes | 1 MiB plus 64 KiB |
 
+The stamp's lock, the carrier's one input and one output, its canonical
+unlocking script and the stamp proof are laid out in document A sections 2
+to 4. The record of section 3.2 is the carrier's payload; the record key
+signs SHA-256 of it.
+
 | Rule | Why |
 |---|---|
 | The stamp is open | every gateway that hears a batch checks it from headers, and each keeps its own record of stamps used. One batch reaches many receivers |
 | One stamp key per sheet, named in the record | a reader derives the stamp's key from the publisher's identity key and the sheet key, with nothing configured |
-| A carrier cannot be mined (a lock time of 4102444800 or later) | a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep |
+| A batch's carrier is document A's default form: it cannot be mined (a lock time of 4102444800 or later and an input that is not final) | by default a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep. Forms in which a stamp is spent on chain are not part of this document |
 | A record of another version is refused, not passed over | version 1 (`gwr` `0x01`) is retired |
 
 ### 3.2 The batch record
@@ -268,7 +274,17 @@ A family other than 1 or 2 refuses the file.
 **Unknown keys.** Inside the signed body, a map key above the last one
 listed and below 64 is kept and ignored; 64 and above refuses the file.
 The envelope takes no key but its five. Every list is in ascending order
-of its elements' encodings, with no element twice.
+of its elements' encodings, with no element twice: each element is
+encoded on its own, and the encodings are compared as byte strings, byte
+by byte, a shorter one that is a prefix of a longer one first (the
+bytewise order RFC 8949 section 4.2.1 gives map keys, not the
+length-first order of RFC 7049).
+
+**Bounds.** The bounds of section 3.2 are the batch record's and do not
+apply here. In a static file: the file is at most 1 MiB; any map holds at
+most 64 pairs; each list has the bound its own table states (1,024 grants,
+1,024 routes, 64 prefixes, 16 locators, 8 authorities, 32 tags); nesting
+is at most 16 levels.
 
 Envelope:
 
@@ -298,9 +314,15 @@ Table (kind 1):
 | 6 | routes | list of 0 to 1024 |
 
 The member grant (`gwg` `0x01`) and the route record (`gwo` `0x01`) are
-laid out in document F sections 3.2 and 3.3; their bodies in a table are
-byte for byte the same. A table's grant and route each carry the magic at
-key 0. Prefixes and locators are document F section 3.6.
+laid out in document F sections 3.2 and 3.3, with the magic at key 0.
+In a table each grant and each route is an element of its list as a
+nested CBOR map, the same map that is the body of a record traveling
+alone. It is not a byte string holding an encoded map. Prefixes, locators,
+authorities and terms are document F section 3.6.
+
+In a table a route record's authority list (key 9) holds 1 to 8 entries
+and MUST include one of kind 1 with empty evidence: the grant is in the
+same table.
 
 ### 3.9 The topic's period key, the handover and the probe
 
@@ -592,17 +614,29 @@ must leave the stamp unused, or anyone could spend a publisher's stamps.
 
 ### 7.4 The static file
 
-A file is good when, in this order: it fits 1 MiB and the envelope parses;
-the signature is the signer's under the `grants` key; the signer is the
-network's owner; the envelope kind is 1; the table and every entry parse
-and name the table's network; the table's network is this network; it was
-issued no more than five minutes ahead of the clock and has not expired;
-its sequence is not below the highest taken; no grant of evidence kind 1
-carries evidence bytes; every route's prefixes lie inside a prefix an
-owner's grant gives that route's gateway, no longer than the grant's
-maximum length. Anything else refuses the whole file. A gateway keeps the
-hash of the table it took and refuses a different table under the same
-sequence.
+A gateway MUST run these checks in this order and refuse the whole file
+at the first failure.
+
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | the file is at most 1 MiB | `bounds` |
+| 2 | the envelope parses: its five keys in their forms, and no other key | `form`, `critical` |
+| 3 | the signature is the signer's, under its `grants` key | `signature` |
+| 4 | the signer is the network's owner | `signer` |
+| 5 | the envelope kind is 1 | `kind` |
+| 6 | the table parses, with every grant and every route record: forms, bounds, list order, no unknown key of 64 or above | `field`, `critical` |
+| 7 | every grant and route names the table's network, and the table's network is this network | `network` |
+| 8 | the table was issued no more than five minutes ahead of the clock | `expired` |
+| 9 | the table has not expired; the expiry has no slack | `expired` |
+| 10 | its sequence is not below the highest taken | `sequence` |
+| 11 | no grant of evidence kind 1 carries evidence bytes | `field` |
+| 12 | every route shows authority of kind 1, with no evidence bytes | `authority`, `field` |
+| 13 | every prefix of every route lies inside a prefix that a grant of the table (role 1, evidence kind 1) gives that route's gateway, and is no longer than that prefix's maximum length | `authority` |
+| 14 | the route names the site of the grant that covers it, or neither names one (document F section 3.3) | `site` |
+
+An expired grant or route does not refuse the file: it grants and reaches
+nothing. A gateway keeps the hash of the table it took, with its sequence,
+on disk, and MUST refuse a different table under the same sequence.
 
 ## 8. The same batch twice
 
@@ -661,10 +695,15 @@ now because they cannot be added after.
 |---|---|
 | A forged inner source | the source must be inside a live grant of the gateway that signed the batch, checked at the sender and again at every receiver |
 | A batch nobody answers for | no stamp, no delivery; the signature is never skipped |
-| A batch shown again | one use of a stamp per gateway and network |
+| A batch shown again | one use of a stamp per gateway and network, kept on disk; the same carrier again is dropped quietly, another carrier on the same stamp is counted as a double use |
+| An offer shown again | an offer names its receiver and its end; the first on a stream MUST be no older than 70 s; a link carries traffic only once an offer made on this stream is answered |
+| A handover or probe shown again | each is a batch on its own stamp, sealed under the link's key: a copy is a duplicate, and a copy on another stream does not open |
+| A sealed body shown under another record | the associated data binds the publisher, network, payload type, suite and key reference; the nonce is the record's `seq` |
 | A copy shown on another path or under another name | the network is in the signed record, judged before the stamp |
 | A gateway used as a transit hop, or a loop | delivery only to a destination inside the gateway's own grant, except at a border role; a closing unreachable route; a border lowers the hop limit |
-| Outside sources | taken only on a link from a marked Internet border, and only for destinations inside the declared space |
+| Outside sources | a source outside the network is taken only on a link, only from a gateway whose live grant carries the owner's Internet mark, and only for a unicast destination inside the declared space. On the topic it is always refused. The border's stamp and signature answer for such a packet; nothing proves its original sender |
+| A border that passes more than agreed | between peered networks a packet crosses only inside both owners' import and export lists, and leaves in a batch the border signs: the first sender's proof ends at the border, and the border answers for what it passes. A border never carries a topic's batches and never passes a destination the far network imports from a third |
+| A default route announced by a stranger | `::/0` is taken only from a route record of a gateway whose live grant carries the mark, never by peering; a destination inside the declared space is never sent to it |
 | A leak between tenants | a table, device, verifier and record per network |
 | Eavesdropping on a link | sealing to one-time keys. A key or disk taken later opens nothing; memory taken while a gateway runs opens at most the offers that have not ended |
 | Eavesdropping on the topic | sealing to period keys handed out pairwise. A removed member reads on only to the end of the last period it was handed |
@@ -699,10 +738,10 @@ after the last gateway (packets leave as plain IPv6).
 | IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
 | How much to pad a sealed body | no measurement of what sizes leak |
 | Datagrams for the link | one carrier per datagram is the natural form; not built |
-| Independent vectors for the carrier of an offer | the offer's record and the static file have them ([vectors.md](vectors.md)); the carrier waits on document A |
+| Independent vectors for the carrier of an offer | the offer's record and the static file have them ([vectors.md](vectors.md)); the carrier and the stamp are laid out in [document A](brc-tbd-internet-postage.md) sections 2 to 4, and the second generator does not build them yet |
 
 ## References
 
 - RFC 2119, RFC 4443, RFC 5869, RFC 8949, RFC 9420
 - BRC-42, BRC-43, BRC-95, BRC-148, BRC-149, BRC-223
-- Documents C, D and F of this repository
+- Documents A, C, D and F of this repository
