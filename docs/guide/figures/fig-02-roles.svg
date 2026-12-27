@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The roles</title>
+  <desc id="d">Eight roles in two groups. On the object plane: a sender submits objects, a proxy numbers them and sends them to groups, a listener joins groups and receives, and an edge delivers to each consumer what it asked for. For IP in objects: a gateway carries a site's packets, a door checks stamps before acting, a transit station carries other networks' batches for payment, and a border joins a network to another network or to the Internet.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="340" fill="#000000"/>
+  <text class="hd" x="24" y="36">The object plane</text>
+  <text class="hd" x="24" y="196">IP in objects</text>
+  <rect class="node" x="24" y="50" width="216" height="104" rx="10"/>
+  <text class="h" x="38" y="74">Sender</text>
+  <text class="s" x="38" y="93">submits objects:</text>
+  <text class="s" x="38" y="110">transactions, blocks,</text>
+  <text class="s" x="38" y="127">BEEF objects</text>
+  <rect class="node" x="254" y="50" width="216" height="104" rx="10"/>
+  <text class="h" x="268" y="74">Proxy</text>
+  <text class="s" x="268" y="93">numbers each frame,</text>
+  <text class="s" x="268" y="110">sends it to the group</text>
+  <text class="s" x="268" y="127">its key selects</text>
+  <rect class="node" x="484" y="50" width="216" height="104" rx="10"/>
+  <text class="h" x="498" y="74">Listener</text>
+  <text class="s" x="498" y="93">joins groups, checks</text>
+  <text class="s" x="498" y="110">the numbers, asks</text>
+  <text class="s" x="498" y="127">for what is missing</text>
+  <rect class="node" x="714" y="50" width="216" height="104" rx="10"/>
+  <text class="h" x="728" y="74">Edge</text>
+  <text class="s" x="728" y="93">a listener that serves</text>
+  <text class="s" x="728" y="110">consumers: each gets</text>
+  <text class="s" x="728" y="127">the topics it asked for</text>
+  <rect class="node" x="24" y="210" width="216" height="104" rx="10"/>
+  <text class="h" x="38" y="234">Gateway</text>
+  <text class="s" x="38" y="253">carries a site's IPv6</text>
+  <text class="s" x="38" y="270">packets in signed,</text>
+  <text class="s" x="38" y="287">sealed batches</text>
+  <rect class="node" x="254" y="210" width="216" height="104" rx="10"/>
+  <text class="h" x="268" y="234">Door</text>
+  <text class="s" x="268" y="253">whoever checks a</text>
+  <text class="s" x="268" y="270">stamp before acting</text>
+  <text class="s" x="268" y="287">on a request</text>
+  <rect class="node" x="484" y="210" width="216" height="104" rx="10"/>
+  <text class="h" x="498" y="234">Transit station</text>
+  <text class="s" x="498" y="253">carries batches of</text>
+  <text class="s" x="498" y="270">other networks, paid</text>
+  <text class="s" x="498" y="287">by channel; reads none</text>
+  <rect class="node" x="714" y="210" width="216" height="104" rx="10"/>
+  <text class="h" x="728" y="234">Border</text>
+  <text class="s" x="728" y="253">a gateway granted to</text>
+  <text class="s" x="728" y="270">join two networks, or</text>
+  <text class="s" x="728" y="287">a network and the Internet</text>
+</svg>

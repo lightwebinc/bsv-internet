@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The system against the layer model</title>
+  <desc id="d">The system runs above transport. Frames and interest messages ride UDP, lanes and gateway links ride TCP, over ordinary IPv6 unicast and multicast. Above transport sit the multicast object plane, topic interest and IP over BEEF, then postage, certified addresses, the payment channel and virtual network records. A site's own IPv6 packets ride on top. Beside every system layer stands settlement: the chain's block headers, which every check reads.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12.5px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="452" fill="#000000"/>
+  <text class="lab" x="24" y="89.0">Layer 3 again</text>
+  <text class="lab" x="24" y="191.0">Application (layers 5 to 7)</text>
+  <text class="lab" x="24" y="291.0">Transport (layer 4)</text>
+  <text class="lab" x="24" y="347.0">Network (layer 3)</text>
+  <text class="lab" x="24" y="403.0">Link (layers 1 and 2)</text>
+  <rect class="box" x="200" y="60" width="560" height="50" rx="10"/>
+  <text class="h" x="480.0" y="84" text-anchor="middle">A site's own IPv6 packets</text>
+  <text class="s" x="480" y="100" text-anchor="middle">host to host, unchanged</text>
+  <rect class="proof" x="200" y="120" width="134" height="62" rx="10"/>
+  <text class="lab" x="267" y="140" text-anchor="middle">Postage (A)</text>
+  <text class="lab" x="267" y="158" text-anchor="middle">a stamp answers</text>
+  <text class="lab" x="267" y="173" text-anchor="middle">for the sender</text>
+  <rect class="proof" x="342" y="120" width="134" height="62" rx="10"/>
+  <text class="lab" x="409" y="140" text-anchor="middle">Certified addresses (C)</text>
+  <text class="lab" x="409" y="158" text-anchor="middle">an address only</text>
+  <text class="lab" x="409" y="173" text-anchor="middle">one key can claim</text>
+  <rect class="proof" x="484" y="120" width="134" height="62" rx="10"/>
+  <text class="lab" x="551" y="140" text-anchor="middle">Payment channel (D)</text>
+  <text class="lab" x="551" y="158" text-anchor="middle">carriage paid as</text>
+  <text class="lab" x="551" y="173" text-anchor="middle">it is metered</text>
+  <rect class="proof" x="626" y="120" width="134" height="62" rx="10"/>
+  <text class="lab" x="693" y="140" text-anchor="middle">Virtual networks (F)</text>
+  <text class="lab" x="693" y="158" text-anchor="middle">grants, routes,</text>
+  <text class="lab" x="693" y="173" text-anchor="middle">peering, borders</text>
+  <rect class="node" x="200" y="192" width="180" height="62" rx="10"/>
+  <text class="h" x="290" y="218" text-anchor="middle">Multicast object plane</text>
+  <text class="s" x="290" y="238" text-anchor="middle">frames, shards, repair</text>
+  <rect class="node" x="390" y="192" width="180" height="62" rx="10"/>
+  <text class="h" x="480" y="218" text-anchor="middle">Topic interest</text>
+  <text class="s" x="480" y="238" text-anchor="middle">who wants which topic</text>
+  <rect class="seal" x="580" y="192" width="180" height="62" rx="10"/>
+  <text class="h" x="670" y="218" text-anchor="middle">IP over BEEF (E)</text>
+  <text class="s" x="670" y="238" text-anchor="middle">batches, seals, gateways</text>
+  <rect class="box" x="200" y="264" width="560" height="46" rx="10"/>
+  <text class="s" x="480" y="292" text-anchor="middle">UDP datagrams (frames, interest)  ·  TCP streams (lanes, gateway links)</text>
+  <rect class="box" x="200" y="320" width="560" height="46" rx="10"/>
+  <text class="s" x="480" y="348" text-anchor="middle">IPv6 unicast and multicast  ·  MLDv2  ·  PIM source-specific trees</text>
+  <rect class="box" x="200" y="376" width="560" height="46" rx="10"/>
+  <text class="s" x="480" y="404" text-anchor="middle">Ethernet, tunnels, any link</text>
+  <rect class="proof" x="780" y="60" width="156" height="194" rx="10"/>
+  <text class="h" x="858" y="88" text-anchor="middle">Settlement</text>
+  <text class="s" x="858" y="112" text-anchor="middle">the chain and its</text>
+  <text class="s" x="858" y="129" text-anchor="middle">block headers</text>
+  <text class="s" x="858" y="146" text-anchor="middle"></text>
+  <text class="s" x="858" y="163" text-anchor="middle">Every check on</text>
+  <text class="s" x="858" y="180" text-anchor="middle">the left reads</text>
+  <text class="s" x="858" y="197" text-anchor="middle">headers only.</text>
+  <text class="s" x="858" y="214" text-anchor="middle">No server is asked.</text>
+  <text class="lab" x="858" y="292" text-anchor="middle">ordinary networking</text>
+  <text class="lab" x="858" y="308" text-anchor="middle">below this line</text>
+  <path class="dash" d="M200 259 H936"/>
+</svg>
