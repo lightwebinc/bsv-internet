@@ -86,8 +86,15 @@ A stamp's locking script is, in canonical encoding only:
   MAY set a floor.
 
 A sheet MAY hold other outputs, such as change, beside its stamps. A sheet
-holds at most 1,023 stamps, its change outputs aside, so that one transaction
-of at most 1,024 inputs (the stamps and one fee input) can sweep them all.
+MUST NOT hold more than 1,023 stamps, its change outputs aside, so that one
+transaction of at most 1,024 inputs (the stamps and one fee input) can sweep
+them all.
+
+A stamp is known by its script, not by its place. A door MUST NOT require a
+stamp to sit at any output index: a carrier names the stamp by the outpoint
+it spends, and a sheet object is searched output by output for scripts of
+the profile. The reference minter writes a sheet's stamps first, from output
+0, and its change after them; a reader MUST NOT rely on that order.
 
 ### 3. The carrier
 
@@ -122,7 +129,20 @@ The record's locking script is, in canonical encoding only:
   value is not required to be low.
 - Every push is minimal.
 
-A carrier is about 300 bytes.
+A carrier's size follows from its payload. With one 71-byte or 72-byte
+signature in the input and one of 70 to 72 bytes in the record, a carrier
+is:
+
+| Profile (section 7) | Payload | Carrier |
+|---|---|---|
+| Interest | 122 bytes | 363 to 366 bytes |
+| Host | 89 bytes | 330 to 333 bytes |
+| Ownership | 73 bytes | 313 to 316 bytes |
+
+A signature whose R or S is short makes a carrier a byte or two smaller. A
+stamp proof adds the sheet and its Merkle path: the proofs in this
+document's vectors are 631 to 714 bytes on a sheet of two or three stamps
+in a block of four transactions.
 
 ### 4. The stamp proof
 
@@ -162,7 +182,7 @@ it costs a lookup.
 | 5 | The identity the payload names parses as a key; the record's key is the one that identity derives, and the signature over the payload verifies under it | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-SIG |
 | 6 | The spent output is a stamp with the profile's tag, and its key is the one the same identity derives under the stamp derivation; where the door's policy requires a stamp made out to it, under the door as counterparty | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-UNBOUND |
 | 7 | The door's policy, by arithmetic: the face value is at least its floor; the sheet is not below the height from which the door's record of stamps used was cleared; the same carrier was not used here before | REFUSED-VALUE, REFUSED-STALE, REFUSED-REPLAY |
-| 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height. The path check MUST refuse the known forgeries of a Merkle path (a 64-byte transaction; a path of the wrong height) | REFUSED-SIG, REFUSED-BUMP |
+| 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height (8a to 8d below) | REFUSED-SIG, REFUSED-BUMP |
 | 9 | The door's policy: the sheet's age below the tip and its confirmations | REFUSED-STALE |
 | 10 | The door's policy, where it has a view of spends: the stamp is unspent | REFUSED-RETRACTED |
 
@@ -181,6 +201,22 @@ a proof with more than one fault:
 
 A sheet object runs 1a, then 1e, then "exactly one transaction and one
 Merkle path" (REFUSED-DECODE).
+
+Step 8 is four checks, in this order. The first two are arithmetic, the
+third is the one question the header source is asked, and the script runs
+last:
+
+| # | Check within step 8 | Code on failure |
+|---|---|---|
+| 8a | the sheet is not exactly 64 bytes long: a 64-byte transaction reads as an inner node of a Merkle tree | REFUSED-BUMP |
+| 8b | the sheet's txid is a leaf of the path: it stands at level 0 of the path (BRC-74), marked as a transaction id, and the root is computed upward from it, one sibling for each level the path declares. A path that reaches the txid at another level, or that lacks a sibling, is refused | REFUSED-BUMP |
+| 8c | the root computed in 8b is the Merkle root of the block that the door's header source holds **at the block height the path itself states** (BRC-74 carries the height). The door does not learn the height from anywhere else: a path that states another block's height names another block's root and is refused, as is a path to a block the header source does not hold, or holds no longer | REFUSED-BUMP |
+| 8d | the carrier's input, run against the stamp's locking script with the stamp's value, succeeds | REFUSED-SIG |
+
+A door MUST run 8a and 8b before 8c. A door does not know, and does not
+need to know, how many transactions the block held: 8a and 8b together
+refuse a path that passes an inner node off as a transaction, which is the
+forgery a transaction count would otherwise guard against.
 
 A **different** carrier on a stamp the door has already recorded is refused
 only after step 8, with REFUSED-FORK: before its signature over the stamp is
