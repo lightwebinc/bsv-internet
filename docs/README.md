@@ -29,6 +29,10 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   and generator for the formats of A, C, D, E and F, what it checks both
   ways, and where the text was not enough
 
+- [Filing the drafts as BRCs](filing.md): the form upstream uses, how
+  the numbers are chosen, the one command that writes the files to file,
+  and what must be true first
+
 ## Related specifications
 
 In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):

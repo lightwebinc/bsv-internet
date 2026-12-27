@@ -630,8 +630,8 @@ report:
 | `topic-v1.json` (14 names, 21 cases) | provable topic names that pass and fail, and the ownership check of 7.3 |
 
 A second generator and reader, written from this text and sharing no code
-with the reference implementation, is in this repository
-([vectors.md](vectors.md)): it reads all three files above with the same
+with the reference implementation, is described in
+[vectors.md](vectors.md): it reads all three files above with the same
 verdicts, and its own file `a-postage.json` (a stamp, a carrier, a stamp
 proof and a sheet object for the interest and host profiles, an ownership
 proof, and 24 refusals) is read by the reference implementation with the

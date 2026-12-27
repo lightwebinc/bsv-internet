@@ -812,7 +812,6 @@ after the last gateway (packets leave as plain IPv6).
 | IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
 | How much to pad a sealed body | no measurement of what sizes leak |
 | Datagrams for the link | one carrier per datagram is the natural form; not built |
-| Independent vectors for the carrier of an offer | the offer's record and the static file have them ([vectors.md](vectors.md)); the carrier and the stamp are laid out in [document A](brc-tbd-internet-postage.md) sections 2 to 4, and the second generator does not build them yet |
 
 ## Implementations
 
