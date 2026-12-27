@@ -64,6 +64,6 @@
   <path class="gline" d="M540 198 L540 132" marker-end="url(#g)" marker-start="url(#g)"/>
   <text class="gl" x="232" y="92" text-anchor="middle">link A-B, path 1</text>
   <text class="gl" x="232" y="322" text-anchor="middle">link A-B, path 2</text>
-  <text class="lab" x="24" y="392">Each gateway's route record lists its locators. A sender tries them in order, so losing a provider moves a link, not an address plan.</text>
+  <text class="lab" x="24" y="392">Each gateway's route record lists its locators with a priority and a weight, so losing a provider moves a link, not an address plan.</text>
   <text class="lab" x="24" y="410">Inside each site: plain IPv6. Between sites: batches each provider can attribute to a key and cannot open.</text>
 </svg>
