@@ -1,0 +1,92 @@
+{
+  "document": "Payment Channel for Metered Service, sections 3.3, 3.4, 3.10, 3.11 and 5",
+  "keys": {
+    "a": {
+      "private": "1a5ef3118e9ae12931c5fd9b0981745f475e220325af42c056992cd7d7fdf62b",
+      "public": "02c641f54e6fd292e1654b864a81b4d330e1a1e8e872732932e64a233f32bd2b9a"
+    },
+    "b": {
+      "private": "50e6cf74a3d977fda63abee43c12cb633657def78987f02c02e8bdc84636389c",
+      "public": "03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f"
+    },
+    "a_coin": {
+      "private": "e9ad594379d17fdb7227f4eacfd05982cbaa45b4abe6d91af0749ed57ca2af4a",
+      "public": "0217509d42da3be932af07b642b0227e39c7e77bf1b1e1c1f1a2e735cda797b421"
+    }
+  },
+  "contracts": {
+    "a_to_b": {
+      "channel_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba",
+      "contract_hash": "1d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0"
+    },
+    "b_to_a": {
+      "channel_id": "50151def705a38bc03dd101b23c8ab451f14a5d7387a25acf27f9dbdda237745",
+      "contract_hash": "e1a58cf007f67ab4f7a0cb2027d052efc73fa0c3f299030bb9bc6bb4f0de759e"
+    }
+  },
+  "position": {
+    "previous_a_over_b": 4000,
+    "owed_a_to_b": 9000,
+    "owed_b_to_a": 2500,
+    "payer": "a",
+    "net_sat": 2500
+  },
+  "net_period": {
+    "document": "{\"a\":\"02c641f54e6fd292e1654b864a81b4d330e1a1e8e872732932e64a233f32bd2b9a\",\"a_to_b\":{\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"owed_sat\":9000,\"summary_hash\":\"077296bcd01ae70e355603b39cd6858c41594faaa956348819cd3ba32b4e4bc4\",\"usage_root\":\"9dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b\"},\"b\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"b_to_a\":{\"channel_id\":\"50151def705a38bc03dd101b23c8ab451f14a5d7387a25acf27f9dbdda237745\",\"owed_sat\":2500,\"summary_hash\":\"a146e3ccb19d46161983ad4b19836093a49225a4cfe712203022e24a2f5efaf4\",\"usage_root\":\"7f6b058f0e8a2a6026f0b8b97377ebbadfb3e51c77851b5b40ea0d959e9a17b8\"},\"net_sat\":2500,\"payer\":\"a\",\"period\":5,\"schema\":\"channel-net-v1\"}",
+    "hash": "226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd0"
+  },
+  "net_key": {
+    "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5",
+    "invoice": "2-metered channel-780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5",
+    "owner": "b (net payee)",
+    "counterparty": "a (net payer)",
+    "public": "0282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90dd",
+    "private": "ba3d70c77102400f14377658dc5dff1e32333d763cb8d333f0c50c96c6b8cad9"
+  },
+  "payload": "4d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd0",
+  "token_lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075",
+  "transaction": {
+    "spends": {
+      "txid": "f7daa982ba905ab6e6cf446d0a902200786795ac5178fdf813a376ba73e50a26",
+      "vout": 0,
+      "satoshis": 10000,
+      "lock": "76a91411936e04b51c8f67aa7b298818723af07d949a7088ac"
+    },
+    "fee_sat": 30,
+    "sighash_digest": "26790f9bbac852a73501c983b7bf20e490a3a5fca20f59e82ecc6ada25fe0855",
+    "bytes": "0100000001260ae573ba76a313f8fd7851ac9567780022900a6d44cfe6b65a90ba82a9daf7000000006b4830450221009602bc0bb3af992f6d076c1ac377860be9467cd8ed5c0d534526421ddeb37cea022025881a9e0b27fc0bc765f7e619cf5198f4805bd0afb5be31dc5d91f9b831d10441210217509d42da3be932af07b642b0227e39c7e77bf1b1e1c1f1a2e735cda797b421ffffffff02c4090000000000008e210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd0752e1d0000000000001976a91484e37bff2391df60b3d1325d36544f6532b2433b88ac00000000",
+    "txid": "e27259f49b1cae4bae33e20efaafb7dcaed57f8e1172b24fc18ff060d926f552"
+  },
+  "lane_key": {
+    "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba lane",
+    "invoice": "2-metered channel-780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba lane",
+    "owner": "b",
+    "counterparty": "anyone (the private key 1)",
+    "public": "039905cdace7cad9767d0e5a69b1ded6aaa8442e6d0e1c547697fb3c9d634acf98"
+  },
+  "envelope": {
+    "unsigned": "{\"body\":{\"period\":5,\"txid\":\"e27259f49b1cae4bae33e20efaafb7dcaed57f8e1172b24fc18ff060d926f552\"},\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"lane_seq\":12,\"nonce\":\"2f66356b84a414ba05b32ba250b5ae2e\",\"sender\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"ts\":\"2027-01-01T00:50:10Z\",\"type\":\"NET_ACK\",\"v\":1}",
+    "domain": "channel-lane-v1",
+    "digest": "bb2cc44350057f6f609adf86f989229f6a37ae72cd0d811774422f768771a564",
+    "signature": "304402204798fd9658e419cf34b3615c078f71c003c070492d5fb48252b9f4e527588286022072fe4f4da5a453f25e4963f3eff66ad8142c8818a716e34dece4a71c0a80fb9d",
+    "signed": "{\"body\":{\"period\":5,\"txid\":\"e27259f49b1cae4bae33e20efaafb7dcaed57f8e1172b24fc18ff060d926f552\"},\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"lane_seq\":12,\"nonce\":\"2f66356b84a414ba05b32ba250b5ae2e\",\"sender\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"sig\":\"304402204798fd9658e419cf34b3615c078f71c003c070492d5fb48252b9f4e527588286022072fe4f4da5a453f25e4963f3eff66ad8142c8818a716e34dece4a71c0a80fb9d\",\"ts\":\"2027-01-01T00:50:10Z\",\"type\":\"NET_ACK\",\"v\":1}"
+  },
+  "token_refused": [
+    {
+      "name": "141 bytes",
+      "lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd0"
+    },
+    {
+      "name": "payload version 2",
+      "lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4348021d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075"
+    },
+    {
+      "name": "tag MCX",
+      "lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4358031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075"
+    },
+    {
+      "name": "a direct push in place of OP_PUSHDATA1",
+      "lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075"
+    }
+  ]
+}
