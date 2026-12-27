@@ -26,7 +26,7 @@
   </style></defs>
   <rect width="960" height="531" fill="#000000"/>
   <text class="hd" x="32" y="36">Symptom: a period was flagged</text>
-  <rect class="bad" x="32" y="58" width="400" height="34" rx="8"/>
+  <rect class="bad" x="32" y="58" width="896" height="34" rx="8"/>
   <text class="h" x="44" y="80">The two meters of a channel disagreed by more than the tolerance</text>
   <path class="line" d="M232 92 L232 114" marker-end="url(#m-line)"/>
   <rect class="node" x="32" y="114" width="400" height="49.0" rx="8"/>

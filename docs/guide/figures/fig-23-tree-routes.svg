@@ -26,12 +26,12 @@
   </style></defs>
   <rect width="960" height="587" fill="#000000"/>
   <text class="hd" x="32" y="36">Symptom: a site lost its routes</text>
-  <rect class="bad" x="32" y="58" width="400" height="34" rx="8"/>
+  <rect class="bad" x="32" y="58" width="896" height="34" rx="8"/>
   <text class="h" x="44" y="80">A gateway has no route, or no path, to a site it reached before</text>
   <path class="line" d="M232 92 L232 114" marker-end="url(#m-line)"/>
   <rect class="node" x="32" y="114" width="400" height="50" rx="8"/>
-  <text class="h" x="44" y="135">Do your header sources disagree, or has the tip stopped</text>
-  <text class="h" x="44" y="151">advancing?</text>
+  <text class="h" x="44" y="135">Do your header sources disagree, or has the tip</text>
+  <text class="h" x="44" y="151">stopped advancing?</text>
   <rect class="bad" x="488" y="114" width="440" height="50" rx="8"/>
   <text class="s" x="500" y="134">Fix headers first. Every record, sheet and stamp is checked</text>
   <text class="s" x="500" y="149.5">against them.</text>
@@ -50,8 +50,8 @@
   <text class="lab" x="240" y="265.5">no</text>
   <path class="line" d="M232 250.5 L232 272.5" marker-end="url(#m-line)"/>
   <rect class="node" x="32" y="272.5" width="400" height="64.5" rx="8"/>
-  <text class="h" x="44" y="293.5">Are the overlay hosts unreachable and the control topic</text>
-  <text class="h" x="44" y="309.5">silent?</text>
+  <text class="h" x="44" y="293.5">Are the overlay hosts unreachable and the control</text>
+  <text class="h" x="44" y="309.5">topic silent?</text>
   <rect class="box" x="488" y="272.5" width="440" height="64.5" rx="8"/>
   <text class="s" x="500" y="292.5">The records exist and you cannot fetch them. A gateway asks every</text>
   <text class="s" x="500" y="308.0">named host and also hears the control topic: check both paths,</text>
