@@ -561,6 +561,11 @@ def usage_files():
             ("seq 0", meter(seq=0), contract),
             ("bounds of another period", meter(seq=3), contract),
             ("a root that is not the leaves'", meter(leaves=g_leaves[:2]), contract),
+            ("a units_delta that is not the leaves'", meter(directions={"egress": {
+                "leaf_count": 3, "leaf_root": H(g_root), "units_delta": delta - 1, "units_cumulative": cum}}), contract),
+            ("a units_cumulative that is not the leaves'", meter(directions={"egress": {
+                "leaf_count": 3, "leaf_root": H(g_root), "units_delta": delta, "units_cumulative": cum + 1}}), contract),
+            ("leaves out of tree order", meter(leaves=g_leaves[1:] + g_leaves[:1]), contract),
             ("a leaf of another subject", meter(leaves=[B.uncanon(B.canon(gw("ipv6_unicast", 5, publisher=H(payee))))],
                                                  directions={"egress": {"leaf_count": 1, "leaf_root": H(B.EMPTY_ROOT),
                                                              "units_delta": 0, "units_cumulative": 0}}), contract),

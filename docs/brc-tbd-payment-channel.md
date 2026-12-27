@@ -369,8 +369,11 @@ and its hash is the `usage_summary_hash` of the payload (section 3.10).
 
 Each direction is an object of `leaf_count` (at most 1,024), `leaf_root`
 (the root of section 3.8 over its leaves, in hex), `units_delta` and
-`units_cumulative` (the sums of its leaves' primary unit; the delta MUST
-NOT be above the cumulative).
+`units_cumulative` (the sums of its leaves' primary unit, delta and
+cumulative, over this period's leaves only; the delta MUST NOT be above the
+cumulative). They carry no history: a first period, a period after a
+restart or a re-anchor, and a period with no leaves (both 0) follow the
+same rule.
 
 A receiver MUST set a whole `METER_SUMMARY` aside, as if that party had
 sent none, when its channel, schema, `seq` or period bounds are not the
@@ -379,8 +382,14 @@ of the schema, whose subject is not one of the contract's `subjects`,
 whose direction is not metered, or that carries a period other than the
 summary's, is set aside alone, and so are two leaves with one key (both).
 The receiver then builds the tree of each direction from the leaves that
-remain: when a root or a count differs from the declared one, that party's
-leaves still reconcile but no proof is drawn from its tree.
+remain. When no leaf was set aside and, in some direction, the root, the
+count, `units_delta` or `units_cumulative` differs from what those leaves
+give, or the leaves do not stand in tree order, that party is inconsistent:
+its leaves still reconcile, but no proof is drawn from its tree. The
+declared totals and the order decide no amount, since amounts come from the
+leaves; the rule keeps a party's proofs bound to a summary that says what
+its leaves say. A receiver SHOULD record each such fault and report it
+once while it repeats.
 
 A payee's `METER_SUMMARY` MAY carry `off_channel`: an array of
 `{period, subject}` pairs, sorted by period then subject, no pair twice,
@@ -795,7 +804,6 @@ after would orphan settlements on chain.
 | Final periods after lost close notices | whether the close needs an acknowledged notice |
 | A payee with lagging headers | a floor on header freshness before a lapse |
 | Which local parameters become contract terms | spend window, safety blocks, grace, waits |
-| The totals and the order a `METER_SUMMARY` declares | the first implementation checks a peer's declared roots and counts, not its `units_delta`, `units_cumulative` or leaf order; whether a receiver must |
 
 ## Implementations
 
