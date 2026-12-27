@@ -356,7 +356,7 @@ plant, and its security is ordinary work.
 - A refusal counter kept per peer key is a record of that peer's
   behavior. Treat it as you treat a log.
 - Nothing here names a person. Every answer ends at a key (Section
-  21.2).
+  21.10).
 - Chapter 21 says what each observer sees; 22.18 is the same matter
   viewed as an attack.
 
