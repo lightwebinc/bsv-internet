@@ -1,0 +1,37 @@
+{
+ "title": "Ownership payload",
+ "spec": "Internet Postage",
+ "desc": "The 73-byte ownership payload: magic tio and version 1, the sheet's txid as hashed, N and the owner's identity key.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 3,
+   "kind": "fixed",
+   "note": "tio"
+  },
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Sheet",
+   "size": 32,
+   "kind": "id",
+   "note": "the sheet's txid, as hashed"
+  },
+  {
+   "name": "N",
+   "size": 4,
+   "kind": "id"
+  },
+  {
+   "name": "Identity",
+   "size": 33,
+   "kind": "id",
+   "note": "the owner's key"
+  }
+ ],
+ "total": 73
+}

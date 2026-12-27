@@ -1,0 +1,68 @@
+{
+ "title": "A door's terms",
+ "spec": "Internet Postage",
+ "desc": "The 59-byte terms value: version, the door's key, the accepted and required modes, flags, the face value floor, the period, the maximum sheet age, the largest proof object and the channel lane port.",
+ "fields": [
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Door",
+   "size": 33,
+   "kind": "id",
+   "note": "the door's key"
+  },
+  {
+   "name": "Accepts",
+   "size": 1,
+   "kind": "route",
+   "short": "Acc"
+  },
+  {
+   "name": "Requires",
+   "size": 1,
+   "kind": "route",
+   "short": "Req"
+  },
+  {
+   "name": "Flags",
+   "size": 1,
+   "kind": "route",
+   "short": "Flg"
+  },
+  {
+   "name": "Floor",
+   "size": 8,
+   "kind": "len",
+   "note": "satoshis"
+  },
+  {
+   "name": "Period",
+   "size": 4,
+   "kind": "len",
+   "note": "s"
+  },
+  {
+   "name": "MaxAge",
+   "size": 4,
+   "kind": "len",
+   "note": "blocks"
+  },
+  {
+   "name": "MaxObject",
+   "size": 4,
+   "kind": "len",
+   "note": "bytes"
+  },
+  {
+   "name": "LanePort",
+   "size": 2,
+   "kind": "route",
+   "short": "Lane"
+  }
+ ],
+ "total": 59
+}

@@ -1,0 +1,92 @@
+{
+ "title": "Registration output",
+ "spec": "Certified Addresses",
+ "desc": "The registration's locking script: the registration key and OP_CHECKSIG, then pushes of the tag, the identity hash, the modifier root, the /64 prefix and the field signature, then OP_2DROP OP_2DROP OP_DROP.",
+ "fields": [
+  {
+   "name": "0x21",
+   "size": 1,
+   "kind": "fixed",
+   "short": "21"
+  },
+  {
+   "name": "Registration key",
+   "size": 33,
+   "kind": "id",
+   "note": "derived from the identity key"
+  },
+  {
+   "name": "OP_CHECKSIG",
+   "size": 1,
+   "kind": "fixed",
+   "short": "ac"
+  },
+  {
+   "name": "0x03",
+   "size": 1,
+   "kind": "fixed",
+   "short": "03"
+  },
+  {
+   "name": "Tag",
+   "size": 3,
+   "kind": "route",
+   "note": "636101"
+  },
+  {
+   "name": "0x20",
+   "size": 1,
+   "kind": "fixed",
+   "short": "20"
+  },
+  {
+   "name": "Identity hash",
+   "size": 32,
+   "kind": "id",
+   "note": "SHA-256 of the identity key"
+  },
+  {
+   "name": "0x20",
+   "size": 1,
+   "kind": "fixed",
+   "short": "20"
+  },
+  {
+   "name": "Modifier root",
+   "size": 32,
+   "kind": "id",
+   "note": "commits to 1 to 32 modifiers"
+  },
+  {
+   "name": "0x08",
+   "size": 1,
+   "kind": "fixed",
+   "short": "08"
+  },
+  {
+   "name": "Prefix",
+   "size": 8,
+   "kind": "route",
+   "note": "the /64"
+  },
+  {
+   "name": "Push",
+   "size": 1,
+   "kind": "len",
+   "short": "Len"
+  },
+  {
+   "name": "Field signature",
+   "size": 0,
+   "kind": "proof",
+   "note": "by the registration key over SHA-256 of fields 1 to 4",
+   "span": "DER, up to 72 bytes"
+  },
+  {
+   "name": "Drops",
+   "size": 3,
+   "kind": "fixed",
+   "note": "6d 6d 75"
+  }
+ ]
+}

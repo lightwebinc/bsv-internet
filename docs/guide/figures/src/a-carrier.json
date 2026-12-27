@@ -1,0 +1,80 @@
+{
+ "title": "Carrier transaction",
+ "spec": "Internet Postage",
+ "desc": "A carrier: version, one input that spends a stamp of the sheet with a single signature and sequence 0, one output holding the record with the stamp's whole value, and the lock time 4102444800.",
+ "fields": [
+  {
+   "name": "Version",
+   "size": 4,
+   "kind": "fixed"
+  },
+  {
+   "name": "In",
+   "size": 1,
+   "kind": "len",
+   "short": "In"
+  },
+  {
+   "name": "Sheet txid",
+   "size": 32,
+   "kind": "id",
+   "note": "the sheet, as hashed"
+  },
+  {
+   "name": "Output index",
+   "size": 4,
+   "kind": "id",
+   "note": "which stamp"
+  },
+  {
+   "name": "Len",
+   "size": 1,
+   "kind": "len",
+   "short": "Len"
+  },
+  {
+   "name": "Unlocking script",
+   "size": 0,
+   "kind": "proof",
+   "note": "signs the whole carrier",
+   "span": "one push: a DER signature and the byte 0x41, 71 to 73 bytes"
+  },
+  {
+   "name": "Sequence",
+   "size": 4,
+   "kind": "fixed",
+   "note": "0"
+  },
+  {
+   "name": "Out",
+   "size": 1,
+   "kind": "len",
+   "short": "Out"
+  },
+  {
+   "name": "Value",
+   "size": 8,
+   "kind": "len",
+   "note": "the stamp's value"
+  },
+  {
+   "name": "Len",
+   "size": 1,
+   "kind": "len",
+   "short": "Len"
+  },
+  {
+   "name": "Record locking script",
+   "size": 0,
+   "kind": "proof",
+   "note": "figure 8.5",
+   "span": "key, payload, signature"
+  },
+  {
+   "name": "Lock time",
+   "size": 4,
+   "kind": "fixed",
+   "note": "4102444800"
+  }
+ ]
+}

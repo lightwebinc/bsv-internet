@@ -1,0 +1,57 @@
+{
+ "title": "Record locking script (interest profile)",
+ "spec": "Internet Postage",
+ "desc": "The record's locking script for the interest profile: a push of the 33-byte record key, OP_CHECKSIG, a push of the 122-byte payload, a push of the DER signature over the payload's SHA-256, OP_2DROP.",
+ "fields": [
+  {
+   "name": "0x21",
+   "size": 1,
+   "kind": "fixed",
+   "short": "21"
+  },
+  {
+   "name": "Record key",
+   "size": 33,
+   "kind": "id",
+   "note": "derived, counterparty anyone"
+  },
+  {
+   "name": "OP_CHECKSIG",
+   "size": 1,
+   "kind": "fixed",
+   "short": "ac"
+  },
+  {
+   "name": "PUSHDATA1 122",
+   "size": 2,
+   "kind": "len",
+   "short": "4c 7a"
+  },
+  {
+   "name": "Payload",
+   "size": 0,
+   "kind": "route",
+   "note": "figure 8.6",
+   "span": "122 bytes"
+  },
+  {
+   "name": "Push",
+   "size": 1,
+   "kind": "len",
+   "short": "Len"
+  },
+  {
+   "name": "Signature",
+   "size": 0,
+   "kind": "proof",
+   "note": "by the record key over SHA-256 of the payload",
+   "span": "DER, 70 to 72 bytes"
+  },
+  {
+   "name": "OP_2DROP",
+   "size": 1,
+   "kind": "fixed",
+   "short": "6d"
+  }
+ ]
+}

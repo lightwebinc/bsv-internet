@@ -1,0 +1,48 @@
+{
+ "title": "PROOF message, after the BRC-223 header",
+ "spec": "Internet Postage",
+ "desc": "A PROOF message after the 40-byte BRC-223 header: the object kind, three reserved bytes, the object's total length, this piece's offset, the SHA-256 of the whole object, the piece length and the piece.",
+ "fields": [
+  {
+   "name": "Kind",
+   "size": 1,
+   "kind": "route",
+   "short": "Kind"
+  },
+  {
+   "name": "Reserved",
+   "size": 3,
+   "kind": "fixed"
+  },
+  {
+   "name": "Total",
+   "size": 4,
+   "kind": "len"
+  },
+  {
+   "name": "Offset",
+   "size": 4,
+   "kind": "len"
+  },
+  {
+   "name": "Hash",
+   "size": 32,
+   "kind": "check",
+   "note": "SHA-256 of the whole object"
+  },
+  {
+   "name": "PieceLen",
+   "size": 2,
+   "kind": "len",
+   "short": "PLen"
+  },
+  {
+   "name": "Piece",
+   "size": 0,
+   "kind": "proof",
+   "note": "then extensions, the signature last",
+   "span": "PieceLen bytes"
+  }
+ ],
+ "base": 40
+}

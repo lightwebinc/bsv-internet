@@ -1,0 +1,92 @@
+{
+ "title": "Certificate",
+ "spec": "Certified Addresses",
+ "desc": "The certificate: magic, modifier, identity key, prefix, collision count, the 80-byte block header, the registering transaction, its Merkle path, the modifier's index, count and audit path, and the acceptance.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 4,
+   "kind": "fixed",
+   "note": "cac 0x02"
+  },
+  {
+   "name": "Modifier",
+   "size": 16,
+   "kind": "id",
+   "note": "16 random bytes"
+  },
+  {
+   "name": "Identity key",
+   "size": 33,
+   "kind": "id",
+   "note": "compressed"
+  },
+  {
+   "name": "Prefix",
+   "size": 8,
+   "kind": "route",
+   "note": "the /64"
+  },
+  {
+   "name": "CC",
+   "size": 1,
+   "kind": "len",
+   "short": "CC"
+  },
+  {
+   "name": "Block header",
+   "size": 80,
+   "kind": "proof",
+   "note": "of the block that mined the registration"
+  },
+  {
+   "name": "Registering transaction",
+   "size": 0,
+   "kind": "proof",
+   "span": "VarInt length, then the raw transaction"
+  },
+  {
+   "name": "Transaction proof",
+   "size": 0,
+   "kind": "proof",
+   "span": "VarInt length, then the Merkle path (BRC-74)"
+  },
+  {
+   "name": "Index",
+   "size": 1,
+   "kind": "len",
+   "short": "Idx"
+  },
+  {
+   "name": "Count",
+   "size": 1,
+   "kind": "len",
+   "short": "Cnt"
+  },
+  {
+   "name": "Path length",
+   "size": 1,
+   "kind": "len",
+   "short": "PLn"
+  },
+  {
+   "name": "Modifier path",
+   "size": 0,
+   "kind": "proof",
+   "span": "0 to 5 hashes of 32 bytes"
+  },
+  {
+   "name": "Len",
+   "size": 1,
+   "kind": "len",
+   "short": "Len"
+  },
+  {
+   "name": "Acceptance",
+   "size": 0,
+   "kind": "proof",
+   "note": "the registration key accepts this outpoint",
+   "span": "DER signature, 8 to 72 bytes"
+  }
+ ]
+}

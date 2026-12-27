@@ -1,0 +1,38 @@
+{
+ "title": "Mode bits of Accepts and Requires",
+ "spec": "Internet Postage",
+ "desc": "The mode byte, most significant bit first: four unassigned bits, then channel, postage, signed and open.",
+ "fields": [
+  {
+   "name": "unassigned",
+   "size": 4,
+   "kind": "fixed"
+  },
+  {
+   "name": "Channel",
+   "size": 1,
+   "kind": "route",
+   "short": "channel"
+  },
+  {
+   "name": "Postage",
+   "size": 1,
+   "kind": "route",
+   "short": "postage"
+  },
+  {
+   "name": "Signed",
+   "size": 1,
+   "kind": "route",
+   "short": "signed"
+  },
+  {
+   "name": "Open",
+   "size": 1,
+   "kind": "route",
+   "short": "open"
+  }
+ ],
+ "unit": "bits",
+ "total": 8
+}
