@@ -21,6 +21,10 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   network and peering records, transit stations, grants checked by stock
   routers, and borders to the Internet
 
+- [The network engineering guide](guide/README.md): the same formats and
+  designs taught chapter by chapter, with figures, a field reference, a
+  register of ports and codes, and a glossary
+
 - [Vectors from a second generator](vectors.md): an independent reader
   and generator for the formats of A, C, D, E and F, what it checks both
   ways, and where the text was not enough
