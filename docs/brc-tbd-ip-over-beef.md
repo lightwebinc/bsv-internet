@@ -1,4 +1,4 @@
-# BRC draft: IP over BEEF
+# BRC-TBD: IP over BEEF
 
 Lightweb Inc.
 
@@ -52,7 +52,9 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
 described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
 in capitals, as shown here.
 
-## 1. Terms
+## Specification
+
+### 1. Terms
 
 | Term | Meaning |
 |---|---|
@@ -75,7 +77,7 @@ in capitals, as shown here.
 | Duplicate | the same carrier again on a stamp used here |
 | Double use | another carrier on a stamp used here |
 
-## 2. Encoding
+### 2. Encoding
 
 Every record below is a deterministic CBOR map with unsigned integer keys
 (RFC 8949 section 4.2.1). A reader MUST refuse anything that is not the
@@ -83,9 +85,9 @@ exact deterministic encoding of what it decodes to: indefinite lengths,
 tags, floats, duplicate keys and trailing bytes are refused, and every
 bound is checked before anything is allocated.
 
-## 3. Formats
+### 3. Formats
 
-### 3.1 The carrier and the stamp
+#### 3.1 The carrier and the stamp
 
 | Field | Value |
 |---|---|
@@ -109,7 +111,7 @@ signs SHA-256 of it.
 | A batch's carrier is document A's default form: it cannot be mined (a lock time of exactly 4102444800 and an input sequence of 0; any other value is refused, document A section 3) | by default a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep. Forms in which a stamp is spent on chain are not part of this document |
 | A record of another version is refused, not passed over | version 1 (`gwr` `0x01`) is retired |
 
-### 3.2 The batch record
+#### 3.2 The batch record
 
 | Key | Field | Type | Rule |
 |---|---|---|---|
@@ -151,7 +153,7 @@ orders nothing.
 **`created`** is advisory, with one exception: the first offer on a stream
 is judged by it (section 4.1).
 
-### 3.3 Payload types
+#### 3.3 Payload types
 
 | Value | Body, before sealing |
 |---|---|
@@ -168,7 +170,7 @@ is judged by it (section 4.1).
 The record does not say which IP version a packet is. A site gateway
 carries IPv6 only and drops anything else, counted.
 
-### 3.4 Sealing suites
+#### 3.4 Sealing suites
 
 | Value | Meaning |
 |---|---|
@@ -182,7 +184,7 @@ carries IPv6 only and drops anything else, counted.
 A record whose suite a reader does not know still decodes; the reader
 drops it and counts it.
 
-### 3.5 The key offer
+#### 3.5 The key offer
 
 A gateway that will receive sealed traffic on a network publishes an
 offer: a batch record of payload type 2, suite 0, on its own stamp. The
@@ -215,7 +217,7 @@ The record of an offer MAY state its sender's probe interval under key 10
 of the batch record: milliseconds; a reader MAY ignore it; one outside 5 s
 to 1 h is taken as none stated.
 
-### 3.6 The key and the sealed body (suite 1)
+#### 3.6 The key and the sealed body (suite 1)
 
 For traffic from sender S to receiver R on network N, under R's offer:
 
@@ -246,7 +248,7 @@ HKDF is RFC 5869 with SHA-256. `suite` is one byte, `0x01`. Keys are the
 | A stream opens | both ends start clean and offer again |
 | The process stops | nothing on disk opens anything that was sent |
 
-### 3.7 Link frames
+#### 3.7 Link frames
 
 A link is a stream of frames: a 4-byte big-endian length that counts the
 kind byte and the object; then the kind byte; then the object. The length
@@ -304,7 +306,7 @@ kind 4 frames and judges a source by grants (section 6.2 step 5).
 Certificate frames are not carried across a transit station
 (section 3.10).
 
-### 3.8 The static file
+#### 3.8 The static file
 
 The owner's signed list of member grants and route records for one
 network: an envelope around a table, at most 1 MiB.
@@ -372,7 +374,7 @@ In a table a route record's authority list (key 9) holds 1 to 8 entries
 and MUST include one of kind 1 with empty evidence: the grant is in the
 same table.
 
-### 3.9 The topic's period key, the handover and the probe
+#### 3.9 The topic's period key, the handover and the probe
 
 **The period key (suite 2).** A sender draws a fresh random secret for
 every period; no secret is derived from another. Each run of a sender has
@@ -403,7 +405,7 @@ period).
 answer, 1 to 64 bytes. The first byte is `0x01` (asks) or `0x02`
 (answers); any other is skipped. The rest is ignored.
 
-### 3.10 The hop carrier (payload type 5)
+#### 3.10 The hop carrier (payload type 5)
 
 A gateway may reach another through a transit station (document F
 section 3.10). The two gateways' link is the link of section 4.1, sealed
@@ -472,9 +474,9 @@ reads offers and carriers, no packet.
 What passes is a frame of the end-to-end link, checked in full as in
 section 7.1.
 
-## 4. The two carriers
+### 4. The two carriers
 
-### 4.1 The unicast link
+#### 4.1 The unicast link
 
 The stream is trusted for nothing. Everything is checked from the carrier,
 its sheet and headers.
@@ -510,7 +512,7 @@ Locators and liveness:
 | Dead | no sign of life for two intervals at the end that opened, three at the end that answers: the stream ends |
 | A dead locator | is left at once for another, and tried again after a wait that doubles, up to 5 minutes |
 
-### 4.2 The topic
+#### 4.2 The topic
 
 | Point | Rule |
 |---|---|
@@ -525,7 +527,7 @@ Locators and liveness:
 One verifier and one record of stamps used serve every link and the topic
 of a network, so a batch that arrives on both is delivered once.
 
-## 5. The site gateway's tenancy
+### 5. The site gateway's tenancy
 
 | Level | What keeps networks apart |
 |---|---|
@@ -534,9 +536,9 @@ of a network, so a batch that arrives on both is delivered once.
 | At the hand-off | an attachment bound to exactly one network: the data device itself, or an 802.1Q sub-interface |
 | Result | two networks may use the same inner prefix on one gateway; a packet never leaves the table of the network it arrived in |
 
-## 6. Forwarding
+### 6. Forwarding
 
-### 6.1 A packet from the site
+#### 6.1 A packet from the site
 
 A gateway MUST check in this order and MUST drop the packet at the first
 failure, under that failure's own counter.
@@ -571,7 +573,7 @@ every member of the topic can read it.
 The longest prefix with a live route decides. A route lives no longer than
 the table, its own expiry, or the grant that covers it.
 
-### 6.2 A packet from the network
+#### 6.2 A packet from the network
 
 A batch that passed the checks of section 7 is opened, and each packet is
 checked on its own. A gateway MUST check in this order and MUST drop the
@@ -591,7 +593,7 @@ Otherwise a gateway is never a hop for another site. The network's table
 ends in an unreachable default, so a packet with no route never falls
 through to the host's own table.
 
-### 6.3 More than one gateway for a prefix
+#### 6.3 More than one gateway for a prefix
 
 Among the gateways that hold the longest matching prefix and whose link is
 proven up, the highest preference wins. Among several with that
@@ -600,14 +602,14 @@ upper-layer protocol and, except for fragments, ports) picks one, scored
 per gateway so that when a gateway goes down only its flows move.
 Gateways of one site do not link to each other.
 
-### 6.4 The size limit
+#### 6.4 The size limit
 
 The inner size limit is per network, 1280 by default, from 1280 to 9,000.
 A larger packet from the site is answered with ICMPv6 "packet too big"
 (RFC 4443, type 2) carrying the limit, at most 100 answers a second. A
 larger packet from the network is dropped.
 
-### 6.5 Border gateways
+#### 6.5 Border gateways
 
 A gateway is a hop between networks in two roles, each granted by an
 owner (document F). Neither carries a batch of the topic.
@@ -632,9 +634,9 @@ down by one.
 | From the network, at a member | a source outside the network passes step 5 only on a link and only from a marked border |
 | From the network, at the border | a member's packet for a destination outside the network goes out through the site (`in_internet`) |
 
-## 7. Checks, in order
+### 7. Checks, in order
 
-### 7.1 A batch on a link
+#### 7.1 A batch on a link
 
 A receiver MUST stop at the first failure. A frame that breaks the
 framing ends the stream.
@@ -653,7 +655,7 @@ framing ends the stream.
 | 10 | the opened body is 1 to 256 packets of at most 9,000 bytes, then only zero padding | `bad_body` |
 | 11 | each packet passes section 6.2 | per packet |
 
-### 7.2 A batch on the topic
+#### 7.2 A batch on the topic
 
 A receiver MUST run these checks in this order and stop at the first
 failure. The record is judged before the stamp: a copy shown under another
@@ -674,7 +676,7 @@ stamps.
 | 10 | at a site gateway: the signer is a member | `topic_not_member` |
 | 11 | each packet passes section 6.2 | per packet |
 
-### 7.3 The verifier's policy
+#### 7.3 The verifier's policy
 
 | Constraint | Default |
 |---|---|
@@ -684,7 +686,7 @@ stamps.
 | One use here | always: a durable record per network |
 | Unspent on chain | not checked: a gateway has headers, not a view of spends |
 
-### 7.4 The static file
+#### 7.4 The static file
 
 A gateway MUST run these checks in this order and refuse the whole file
 at the first failure.
@@ -710,7 +712,7 @@ An expired grant or route does not refuse the file: it grants and reaches
 nothing. A gateway keeps the hash of the table it took, with its sequence,
 on disk, and MUST refuse a different table under the same sequence.
 
-## 8. The same batch twice
+### 8. The same batch twice
 
 | What arrived | Gateway does | Counter |
 |---|---|---|
@@ -723,7 +725,7 @@ is a publisher misbehaving. A stamp is recorded when it is taken and
 reaches the disk at a short interval; after a crash a batch from the last
 interval may be delivered once more, which IP allows.
 
-## 9. Assigned numbers
+### 9. Assigned numbers
 
 All provisional until first publish.
 
@@ -746,7 +748,7 @@ All provisional until first publish.
 | Link frame kinds | 1 to 5 | section 3.7 |
 | Ports | none claimed: a locator carries its port | - |
 
-## 10. What is frozen, and the seams
+### 10. What is frozen, and the seams
 
 Nothing is frozen. Each format freezes at its first publish, with vectors
 from a second, independent generator. The fields below are in the layout
@@ -761,7 +763,7 @@ now because they cannot be added after.
 | Hop carrier | version byte; one previous key | a chain of every station |
 | Every numbered field | ranges from the first version | an outside registry |
 
-## 11. Security considerations
+### 11. Security considerations
 
 | Threat | Answer |
 |---|---|
@@ -791,7 +793,7 @@ Not offered: secrecy from the gateway at the other end or of how much
 flows and when; anonymity (batches of one sheet are linkable); protection
 after the last gateway (packets leave as plain IPv6).
 
-## 12. Interoperability notes
+### 12. Interoperability notes
 
 | Point | Rule |
 |---|---|
@@ -801,7 +803,7 @@ after the last gateway (packets leave as plain IPv6).
 | Interest in the topic | announced to the multicast network under BRC-223 |
 | Clear topic traffic | gateways of one network set it alike |
 
-## 13. Open questions
+### 13. Open questions
 
 | Question | Why open |
 |---|---|
@@ -811,6 +813,25 @@ after the last gateway (packets leave as plain IPv6).
 | How much to pad a sealed body | no measurement of what sizes leak |
 | Datagrams for the link | one carrier per datagram is the natural form; not built |
 | Independent vectors for the carrier of an offer | the offer's record and the static file have them ([vectors.md](vectors.md)); the carrier and the stamp are laid out in [document A](brc-tbd-internet-postage.md) sections 2 to 4, and the second generator does not build them yet |
+
+## Implementations
+
+Go: bgateway, the first implementation of the gateway, the link end and
+the transit station; it is not public yet. The stamp and carrier checks
+are [bcommon](https://github.com/lightwebinc/bcommon) (`postage`,
+`verify`), and the records of the static file are
+[bvpc](https://github.com/lightwebinc/bvpc) (`vrec`).
+
+## Test Vectors
+
+A second generator and reader, written from this text and sharing no code
+with the first implementation, is described in [vectors.md](vectors.md).
+Its files for this document are `e-offer.json` (the key offer, its record,
+suites 1 and 2, the handover), `e-offer-carrier.json` (the offer in its
+carrier, with its stamp proof), `e-hop-carrier.json` (the hop carrier of
+section 3.10) and `e-static-file.json` (the signed static file). The first
+implementation reads all four with the same verdicts, and the second
+reader reads the first implementation's own vectors.
 
 ## References
 

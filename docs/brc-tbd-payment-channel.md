@@ -1,4 +1,4 @@
-# BRC draft: Payment Channel for Metered Service
+# BRC-TBD: Payment Channel for Metered Service
 
 Lightweb Inc.
 
@@ -48,7 +48,9 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
 described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
 in capitals, as shown here.
 
-## 1. Terms
+## Specification
+
+### 1. Terms
 
 | Term | Meaning |
 |---|---|
@@ -70,7 +72,7 @@ in capitals, as shown here.
 | Re-anchor | a settlement whose change output is the next leg's 2-of-2 |
 | Net period | the document a net settlement commits to |
 
-## 2. Canonical JSON
+### 2. Canonical JSON
 
 Every document that is hashed or signed is canonical JSON. A reader MUST
 refuse any document that is not already in this form.
@@ -91,9 +93,9 @@ refuse any document that is not already in this form.
 A "domain hash" is SHA-256 of an ASCII domain string followed by the
 document bytes.
 
-## 3. Formats
+### 3. Formats
 
-### 3.1 Overview
+#### 3.1 Overview
 
 ```text
 contract (hash pinned) -> CHANNEL_OPEN, refund both signed -> funding mined
@@ -102,7 +104,7 @@ contract (hash pinned) -> CHANNEL_OPEN, refund both signed -> funding mined
   -> settlement: token output 0 with MCH payload, change or next leg output 1
 ```
 
-### 3.2 The contract
+#### 3.2 The contract
 
 Both parties hold the same canonical bytes before anything is metered.
 `contract_hash` is SHA-256 of those bytes. Bound: 32 KiB.
@@ -148,7 +150,7 @@ Both parties hold the same canonical bytes before anything is metered.
 | A station refuses a `sovereign` contract without a BRC-103 session | the session binds each lane to the peer's identity |
 | The contract carries no rates, units or classes, only the schedule's hash | the settlement layer is unit-blind |
 
-### 3.3 Keys
+#### 3.3 Keys
 
 Every key is a BRC-42 child under BRC-43 protocol `[2, "metered channel"]`.
 In a key id, `<channel_id>` is 64 lowercase hex characters and integers are
@@ -183,7 +185,7 @@ in which the net payer is the payer. The owner is the net payee.
 | Every public key from the wire passes the key check: 33 bytes, prefix `0x02` or `0x03`, x below the field prime, on the curve, written back as the same bytes | one encoding per point |
 | Signatures are strict DER with low S, at most 72 bytes | one encoding per signature |
 
-### 3.4 The envelope
+#### 3.4 The envelope
 
 Every message travels in a signed canonical JSON envelope. Bound: 1 MiB.
 
@@ -206,7 +208,7 @@ signature in lowercase hex, with no sighash byte. Signed envelopes are evidence:
 a `METER_SUMMARY` or contract acceptance verifies from the identity key
 alone, long after the session ends.
 
-### 3.5 The session
+#### 3.5 The session
 
 A 4-byte big-endian length, then that many bytes. Between stations the
 session is BRC-103 mutual authentication; each envelope is the payload of
@@ -214,7 +216,7 @@ a `general` message. The payer dials and MUST accept only the contract's
 payee identity key; the listener MUST treat the dialer's key as a claim
 until its first general message verifies, and send nothing before.
 
-### 3.6 Messages
+#### 3.6 Messages
 
 | Message | From | Body |
 |---|---|---|
@@ -242,7 +244,7 @@ Transaction signatures use SIGHASH_ALL with FORKID (`0x41`). The small
 control messages are each at most 2,048 bytes of canonical JSON, depth 2,
 16 members.
 
-### 3.7 Leaves
+#### 3.7 Leaves
 
 A leaf is one counted thing in one period: a flat canonical JSON object
 (no member is an object or an array) of at most 2,048 bytes and at most 32
@@ -306,7 +308,7 @@ field is one of `bytes`, `packets`, `txs`, `batches`, and a class is 1 to
 class `all` is never written: it is the name without a class. A name is at
 most 64 bytes.
 
-### 3.8 Trees and the usage root
+#### 3.8 Trees and the usage root
 
 A tree holds the leaves of one direction in one period, all of one schema.
 
@@ -340,7 +342,7 @@ that index and count; and the usage root computed from the tree root and
 depth. Because a leaf must parse as its schema, an interior node cannot be
 offered as a leaf.
 
-### 3.9 Usage summaries
+#### 3.9 Usage summaries
 
 Two documents summarize a period. `METER_SUMMARY` is one party's own count
 and carries its leaves. The usage summary is what both parties compute
@@ -409,7 +411,7 @@ summary that breaks a rule of these two tables, and MUST refuse one whose
 channel, schema, directions or `rate_schedule_ref` are not the contract's,
 or whose `period_start` is before `effective_from`.
 
-### 3.10 The payload and the commitment token
+#### 3.10 The payload and the commitment token
 
 | Offset | Bytes | Field |
 |---|---|---|
@@ -426,7 +428,7 @@ exactly 142 bytes: push of the recipient's derived key (1 + 33),
 The token's value is the payment; the recipient spends it alone when it
 collects. No settlement has a data output.
 
-### 3.11 Transactions
+#### 3.11 Transactions
 
 A funding output is a bare 2-of-2: `OP_2 <payer fund key> <payee fund key>
 OP_2 OP_CHECKMULTISIG`.
@@ -442,9 +444,9 @@ OP_2 OP_CHECKMULTISIG`.
 
 In every settlement output 1 is left out when it would be zero.
 
-## 4. The channel, step by step
+### 4. The channel, step by step
 
-### 4.1 Opening a leg
+#### 4.1 Opening a leg
 
 The payer builds the funding transaction and the refund, sends
 `CHANNEL_OPEN`; the payee checks the refund byte for byte, signs, answers
@@ -453,7 +455,7 @@ The payer builds the funding transaction and the refund, sends
 SPV to `confirmation_depth`. A payee MUST counter-sign at most one refund
 per funding outpoint, ever.
 
-### 4.2 Commitments
+#### 4.2 Commitments
 
 ```text
 floor = rate(usage summary)
@@ -491,7 +493,7 @@ payer's identity, and otherwise against the connection.
 
 Only the best commitment is ever completed, so no revocation is needed.
 
-### 4.3 Metering and reconciliation
+#### 4.3 Metering and reconciliation
 
 ```text
 settled_cum(n)   = max(settled_cum(n-1), min(payer_cum(n), payee_cum(n)))
@@ -540,7 +542,7 @@ rate(summary) = segment_base.sat
                 ceil((units_cum[d] - segment_base.units[d]) x sat[d] / per[d])
 ```
 
-### 4.4 Settlement, re-anchor and close
+#### 4.4 Settlement, re-anchor and close
 
 Triggers, in order: refund safety, deposit, elapsed periods, amount,
 units (the last three jittered). A settlement either rolls to a newly
@@ -548,7 +550,7 @@ funded leg or re-anchors, in which the payer broadcasts first and carries
 at most a cap of the deposit (10% by default) into the next leg. A close is
 a commitment at seq 0xFFFFFFFF paying the payee's `close` key.
 
-### 4.5 Prepaid credit and its return
+#### 4.5 Prepaid credit and its return
 
 A commitment is the settled floor plus prepaid credit. A settlement pays
 the settled floor. Credit above it is the payer's and MUST be returned.
@@ -571,7 +573,7 @@ the settled floor. Credit above it is the payer's and MUST be returned.
 | Dust | credit below 20 satoshis after the fee is recorded, not sent |
 | The payee's fee | the payee pays the fee of a credit refund and of an owed return from its own share |
 
-## 5. Net settlement
+### 5. Net settlement
 
 Two stations on a link, each paying for the carriage it receives, pay one
 transaction per period for the difference (contract version 4,
@@ -638,7 +640,7 @@ A station with many neighbors keeps one channel and gate per neighbor;
 the relation to the neighbor (`customer`, `provider`, `peer`, as in RFC
 9234) chooses the discipline.
 
-## 6. Gates
+### 6. Gates
 
 ```text
 funded  <=>  best commitment's cumulative >= owed + lookahead
@@ -670,7 +672,7 @@ refusals map to the gate as follows.
 
 A station MUST NOT carry a frame it has refused under any of the three.
 
-## 7. Meters that feed a channel
+### 7. Meters that feed a channel
 
 The meter is outside the channel.
 
@@ -683,7 +685,7 @@ The meter is outside the channel.
 link = "gw-" + hex(first 16 bytes of SHA-256("ip gateway site link v1" || TopicID || sender key || receiver key))
 ```
 
-## 8. Assigned numbers
+### 8. Assigned numbers
 
 All provisional until first publish.
 
@@ -699,7 +701,7 @@ All provisional until first publish.
 | Net document | `channel-net-v1` |
 | Envelope and feed versions | 1 |
 
-## 9. What is frozen, and the seams
+### 9. What is frozen, and the seams
 
 Nothing is frozen. At first publish the protocol id and key ids, the
 signature domains, the payload layout, the tree construction, the funding
@@ -714,7 +716,7 @@ after would orphan settlements on chain.
 | `discipline` | further disciplines in a later version |
 | BRC-103 certificates | counterparty vetting between operators |
 
-## 10. Security considerations
+### 10. Security considerations
 
 | Threat | Answer |
 |---|---|
@@ -739,17 +741,7 @@ after would orphan settlements on chain.
 | Address reuse and linking | every output pays a fresh BRC-42 key; identity keys never appear on chain |
 | What the chain shows | a contract hash, a seq, two roots, amounts and one-time keys; no units, rates or flows |
 
-## 11. Vectors and evidence
-
-This format is not frozen. Vectors from an independent generator exist for
-the version 4 contract, the net key, the net period, the payload, the token
-and the net transaction, and for leaves of both schemas, trees, usage
-roots, disclosure proofs, both parties' `METER_SUMMARY`, the reconciled
-leaves and the usage summary with its hash and payload
-([vectors.md](vectors.md)). Not yet in place: whole commitment, re-anchor
-and refund transaction vectors.
-
-## 12. Open questions
+### 11. Open questions
 
 | Question | Why open |
 |---|---|
@@ -760,6 +752,23 @@ and refund transaction vectors.
 | A payee with lagging headers | a floor on header freshness before a lapse |
 | Which local parameters become contract terms | spend window, safety blocks, grace, waits |
 | The totals and the order a `METER_SUMMARY` declares | the first implementation checks a peer's declared roots and counts, not its `units_delta`, `units_cumulative` or leaf order; whether a receiver must |
+
+## Implementations
+
+Go: bflow, the first implementation of the channel (the contract, keys,
+envelope, leaves, trees, summaries, reconciliation, settlement and the
+gate), and bgateway, whose meters feed it and whose transit stations read
+its gate. Neither is public yet.
+
+## Test Vectors
+
+This format is not frozen. Vectors from an independent generator exist for
+the version 4 contract, the net key, the net period, the payload, the token
+and the net transaction, and for leaves of both schemas, trees, usage
+roots, disclosure proofs, both parties' `METER_SUMMARY`, the reconciled
+leaves and the usage summary with its hash and payload
+([vectors.md](vectors.md)). Not yet in place: whole commitment, re-anchor
+and refund transaction vectors.
 
 ## References
 

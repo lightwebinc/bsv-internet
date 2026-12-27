@@ -1,4 +1,4 @@
-# BRC draft: Internet Postage
+# BRC-TBD: Internet Postage
 
 Lightweb Inc.
 
@@ -30,6 +30,10 @@ topic whose name is derived from a sheet. It also specifies how these travel
 in BRC-223 wire version 1, in the code points that version reserves for
 admission by proof.
 
+## Copyright
+
+This BRC is licensed under the Apache License 2.0.
+
 ## Motivation
 
 A party that answers requests from strangers needs a cost on each request
@@ -43,7 +47,9 @@ The mechanism was in use in several applications before it was written down,
 and the copies had begun to differ. One definition, one check order and one
 set of vectors keep every implementation in agreement.
 
-## Terms
+## Specification
+
+### Terms
 
 | Term | Meaning |
 |---|---|
@@ -60,8 +66,6 @@ set of vectors keep every implementation in agreement.
 The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
 described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
 in capitals, as shown here.
-
-## Specification
 
 ### 1. Keys
 
@@ -567,7 +571,7 @@ this version; an implementation MUST NOT claim them under this BRC:
 A later version adds a form as a new profile or a new proof kind. The stamp
 of section 2 and the check order of section 5 do not change.
 
-## Rationale
+### Rationale
 
 | Choice | Why |
 |---|---|
@@ -580,7 +584,7 @@ of section 2 and the check order of section 5 do not change.
 | Evidence per host and topic | a second host's evidence is as good as the first's; no host claims a topic |
 | A payload of its own for ownership | a subscriber signs an interest payload naming a topic every time it buys one; reused as ownership, a copied record would make the subscriber look like the owner of someone else's topic |
 
-## Security considerations
+### Security considerations
 
 - A stamp shows that a key committed coin at a height. It does not show who
   the key belongs to, or that the coin is still unspent, unless the door
@@ -601,7 +605,16 @@ of section 2 and the check order of section 5 do not change.
   evidence it holds and drops those no longer on the chain. Topics already
   bought stay held until their period ends.
 
-## Test vectors
+## Implementations
+
+Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
+profiles, the provable topic name), `carrier` and `mint` (building carriers
+and sheets), `door` (a hop's side: sheets, carriers,
+terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
+per topic); `github.com/lightwebinc/shard-common` package `interest` (the
+BRC-223 messages and extensions).
+
+## Test Vectors
 
 Three files in the reference implementation's `testdata/vectors`, written
 by a generator that shares no code with the reference verifier. Every
@@ -623,15 +636,6 @@ verdicts, and its own file `a-postage.json` (a stamp, a carrier, a stamp
 proof and a sheet object for the interest and host profiles, an ownership
 proof, and 24 refusals) is read by the reference implementation with the
 same verdicts.
-
-## Reference implementation
-
-Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
-profiles, the provable topic name), `carrier` and `mint` (building carriers
-and sheets), `door` (a hop's side: sheets, carriers,
-terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
-per topic); `github.com/lightwebinc/shard-common` package `interest` (the
-BRC-223 messages and extensions).
 
 ## References
 

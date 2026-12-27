@@ -115,7 +115,7 @@ in the text.
 | A | which BEEF version a proof is in (either; the first implementation's vectors use version 2), and that a transaction given by its txid only is refused | A 4 |
 | A | what makes a payload "a record of the profile" at step 1, and that another version or length of the profile's record is refused there, not at step 4 | A 7 |
 | A | an identity that is not a key is refused at step 5 with REFUSED-DECODE | A 5, step 5 |
-| A | the first implementation's main vector file runs the check under a sample profile that only the file describes | A, "Test vectors" |
+| A | the first implementation's main vector file runs the check under a sample profile that only the file describes | A, "Test Vectors" |
 | A, E | the carrier's lock time: A said exactly 4102444800, E said that or later. The check takes exactly that value and sequence 0 for every profile of this set | E 3.1 |
 | E | the offer could not be produced past its record | `e-offer-carrier.json` |
 | E, F | how nesting levels are counted. A batch record counts its own map as level 1 and allows 8; a signed file and a record of document F allow 16 levels below the outermost item, which is 17 counted the same way | E 3.2, 3.8; F 2 |
@@ -133,7 +133,7 @@ version of this tool checked the site inside the authority step.
 | A | the size of a carrier ("about 300 bytes"; 314 to 364 in these vectors) | A 3, table by profile |
 | A | where stamps sit among a sheet's outputs | A 2 |
 | C | no bound on a search for someone else's address | C 7 |
-| C | the vectors were said to use a synthetic header where two cases use Bitcoin's genesis header | C 8 |
+| C | the vectors were said to use a synthetic header where two cases use Bitcoin's genesis header | C, Test Vectors |
 | D | a leaf could not be built from the text: the members of both schemas, the key, the primary unit, the dimensions | D 3.7 |
 | D | the tree's entries are leaf hashes; the proof document | D 3.8 |
 | D | the members and rules of `METER_SUMMARY` and of the usage summary; what a receiver does with a bad leaf | D 3.9 |
@@ -143,11 +143,11 @@ version of this tool checked the site inside the authority step.
 | E | the order of a station's checks (the gate is asked about the sending neighbor first) | E 3.10 |
 | E | which rows of the destination table give `out_local` and `out_no_route` | E 6.1 |
 | F | what each lookup question returns, the context, the order and paging | F 3.11 |
-| F | an exported prefix inside no grant is accepted | F 9, 16 |
+| F | an exported prefix inside no grant is accepted | F 9, 15 |
 
 ### Still open
 
 | Document | Section | What is missing |
 |---|---|---|
-| D | 3.9 | whether a receiver must check the `units_delta`, `units_cumulative` and leaf order a peer's `METER_SUMMARY` declares; the first implementation checks the roots and counts only (D 12) |
+| D | 3.9 | whether a receiver must check the `units_delta`, `units_cumulative` and leaf order a peer's `METER_SUMMARY` declares; the first implementation checks the roots and counts only (D 11) |
 | D | 3.11 | whole commitment, re-anchor and refund transaction vectors |

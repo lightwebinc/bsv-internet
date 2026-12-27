@@ -542,11 +542,11 @@ listed next.
 
 | Item | Source |
 |---|---|
-| A site with several gateways delivers topic traffic more than once | document F, section 16 |
-| Topic traffic does not cross a border; nothing is translated between clashing prefixes | document F, section 16 |
-| A shared gateway's per-network bounds have not been measured against a tenant that exceeds them | document F, section 16 |
-| Routers that do not re-run policy need a soft clear after each export | document F, section 16 |
-| A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes | document F, section 16 |
+| A site with several gateways delivers topic traffic more than once | document F, section 15 |
+| Topic traffic does not cross a border; nothing is translated between clashing prefixes | document F, section 15 |
+| A shared gateway's per-network bounds have not been measured against a tenant that exceeds them | document F, section 15 |
+| Routers that do not re-run policy need a soft clear after each export | document F, section 15 |
+| A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes | document F, section 15 |
 | IPv4 inside: valid in a record, carried nowhere | document E, section 13 |
 | Datagrams for the link: not built; a link is a TCP stream | document E, section 13 |
 | Padding of sealed bodies: sizes are visible, and how much to pad is not settled | document E, section 13 |
