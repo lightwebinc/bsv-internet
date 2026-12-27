@@ -1,0 +1,89 @@
+{
+ "layout": "keymap",
+ "title": "Transit record",
+ "spec": "document F 3.10",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; envelope kind 6, signed by its station",
+ "desc": "The eleven keys of a transit record: magic, topic, station, locators, relations, terms, AS number, evidence kind, evidence, expiry and sequence.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gws 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "topic",
+   "type": "bytes 32",
+   "rule": "the transit operator's own topic",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "station",
+   "type": "bytes 33",
+   "rule": "the station's key",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "locators",
+   "type": "list, 1 to 16",
+   "rule": "where the station is reached; no via key",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "relations",
+   "type": "list, 1 to 8",
+   "rule": "1 customer (carries a neighbor's traffic onward, for pay), 2 peer",
+   "kind": "route"
+  },
+  {
+   "key": 5,
+   "name": "terms",
+   "type": "map",
+   "rule": "admission terms and a channel endpoint",
+   "kind": "data"
+  },
+  {
+   "key": 6,
+   "name": "AS number",
+   "type": "uint 32 bits",
+   "rule": "",
+   "kind": "id",
+   "optional": true
+  },
+  {
+   "key": 7,
+   "name": "evidence kind",
+   "type": "uint",
+   "rule": "with an AS number only, and then required: 2 or 3",
+   "kind": "proof",
+   "optional": true
+  },
+  {
+   "key": 8,
+   "name": "evidence",
+   "type": "bytes 1 to 4,096",
+   "rule": "with an AS number only",
+   "kind": "proof",
+   "optional": true
+  },
+  {
+   "key": 9,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds",
+   "kind": "len"
+  },
+  {
+   "key": 10,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more",
+   "kind": "len"
+  }
+ ]
+}

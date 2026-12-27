@@ -1,0 +1,96 @@
+{
+ "layout": "keymap",
+ "title": "Member grant",
+ "spec": "document F 3.2",
+ "encoding": "deterministic CBOR map, unsigned integer keys; any other encoding of the same value is refused; envelope kind 2, signed by the owner",
+ "desc": "The twelve keys of a member grant: magic, network, member, prefixes, role, evidence kind, evidence, AS number, expiry, sequence, site and the Internet mark.",
+ "fields": [
+  {
+   "key": 0,
+   "name": "magic",
+   "type": "bytes 4",
+   "rule": "gwg 0x01",
+   "kind": "fixed"
+  },
+  {
+   "key": 1,
+   "name": "network",
+   "type": "bytes 32",
+   "rule": "the data topic's TopicID",
+   "kind": "id"
+  },
+  {
+   "key": 2,
+   "name": "member",
+   "type": "bytes 33",
+   "rule": "the key the grant is given to",
+   "kind": "id"
+  },
+  {
+   "key": 3,
+   "name": "prefixes",
+   "type": "list, 1 to 64",
+   "rule": "each with a maximum length. Never a default route; never shorter than /16 (IPv6) or /8 (IPv4)",
+   "kind": "route"
+  },
+  {
+   "key": 4,
+   "name": "role",
+   "type": "uint, 1 byte",
+   "rule": "1 gateway, 2 border gateway",
+   "kind": "route"
+  },
+  {
+   "key": 5,
+   "name": "evidence kind",
+   "type": "uint, 1 byte",
+   "rule": "1 the owner's grant; 2 a binding and its RSC; 3 origin validation",
+   "kind": "proof"
+  },
+  {
+   "key": 6,
+   "name": "evidence",
+   "type": "bytes 0 to 4,096",
+   "rule": "empty for kind 1",
+   "kind": "proof"
+  },
+  {
+   "key": 7,
+   "name": "AS number",
+   "type": "uint 32 bits",
+   "rule": "the gateway's AS number at its site router",
+   "kind": "id",
+   "optional": true
+  },
+  {
+   "key": 8,
+   "name": "expiry",
+   "type": "uint",
+   "rule": "Unix seconds",
+   "kind": "len"
+  },
+  {
+   "key": 9,
+   "name": "sequence",
+   "type": "uint",
+   "rule": "1 or more; a higher one replaces, a lower one is refused",
+   "kind": "len"
+  },
+  {
+   "key": 10,
+   "name": "site",
+   "type": "bytes 1 to 32",
+   "rule": "gateways whose grants name the same site are one site",
+   "kind": "id",
+   "optional": true
+  },
+  {
+   "key": 11,
+   "name": "Internet mark",
+   "type": "uint",
+   "rule": "1: the member's gateway is an Internet border",
+   "kind": "route",
+   "optional": true
+  }
+ ]
+}
