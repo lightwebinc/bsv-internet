@@ -259,6 +259,49 @@ is 1 to 1 MiB plus 64 KiB plus 1. A length outside that ends the stream.
 | 5 | "show me your certificates again": no object; answered once on a stream |
 | 0, 6 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
 
+**Certificates on a link (kinds 4 and 5).** A link end MAY be set to
+deliver a packet only when its source is a certified address of the peer's
+(document C). Such an end keeps, for each stream, the set of addresses the
+peer has proved on that stream; a new stream starts with an empty set. It
+handles a kind 4 frame as follows and MUST stop at the first failure. A
+certificate that fails costs the peer that address only: the stream and
+every other frame go on.
+
+| Step | Check | Counted as |
+|---|---|---|
+| 1 | this end asks for certified sources; an end that does not skips the frame | `skipped` |
+| 2 | the peer's first offer on this stream has verified (section 4.1); a certificate that comes before it is not looked at | `certificates_early` |
+| 3 | fewer than 16 certificates have been checked on this stream, and this one is at most 16 KiB | `certificates_refused` |
+| 4 | it parses as a certificate (document C section 3.4) | `certificates_refused` |
+| 5 | the address it gives (document C section 3.5) is inside the network's inner prefix, when the end is set with one | `certificates_refused` |
+| 6 | it passes every check of document C section 4 for that address under the peer's identity key, the key the offer proved, against the end's header source | `certificates_refused` |
+
+A certificate that passes adds its address to the stream's set
+(`certificates_taken`). The effect is on delivery only, after a batch has
+opened and parsed (section 7.1 step 10), packet by packet; a packet that
+fails is dropped alone and the rest of the batch is delivered:
+
+| Check on each packet | Dropped as |
+|---|---|
+| it is IPv6 | `not_ipv6` |
+| its source is inside the network's inner prefix, when the end is set with one | `outside_prefix` |
+| at an end that asks for certified sources: its source is in the stream's set | `forged_source` |
+
+A certificate proves the interface identifier under the peer's key, never
+the prefix: the prefix is the grant's to give.
+
+An end shows its own certificates, at most 16, after its first offer on
+every stream. An end that passed over a certificate at step 2 sends one
+kind 5 frame once it has taken the peer's offer, at most once a stream.
+The peer answers a kind 5 frame by showing its certificates again, once a
+stream and only after it has shown them a first time.
+
+In the first implementation the link end alone takes certificates. The
+site gateway of section 6 does not ask for certified sources: it skips
+kind 4 frames and judges a source by grants (section 6.2 step 5).
+Certificate frames are not carried across a transit station
+(section 3.10).
+
 ### 3.8 The static file
 
 The owner's signed list of member grants and route records for one
@@ -379,20 +422,33 @@ links. Certificate frames do not cross.
 | 109 | 1 | frame kind | 1 a sheet, 2 a carrier, 3 "send me this sheet" |
 | 110 | n | object | 1 or more bytes; exactly 32 for kind 3 |
 
-**At a station**, after the hop link's carrier passes as any link batch:
+**At a station**, after the hop link's carrier passes as any link batch.
+A station MUST check in this order and stop at the first failure:
 
-| Check | Refused as |
-|---|---|
-| the body parses | `transit_refused_malformed` |
-| the station is not the origin, the destination or the previous key | `transit_refused_loop` |
-| a frame from the origin itself names the origin as previous | `transit_refused_malformed` |
-| the hop limit is above 1 | `transit_refused_hops` |
-| a sheet checks from headers; it is held once, by txid, under the neighbor that brought it | `transit_refused_origin` |
-| a carrier's publisher is the origin; its signature and stamp verify on a sheet that neighbor showed, against a record of stamps used apart from the hop links' | `transit_refused_origin`, `_sheet`, `_duplicate`, `_double_use` |
-| a neighbor is up toward the destination, and it is not the one the frame came from, the previous key or the origin | `transit_refused_no_path`, `transit_refused_loop` |
-| a paying station: the channel gate admits the neighbor it came from and the one it goes to, and the meter has room (document D) | `transit_refused_unfunded`, `_slow`, `_unmetered` |
-| the carrier's network is allowed for both neighbors | `transit_refused_network` |
-| the queues have room | `transit_queue_full` |
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | a paying station: the channel gate admits the neighbor the frame came from (document D section 6) | `transit_refused_unfunded`, `transit_refused_slow` |
+| 2 | the queue from that neighbor has room | `transit_queue_full` |
+| 3 | the body parses | `transit_refused_malformed` |
+| 4 | the station is not the origin, the destination or the previous key | `transit_refused_loop` |
+| 5 | a frame from the origin itself names the origin as previous | `transit_refused_malformed` |
+| 6 | the hop limit is above 1 | `transit_refused_hops` |
+| 7 | a neighbor is up toward the destination, and it is not the one the frame came from, the previous key or the origin | `transit_refused_no_path`, `transit_refused_loop` |
+| 8 | a paying station: the gate admits that next neighbor | `transit_refused_unfunded`, `transit_refused_slow` |
+| 9 | a sheet (kind 1) checks from headers; it is held once, by txid, under the neighbor that brought it, and is not sent on by itself | `transit_refused_origin` |
+| 10 | a carrier (kind 2) parses and its record's publisher is the origin | `transit_refused_origin` |
+| 11 | a paying station: the carrier's network is allowed for both neighbors | `transit_refused_network` |
+| 12 | that neighbor has shown the carrier's sheet | `transit_refused_sheet` |
+| 13 | the carrier's signature and stamp verify on that sheet, against a record of stamps used apart from the hop links' | `transit_refused_origin`, `transit_refused_duplicate`, `transit_refused_double_use` |
+| 14 | a paying station: the meter can count the two links, in and out (2,048 links in the first implementation) | `transit_refused_unmetered` |
+| 15 | the queue to the next neighbor has room | `transit_queue_full` |
+
+Step 8 comes before the origin's stamp is used at step 13, so a frame
+refused for the next neighbor's channel can be sent again. A frame refused
+at step 14 has used its stamp. A held sheet goes on ahead of the first
+carrier of a stream that verifies on it. A frame of kind 3 passes steps 1
+to 8 and 15 and is not metered. The conditions behind `unfunded` and
+`slow` are in document D section 6.
 
 The station sends it on in a hop carrier of its own, the hop limit one
 less and the neighbor it came from as previous. It checks stamps and
@@ -493,14 +549,21 @@ Checked in this order; the first failure drops it under its own counter.
 | 7 | the forwarding table gives it a path (below) | `out_local`, `out_no_path`, `out_no_route` |
 | 8 | the path's queue has room | `out_queue_full` |
 
-| The destination | Goes |
-|---|---|
-| a group | to the topic |
-| inside a live route of this gateway or of a gateway of its site | nowhere: the site carries its own |
-| inside a live route of another site, a gateway of it up | to that gateway, sealed, on its link |
-| inside a live route, no gateway of it up, or a route that has ended | nowhere (`out_no_path`) |
-| inside no route, inside a member's grant | nowhere |
-| inside no route and no grant | to the topic |
+| Row | The destination | Goes | Counted as |
+|---|---|---|---|
+| 1 | a group | to the topic | sent, or `out_no_route` at a gateway with no topic to send on |
+| 2 | inside a live route of this gateway or of a gateway of its site | nowhere: the site carries its own | `out_local` |
+| 3 | inside a live route of another site, a gateway of it up | to that gateway, sealed, on its link | sent |
+| 4 | inside a live route, no gateway of it up, or inside a route that has ended | nowhere | `out_no_path` |
+| 5 | inside no route, inside a grant of this gateway's | nowhere: the site carries its own | `out_local` |
+| 6 | inside no route, inside another member's grant, or inside the declared space and no grant | nowhere | `out_no_path` |
+| 7 | outside the network (section 6.5), an Internet border's default route live | to that border, as row 3 or row 4 | sent, or `out_no_path` |
+| 8 | anything else | to the topic | sent, or `out_no_route` at a gateway with no topic to send on |
+
+So `out_local` is rows 2 and 5, and `out_no_route` is rows 1 and 8 at a
+gateway that has no topic to send on. A gateway MUST NOT send a packet of
+rows 4 and 6 to the topic: what the static file names is never sent where
+every member of the topic can read it.
 
 The longest prefix with a live route decides. A route lives no longer than
 the table, its own expiry, or the grant that covers it.
