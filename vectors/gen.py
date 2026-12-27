@@ -356,6 +356,221 @@ def channel_files():
 
 
 
+# ------------------------------------------ document D: leaves, trees, summaries
+
+def usage_files():
+    def refusals(fn, cases):
+        out = []
+        for name, doc, *a in cases:
+            try:
+                fn(doc, *a)
+            except B.Refused as e:
+                out.append({"name": name, "document": doc.decode(), "refused_as": e.args[0]})
+                continue
+            raise SystemExit("not refused: " + name)
+        return out
+
+    def described(raw, schema):
+        l = B.read_leaf(raw, schema)
+        d, c = B.leaf_primary(l)
+        return {"leaf": raw.decode(), "key": B.leaf_key(l).decode(), "key_hash": H(B.sha256(B.leaf_key(l))),
+                "leaf_hash": H(B.sha256(raw)), "subject": B.leaf_subject(l), "primary_delta": d,
+                "primary_cumulative": c, "dims": B.leaf_dims(l)}
+
+    # flow5-v1
+    def flow(i, **over):
+        l = {"schema": "flow5-v1", "link": "link-a", "src": "2001:db8:a::%x" % (i + 1), "dst": "2001:db8:b::1",
+             "sport": 40000 + i, "dport": 443, "proto": 6, "first_seen": 1798761600 + i, "last_seen": 1798761660 + i,
+             "bytes_ab": 1000 * (i + 1), "bytes_ab_cumulative": 5000 * (i + 1), "bytes_ba": 200 * (i + 1),
+             "bytes_ba_cumulative": 900 * (i + 1), "packets_ab": 10 + i, "packets_ab_cumulative": 50 + i,
+             "packets_ba": 2 + i, "packets_ba_cumulative": 9 + i}
+        l.update(over)
+        return {k: v for k, v in l.items() if v is not None}
+    flows = [B.canon(flow(i)) for i in range(4)] + [B.canon(flow(4, src="::ffff:192.0.2.1", proto=17))]
+    f_order, f_root = B.usage_tree(flows, "flow5-v1")
+    f_hashes = [B.sha256(b) for b in f_order]
+    f_usage = B.usage_root({"egress": f_root})
+    proof = B.canon({"count": 5, "direction": "egress", "index": 2, "leaf": B.uncanon(f_order[2]), "others": {},
+                     "path": [H(x) for x in B.audit_path(f_hashes, 2)]})
+    B.read_usage_proof(proof, f_usage, "flow5-v1")
+    p = B.uncanon(proof)
+    both = B.usage_root({"egress": f_root, "ingress": B.EMPTY_ROOT})
+    proof_two = B.canon(dict(p, others={"ingress": H(B.EMPTY_ROOT)}))
+    B.read_usage_proof(proof_two, both, "flow5-v1")
+    f0 = flow(0)
+    write("d-usage-flow5.json", {
+        "document": "Payment Channel for Metered Service, sections 3.7 and 3.8, leaf schema flow5-v1",
+        "leaves": [described(b, "flow5-v1") for b in flows],
+        "tree": {"direction": "egress", "order": [b.decode() for b in f_order], "leaf_hashes": [H(x) for x in f_hashes],
+                 "root": H(f_root)},
+        "empty_tree_root": H(B.EMPTY_ROOT),
+        "usage_root": {"egress_only": H(f_usage), "egress_and_empty_ingress": H(both)},
+        "proof": {"document": proof.decode(), "usage_root": H(f_usage)},
+        "proof_two_directions": {"document": proof_two.decode(), "usage_root": H(both)},
+        "leaf_refused": refusals(B.read_leaf, [
+            ("an IPv4 source not written as mapped", B.canon(flow(0, src="192.0.2.1")), "flow5-v1"),
+            ("a source not in RFC 5952 form", B.canon(flow(0, src="2001:db8:a:0::1")), "flow5-v1"),
+            ("a mapped address in hexadecimal", B.canon(flow(0, src="::ffff:c000:201")), "flow5-v1"),
+            ("a delta above its cumulative", B.canon(flow(0, bytes_ab=5001)), "flow5-v1"),
+            ("first_seen after last_seen", B.canon(flow(0, first_seen=f0["last_seen"] + 1)), "flow5-v1"),
+            ("a port of 65536", B.canon(flow(0, dport=65536)), "flow5-v1"),
+            ("a link with a space", B.canon(flow(0, link="link a")), "flow5-v1"),
+            ("the two ways together overflow", B.canon(flow(0, bytes_ab_cumulative=2**64 - 1)), "flow5-v1"),
+            ("an unknown member", B.canon(flow(0, note="x")), "flow5-v1"),
+            ("a member missing", B.canon(flow(0, packets_ba=None)), "flow5-v1"),
+            ("another schema than the contract's", flows[0], "gateway-v1"),
+            ("members not sorted", b'{"schema":"flow5-v1",' + flows[0][1:].replace(b',"schema":"flow5-v1"', b""), "flow5-v1"),
+        ]),
+        "tree_refused": [{"name": "two leaves with one key",
+                          "leaves": [flows[0].decode(), B.canon(flow(0, bytes_ab=1)).decode()], "refused_as": "tree"}],
+        "proof_refused": refusals(B.read_usage_proof, [
+            ("an index at the count", B.canon(dict(p, index=5)), f_usage, "flow5-v1"),
+            ("a path one short", B.canon(dict(p, path=p["path"][:-1])), f_usage, "flow5-v1"),
+            ("another index", B.canon(dict(p, index=3)), f_usage, "flow5-v1"),
+            ("a direction the leaf is not in", B.canon(dict(p, direction="ingress")), f_usage, "flow5-v1"),
+            ("the other direction left out", proof, both, "flow5-v1"),
+        ]),
+    })
+    try:
+        B.usage_tree([flows[0], B.canon(flow(0, bytes_ab=1))], "flow5-v1")
+        raise SystemExit("not refused: duplicate key")
+    except B.Refused:
+        pass
+
+    # gateway-v1, with a contract, a METER_SUMMARY and a committed summary
+    pay_priv, payee_priv = key("usage payer"), key("usage payee")
+    payer, payee = B.pub_of(pay_priv), B.pub_of(payee_priv)
+    cid = H(fixed("usage channel", 32))
+    ref = H(B.sha256(B.canon({"example": "not a price"})))
+    contract = {
+        "version": 4, "channel_id": cid,
+        "arrangement": {"mode": "sovereign", "discipline": "prepay", "metered_directions": ["egress"],
+                        "billed_directions": ["egress"], "leaf_schema": "gateway-v1", "subjects": [H(payer)]},
+        "parties": {"payer": {"identity_key": H(payer), "role": "peer"},
+                    "payee": {"identity_key": H(payee), "role": "peer"}},
+        "pricing": {"rate_schedule_ref": ref, "minimum_settlement_sat": 100, "rounding": "ceil"},
+        "settlement": {"interval_sec": 600, "interval_jitter_pct": 0, "lookahead_periods": 1,
+                       "max_unsettled_periods": 3, "confirmation_depth": 1, "reconciliation_tolerance_bp": 100,
+                       "amount_threshold_sat": 0, "units_threshold": 0, "prepay_cap_sat": 1000},
+        "enforcement": {"lapse_action": "throttle", "delinquency_action": "suspend", "dispute_window_sec": 3600,
+                        "stale_windows": 2},
+        "segments": [], "effective_from": "2027-01-01T00:00:00Z", "expires_at": "2027-02-01T00:00:00Z",
+    }
+    c_raw = B.canon(contract)
+    B.read_contract(c_raw)
+    start, end = "2027-01-01T00:10:00Z", "2027-01-01T00:20:00Z"   # period 2
+    policy = H(fixed("usage policy", 32))
+
+    def gw(dst_class, n, **over):
+        l = {"schema": "gateway-v1", "publisher": H(payer), "topic": NETWORK_NAME, "dst_class": dst_class,
+             "policy": policy, "period_start": start, "period_end": end, "batches": n, "batches_cumulative": 3 * n,
+             "bytes": 1200 * n, "bytes_cumulative": 4000 * n, "packets": 2 * n, "packets_cumulative": 7 * n}
+        l.update(over)
+        return {k: v for k, v in l.items() if v is not None}
+    gws = [B.canon(gw("ipv6_unicast", 5)), B.canon(gw("ipv6_multicast", 2)), B.canon(gw("2001:db8:b::/48", 1))]
+    g_order, g_root = B.usage_tree(gws, "gateway-v1")
+    g_leaves = [B.uncanon(b) for b in g_order]
+    delta = sum(B.leaf_primary(l)[0] for l in g_leaves)
+    cum = sum(B.leaf_primary(l)[1] for l in g_leaves)
+
+    def meter(**over):
+        m = {"channel_id": cid, "leaf_schema": "gateway-v1", "seq": 2, "period_start": start, "period_end": end,
+             "leaves": g_leaves,
+             "directions": {"egress": {"leaf_count": 3, "leaf_root": H(g_root), "units_delta": delta, "units_cumulative": cum}}}
+        m.update(over)
+        return B.canon(m)
+    m_raw = meter()
+    B.read_meter_summary(m_raw, contract)
+    m_off = meter(off_channel=[{"period": 1, "subject": H(payer)}, {"period": 2, "subject": H(payer)}])
+    B.read_meter_summary(m_off, contract)
+    # the payee counted a little less on one key: the lower settles
+    low = B.uncanon(gws[1])
+    low.update(bytes=2390, bytes_cumulative=7990)
+    q_order, q_root = B.usage_tree([gws[0], B.canon(low), gws[2]], "gateway-v1")
+    q_leaves = [B.uncanon(b) for b in q_order]
+    q_raw = meter(leaves=q_leaves, directions={"egress": {
+        "leaf_count": 3, "leaf_root": H(q_root), "units_delta": delta - 10, "units_cumulative": cum - 10}})
+    B.read_meter_summary(q_raw, contract)
+    by_key = {B.leaf_key(l): l for l in q_leaves}
+    rec = [B.canon(B.settle_leaf(l, by_key[B.leaf_key(l)], {}, (start, end))) for l in g_leaves]
+    r_order, r_root = B.usage_tree(rec, "gateway-v1")
+    r_leaves = [B.uncanon(b) for b in r_order]
+    r_delta = sum(B.leaf_primary(l)[0] for l in r_leaves)
+    r_cum = sum(B.leaf_primary(l)[1] for l in r_leaves)
+    dims = {}
+    for l in r_leaves:
+        for k, v in B.leaf_dims(l).items():
+            dims[k] = dims.get(k, 0) + v
+
+    def summ(**over):
+        s = {"channel_id": cid, "leaf_schema": "gateway-v1", "seq": 2, "period_start": start, "period_end": end,
+             "rate_schedule_ref": ref, "segment_base": {"sat": 0, "units": {}},
+             "directions": {"egress": {"dims": dims, "leaf_count": 3, "leaf_root": H(r_root), "units_delta": r_delta,
+                                       "units_cumulative": r_cum}}}
+        s.update(over)
+        return B.canon(s)
+    s_raw = summ()
+    s = B.read_summary(s_raw)
+    eg = B.uncanon(s_raw)["directions"]["egress"]
+    empty = summ(directions={"egress": {"dims": {}, "leaf_count": 0, "leaf_root": H(B.EMPTY_ROOT), "units_delta": 0,
+                                        "units_cumulative": 0}}, seq=1, period_start="2027-01-01T00:00:00Z",
+                 period_end="2027-01-01T00:10:00Z")
+    e = B.read_summary(empty)
+    write("d-usage-gateway.json", {
+        "document": "Payment Channel for Metered Service, sections 3.7 to 3.10, leaf schema gateway-v1",
+        "keys": {"payer": {"private": "%064x" % pay_priv, "public": H(payer)},
+                 "payee": {"private": "%064x" % payee_priv, "public": H(payee)}},
+        "contract": {"document": c_raw.decode(), "hash": H(B.sha256(c_raw))},
+        "period": {"n": 2, "start": start, "end": end},
+        "leaves": [described(b, "gateway-v1") for b in gws],
+        "tree": {"direction": "egress", "order": [b.decode() for b in g_order],
+                 "leaf_hashes": [H(B.sha256(b)) for b in g_order], "root": H(g_root)},
+        "meter_summary": {"payer": m_raw.decode(), "payee": q_raw.decode(), "payee_with_off_channel": m_off.decode(),
+                          "payer_usage_root": H(B.usage_root({"egress": g_root}))},
+        "reconciled": {"note": "period 2, nothing settled before: each unit settles at the lower cumulative, "
+                               "and its delta is the rise from the settled cumulative (here 0)",
+                       "order": [b.decode() for b in r_order], "leaf_hashes": [H(B.sha256(b)) for b in r_order],
+                       "root": H(r_root)},
+        "summary": {"document": s_raw.decode(), "hash": H(s["hash"]), "usage_root": H(s["usage_root"]),
+                    "note": "the summary both sides compute for period 2 from the two METER_SUMMARY documents "
+                            "above, period 1 having settled nothing",
+                    "payload": H(B.mch_payload(B.sha256(c_raw), 2, s["usage_root"], s["hash"]))},
+        "summary_empty": {"document": empty.decode(), "hash": H(e["hash"]), "usage_root": H(e["usage_root"])},
+        "leaf_refused": refusals(B.read_leaf, [
+            ("period_end not after period_start", B.canon(gw("ipv6_unicast", 5, period_end=start)), "gateway-v1"),
+            ("a time with a zone offset", B.canon(gw("ipv6_unicast", 5, period_end="2027-01-01T00:20:00+00:00")), "gateway-v1"),
+            ("a prefix with host bits", B.canon(gw("2001:db8:b::1/48", 1)), "gateway-v1"),
+            ("an unknown class", B.canon(gw("ipv6_anycast", 1)), "gateway-v1"),
+            ("a publisher that is not a key", B.canon(gw("ipv6_unicast", 5, publisher="02" + "ff" * 32)), "gateway-v1"),
+            ("a policy in upper case", B.canon(gw("ipv6_unicast", 5, policy=policy.upper())), "gateway-v1"),
+            ("a topic with a control character", B.canon(gw("ipv6_unicast", 5, topic="tm_a\tb")), "gateway-v1"),
+            ("a delta above its cumulative", B.canon(gw("ipv6_unicast", 5, packets=36)), "gateway-v1"),
+        ]),
+        "summary_refused": refusals(B.read_summary, [
+            ("seq 0", summ(seq=0)),
+            ("units_delta above units_cumulative", summ(directions={"egress": dict(eg, units_delta=r_cum + 1)})),
+            ("leaves counted with the empty root", summ(directions={"egress": dict(eg, leaf_root=H(B.EMPTY_ROOT))})),
+            ("no leaves with a root that is not the empty one", summ(directions={"egress": dict(eg, leaf_count=0)})),
+            ("a dimension of another direction", summ(directions={"egress": dict(eg, dims={"ingress.bytes": 1})})),
+            ("a dimension with class all", summ(directions={"egress": dict(eg, dims={"egress.bytes.all": 1})})),
+            ("a third direction", summ(directions={"egress": eg, "ingress": eg, "transit": eg})),
+            ("period_end before period_start", summ(period_end="2027-01-01T00:00:00Z")),
+            ("an unknown member", summ(note="x")),
+        ]),
+        "meter_summary_refused": refusals(B.read_meter_summary, [
+            ("seq 0", meter(seq=0), contract),
+            ("bounds of another period", meter(seq=3), contract),
+            ("a root that is not the leaves'", meter(leaves=g_leaves[:2]), contract),
+            ("a leaf of another subject", meter(leaves=[B.uncanon(B.canon(gw("ipv6_unicast", 5, publisher=H(payee))))],
+                                                 directions={"egress": {"leaf_count": 1, "leaf_root": H(B.EMPTY_ROOT),
+                                                             "units_delta": 0, "units_cumulative": 0}}), contract),
+            ("off_channel out of order", meter(off_channel=[{"period": 2, "subject": H(payer)}, {"period": 1, "subject": H(payer)}]), contract),
+            ("off_channel for a later period", meter(off_channel=[{"period": 3, "subject": H(payer)}]), contract),
+            ("off_channel empty", meter(off_channel=[]), contract),
+        ]),
+    })
+
+
 # ----------------------------------------------------------- document A
 
 HEIGHT, TIP = 100, 110
@@ -533,10 +748,69 @@ def postage_files():
         ],
     })
 
+    # document E section 3.10: that carrier crossing a transit station
+    st_priv, st_ot, e_priv = key("station"), key("station one-time"), key("b one-time for the station")
+    st = B.pub_of(st_priv)
+    transit_name = "tm_example_transit"
+    transit = B.sha256(transit_name.encode())
+    bodies = {
+        "sheet": B.hop_body(4, gw_b, a, gw_b, 1, 1, sheet_object(sheet_g)),
+        "carrier": B.hop_body(4, gw_b, a, gw_b, 1, 2, car_g),
+        "send_me_this_sheet": B.hop_body(4, a, gw_b, a, 1, 3, id_g),
+    }
+    for x in bodies.values():
+        B.read_hop(x)
+    hb = bodies["carrier"]
+    k_hop, ref_hop = B.suite1_key(e_priv, B.pub_of(st_ot), gw_b, st, transit)
+    aad_hop = B.seal_aad(gw_b, transit, 5, 1, ref_hop)
+    sealed_hop = B.gcm_seal(k_hop, B.seal_nonce(3), aad_hop, hb)
+    rec_hop = B.batch_record(gw_b, transit, 3, sheet_key, 5, 1, ref_hop, sealed_hop, 1767225602000000)
+    car_hop = B.build_carrier(B.GATEWAY, GW_B, rec_hop, id_g, 1, lock_g, 500, sp_g)
+    st2 = B.pub_of(key("station two"))
+
+    def bad(name, x):
+        try:
+            B.read_hop(x)
+        except B.Refused as e:
+            return {"name": name, "body": H(x), "refused_as": e.args[0]}
+        raise SystemExit("not refused: " + name)
+    write("e-hop-carrier.json", {
+        "document": "IP over BEEF, section 3.10; the object carried is the carrier of e-offer-carrier.json",
+        "keys": {"gateway_b": KEYS["gateway_b"], "gateway_a": KEYS["gateway_a"],
+                 "station": {"private": "%064x" % st_priv, "public": H(st)},
+                 "station_one_time": {"private": "%064x" % st_ot, "public": H(B.pub_of(st_ot))},
+                 "b_one_time": {"private": "%064x" % e_priv, "public": H(B.pub_of(e_priv))},
+                 "station_two": {"public": H(st2)}},
+        "chain": {"blocks": [{"height": HEIGHT, "root": H(root)}], "tip": TIP},
+        "transit_topic": {"name": transit_name, "network": H(transit)},
+        "bodies": {k: {"bytes": H(v), "hop_limit": v[1], "origin": H(v[2:35]), "destination": H(v[35:68]),
+                       "previous": H(v[68:101]), "stream": 1, "frame_kind": v[109], "object": H(v[110:])}
+                   for k, v in bodies.items()},
+        "sent_on": {"note": "the carrier body as the station sends it to a second station, and as that one sends it",
+                    "by_station": H(B.hop_body(3, gw_b, a, gw_b, 1, 2, car_g)),
+                    "by_station_two": H(B.hop_body(2, gw_b, a, st, 1, 2, car_g))},
+        "hop_link": {"from": "gateway_b", "to": "station", "suite": 1, "seq": 3, "key": H(k_hop),
+                     "key_reference": H(ref_hop), "associated_data": H(aad_hop), "body": H(hb), "sealed": H(sealed_hop),
+                     "record": H(rec_hop), "sheet_txid": H(id_g[::-1]), "vout": 1, "sheet_object": H(sheet_object(sheet_g)),
+                     "carrier": H(car_hop), "carrier_txid": H(B.hash256(car_hop)[::-1]), "proof": H(proof(car_hop, sheet_g))},
+        "body_refused": [
+            bad("version 2", b"\x02" + hb[1:]),
+            bad("hop limit 0", hb[:1] + b"\x00" + hb[2:]),
+            bad("stream 0", hb[:101] + bytes(8) + hb[109:]),
+            bad("the origin is the destination", B.hop_body(4, gw_b, gw_b, gw_b, 1, 2, car_g)),
+            bad("frame kind 4", hb[:109] + b"\x04" + hb[110:]),
+            bad("a sheet asked for by 31 bytes", bodies["send_me_this_sheet"][:-1]),
+            bad("no object", hb[:110]),
+            bad("a previous key that is no point", hb[:68] + b"\x02" + b"\xff" * 32 + hb[101:]),
+        ],
+    })
+
+
 if __name__ == "__main__":
     offer_file()
     static_file()
     channel_files()
     postage_files()
+    usage_files()
     print("written: e-offer.json e-static-file.json d-contract-v4.json d-net-settlement.json "
-          "a-postage.json e-offer-carrier.json")
+          "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json")

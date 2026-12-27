@@ -1,0 +1,200 @@
+{
+  "document": "Payment Channel for Metered Service, sections 3.7 and 3.8, leaf schema flow5-v1",
+  "leaves": [
+    {
+      "leaf": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "key": "{\"dport\":443,\"dst\":\"2001:db8:b::1\",\"link\":\"link-a\",\"proto\":6,\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "key_hash": "b3fcb0b066926004fb7373d855fb819d4e850ee12187079bcf5210cf8690d682",
+      "leaf_hash": "acb5bc491f19f362d38eecd1ccc030677b6b340c22fbc73d090788cd05cd735e",
+      "subject": "link-a",
+      "primary_delta": 1200,
+      "primary_cumulative": 5900,
+      "dims": {
+        "egress.bytes": 5900,
+        "egress.packets": 59
+      }
+    },
+    {
+      "leaf": "{\"bytes_ab\":2000,\"bytes_ab_cumulative\":10000,\"bytes_ba\":400,\"bytes_ba_cumulative\":1800,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761601,\"last_seen\":1798761661,\"link\":\"link-a\",\"packets_ab\":11,\"packets_ab_cumulative\":51,\"packets_ba\":3,\"packets_ba_cumulative\":10,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40001,\"src\":\"2001:db8:a::2\"}",
+      "key": "{\"dport\":443,\"dst\":\"2001:db8:b::1\",\"link\":\"link-a\",\"proto\":6,\"sport\":40001,\"src\":\"2001:db8:a::2\"}",
+      "key_hash": "5e007ebcc4780c6a2819f6039a7605999642f8490805a7a51cb3473193f72e8f",
+      "leaf_hash": "7efb278582b7e4388238a0f99142e7fe40af2e14f616d48e19ea7653eeca8108",
+      "subject": "link-a",
+      "primary_delta": 2400,
+      "primary_cumulative": 11800,
+      "dims": {
+        "egress.bytes": 11800,
+        "egress.packets": 61
+      }
+    },
+    {
+      "leaf": "{\"bytes_ab\":3000,\"bytes_ab_cumulative\":15000,\"bytes_ba\":600,\"bytes_ba_cumulative\":2700,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761602,\"last_seen\":1798761662,\"link\":\"link-a\",\"packets_ab\":12,\"packets_ab_cumulative\":52,\"packets_ba\":4,\"packets_ba_cumulative\":11,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40002,\"src\":\"2001:db8:a::3\"}",
+      "key": "{\"dport\":443,\"dst\":\"2001:db8:b::1\",\"link\":\"link-a\",\"proto\":6,\"sport\":40002,\"src\":\"2001:db8:a::3\"}",
+      "key_hash": "164f12ae58819f2e56731abd2abb0348dd80bb45ff00f69042e0d3f72e3aab9d",
+      "leaf_hash": "71fa3531f76143657c0a0dc31c488ed611d6132e622114902b4e6378877a7d54",
+      "subject": "link-a",
+      "primary_delta": 3600,
+      "primary_cumulative": 17700,
+      "dims": {
+        "egress.bytes": 17700,
+        "egress.packets": 63
+      }
+    },
+    {
+      "leaf": "{\"bytes_ab\":4000,\"bytes_ab_cumulative\":20000,\"bytes_ba\":800,\"bytes_ba_cumulative\":3600,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761603,\"last_seen\":1798761663,\"link\":\"link-a\",\"packets_ab\":13,\"packets_ab_cumulative\":53,\"packets_ba\":5,\"packets_ba_cumulative\":12,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40003,\"src\":\"2001:db8:a::4\"}",
+      "key": "{\"dport\":443,\"dst\":\"2001:db8:b::1\",\"link\":\"link-a\",\"proto\":6,\"sport\":40003,\"src\":\"2001:db8:a::4\"}",
+      "key_hash": "c83e7237c14edc3f95d4a6332d26c7bd0cf22d67e967757214b40243dae76127",
+      "leaf_hash": "23abb7e1190824e4c63d2367c65aab3a9c7222ae9d8411658ffaeb4aef6241bd",
+      "subject": "link-a",
+      "primary_delta": 4800,
+      "primary_cumulative": 23600,
+      "dims": {
+        "egress.bytes": 23600,
+        "egress.packets": 65
+      }
+    },
+    {
+      "leaf": "{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"}",
+      "key": "{\"dport\":443,\"dst\":\"2001:db8:b::1\",\"link\":\"link-a\",\"proto\":17,\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"}",
+      "key_hash": "6b77e714717a2ecbed53e3db67f634870e3509a176a08947de87a31c83e49b64",
+      "leaf_hash": "915bf52fc9c03080cca34cdfd967d86f2c210855a5e610dd02a292690749de51",
+      "subject": "link-a",
+      "primary_delta": 6000,
+      "primary_cumulative": 29500,
+      "dims": {
+        "egress.bytes": 29500,
+        "egress.packets": 67
+      }
+    }
+  ],
+  "tree": {
+    "direction": "egress",
+    "order": [
+      "{\"bytes_ab\":3000,\"bytes_ab_cumulative\":15000,\"bytes_ba\":600,\"bytes_ba_cumulative\":2700,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761602,\"last_seen\":1798761662,\"link\":\"link-a\",\"packets_ab\":12,\"packets_ab_cumulative\":52,\"packets_ba\":4,\"packets_ba_cumulative\":11,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40002,\"src\":\"2001:db8:a::3\"}",
+      "{\"bytes_ab\":2000,\"bytes_ab_cumulative\":10000,\"bytes_ba\":400,\"bytes_ba_cumulative\":1800,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761601,\"last_seen\":1798761661,\"link\":\"link-a\",\"packets_ab\":11,\"packets_ab_cumulative\":51,\"packets_ba\":3,\"packets_ba_cumulative\":10,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40001,\"src\":\"2001:db8:a::2\"}",
+      "{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"}",
+      "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "{\"bytes_ab\":4000,\"bytes_ab_cumulative\":20000,\"bytes_ba\":800,\"bytes_ba_cumulative\":3600,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761603,\"last_seen\":1798761663,\"link\":\"link-a\",\"packets_ab\":13,\"packets_ab_cumulative\":53,\"packets_ba\":5,\"packets_ba_cumulative\":12,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40003,\"src\":\"2001:db8:a::4\"}"
+    ],
+    "leaf_hashes": [
+      "71fa3531f76143657c0a0dc31c488ed611d6132e622114902b4e6378877a7d54",
+      "7efb278582b7e4388238a0f99142e7fe40af2e14f616d48e19ea7653eeca8108",
+      "915bf52fc9c03080cca34cdfd967d86f2c210855a5e610dd02a292690749de51",
+      "acb5bc491f19f362d38eecd1ccc030677b6b340c22fbc73d090788cd05cd735e",
+      "23abb7e1190824e4c63d2367c65aab3a9c7222ae9d8411658ffaeb4aef6241bd"
+    ],
+    "root": "2ae4c30fbeb50acc5d598172c4f4d1246c0e486da158cf9ca765743d64cf796a"
+  },
+  "empty_tree_root": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "usage_root": {
+    "egress_only": "3cd3e52e40df787e01d7dc2e3ce1cecd5319c1bc645c681658d01fafaca365dc",
+    "egress_and_empty_ingress": "b2cc4e8af0a45b1184b79352bcdd1954cba9ccb01dcaeaed8486fb89f6e840ce"
+  },
+  "proof": {
+    "document": "{\"count\":5,\"direction\":\"egress\",\"index\":2,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+    "usage_root": "3cd3e52e40df787e01d7dc2e3ce1cecd5319c1bc645c681658d01fafaca365dc"
+  },
+  "proof_two_directions": {
+    "document": "{\"count\":5,\"direction\":\"egress\",\"index\":2,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{\"ingress\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+    "usage_root": "b2cc4e8af0a45b1184b79352bcdd1954cba9ccb01dcaeaed8486fb89f6e840ce"
+  },
+  "leaf_refused": [
+    {
+      "name": "an IPv4 source not written as mapped",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"192.0.2.1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a source not in RFC 5952 form",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a:0::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a mapped address in hexadecimal",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"::ffff:c000:201\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a delta above its cumulative",
+      "document": "{\"bytes_ab\":5001,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "units"
+    },
+    {
+      "name": "first_seen after last_seen",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761661,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a port of 65536",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":65536,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a link with a space",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "the two ways together overflow",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":18446744073709551615,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "units"
+    },
+    {
+      "name": "an unknown member",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"note\":\"x\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a member missing",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "another schema than the contract's",
+      "document": "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "schema"
+    },
+    {
+      "name": "members not sorted",
+      "document": "{\"schema\":\"flow5-v1\",\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+      "refused_as": "canonical"
+    }
+  ],
+  "tree_refused": [
+    {
+      "name": "two leaves with one key",
+      "leaves": [
+        "{\"bytes_ab\":1000,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}",
+        "{\"bytes_ab\":1,\"bytes_ab_cumulative\":5000,\"bytes_ba\":200,\"bytes_ba_cumulative\":900,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761600,\"last_seen\":1798761660,\"link\":\"link-a\",\"packets_ab\":10,\"packets_ab_cumulative\":50,\"packets_ba\":2,\"packets_ba_cumulative\":9,\"proto\":6,\"schema\":\"flow5-v1\",\"sport\":40000,\"src\":\"2001:db8:a::1\"}"
+      ],
+      "refused_as": "tree"
+    }
+  ],
+  "proof_refused": [
+    {
+      "name": "an index at the count",
+      "document": "{\"count\":5,\"direction\":\"egress\",\"index\":5,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+      "refused_as": "proof"
+    },
+    {
+      "name": "a path one short",
+      "document": "{\"count\":5,\"direction\":\"egress\",\"index\":2,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\"]}",
+      "refused_as": "proof"
+    },
+    {
+      "name": "another index",
+      "document": "{\"count\":5,\"direction\":\"egress\",\"index\":3,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+      "refused_as": "proof"
+    },
+    {
+      "name": "a direction the leaf is not in",
+      "document": "{\"count\":5,\"direction\":\"ingress\",\"index\":2,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+      "refused_as": "proof"
+    },
+    {
+      "name": "the other direction left out",
+      "document": "{\"count\":5,\"direction\":\"egress\",\"index\":2,\"leaf\":{\"bytes_ab\":5000,\"bytes_ab_cumulative\":25000,\"bytes_ba\":1000,\"bytes_ba_cumulative\":4500,\"dport\":443,\"dst\":\"2001:db8:b::1\",\"first_seen\":1798761604,\"last_seen\":1798761664,\"link\":\"link-a\",\"packets_ab\":14,\"packets_ab_cumulative\":54,\"packets_ba\":6,\"packets_ba_cumulative\":13,\"proto\":17,\"schema\":\"flow5-v1\",\"sport\":40004,\"src\":\"::ffff:192.0.2.1\"},\"others\":{},\"path\":[\"d9530f05cfeb134f7cc4b1c0fc945592efe565c662ccacca0057dae12aa7d903\",\"57a91979b81e1a0b88610125b06e4777158b1d8ade2166ea4da5434ec9d02d33\",\"f3807b0de8b687bb98ce97a4629fc2515a577bd7cd101068169525573efe2a58\"]}",
+      "refused_as": "proof"
+    }
+  ]
+}

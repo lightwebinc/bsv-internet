@@ -242,47 +242,170 @@ control messages are each at most 2,048 bytes of canonical JSON, depth 2,
 
 ### 3.7 Leaves
 
-A leaf is a flat canonical JSON object of at most 2,048 bytes. Its
-`schema` member MUST be the contract's. Every unit field `f` carries the
-period's delta and `f_cumulative`. A new field is a new schema id.
+A leaf is one counted thing in one period: a flat canonical JSON object
+(no member is an object or an array) of at most 2,048 bytes and at most 32
+members. Its `schema` member MUST be the contract's `leaf_schema`. Every
+member of its schema MUST be present and no other member MAY be: a new
+member is a new schema id. A reader MUST refuse a leaf that breaks any rule
+of this section.
 
-| Schema | Key fields | Units | Subject |
-|---|---|---|---|
-| `flow5-v1` | `dport`, `dst`, `link`, `proto`, `sport`, `src` | `bytes_ab`, `bytes_ba`, `packets_ab`, `packets_ba` | `link` |
-| `gateway-v1` | `dst_class`, `policy`, `publisher`, `topic` | `batches`, `bytes`, `packets` | `publisher` |
+Every unit `f` is carried twice: `f`, the count in this period (the
+delta), and `f_cumulative`, the count since the channel began. Both are
+unsigned 64-bit integers and `f` MUST NOT be above `f_cumulative`.
 
-Both schemas meter direction `egress`.
+Both schemas below meter direction `egress` only.
+
+**`flow5-v1`: one flow on one link.**
+
+| Member | Type | Rule |
+|---|---|---|
+| `schema` | string | `flow5-v1` |
+| `link` | string | key; the subject; 1 to 128 bytes of printable ASCII (0x21 to 0x7e) |
+| `src`, `dst` | string | key; an IPv6 address in RFC 5952 form, no zone; an IPv4 address is written mapped, as `::ffff:192.0.2.1` |
+| `sport`, `dport` | integer | key; 0 to 65,535 |
+| `proto` | integer | key; 0 to 255 |
+| `first_seen`, `last_seen` | integer | seconds since 1970-01-01T00:00:00Z; `first_seen` MUST NOT be after `last_seen` |
+| `bytes_ab`, `bytes_ab_cumulative` | integer | unit, `src` to `dst` |
+| `bytes_ba`, `bytes_ba_cumulative` | integer | unit, `dst` to `src` |
+| `packets_ab`, `packets_ab_cumulative` | integer | unit, `src` to `dst` |
+| `packets_ba`, `packets_ba_cumulative` | integer | unit, `dst` to `src` |
+
+The leaf carries no period of its own: the summary that holds it gives the
+period. `bytes_ab_cumulative` plus `bytes_ba_cumulative`, and the same sum
+for packets, MUST each fit 64 bits.
+
+**`gateway-v1`: what one publisher sent to one class of destination.**
+
+| Member | Type | Rule |
+|---|---|---|
+| `schema` | string | `gateway-v1` |
+| `publisher` | string | key; the subject; a compressed public key, 66 lowercase hex characters, a valid point |
+| `topic` | string | key; 1 to 64 bytes of UTF-8, no control character (below U+0020, U+007F to U+009F) |
+| `dst_class` | string | key; one of `ipv6_multicast`, `ipv6_unicast`, `ipv4_multicast`, `ipv4_unicast`, `unparsed`, or a prefix of at most 64 bytes in canonical form with no host bits set, as `2001:db8:b::/48` |
+| `policy` | string | key; 32 bytes of lowercase hex |
+| `period_start`, `period_end` | string | time (section 2); `period_start` MUST be before `period_end` |
+| `batches`, `batches_cumulative` | integer | unit |
+| `bytes`, `bytes_cumulative` | integer | unit |
+| `packets`, `packets_cumulative` | integer | unit |
+
+Four values are computed from a leaf:
+
+| Value | `flow5-v1` | `gateway-v1` |
+|---|---|---|
+| Leaf key | canonical JSON of the object `{dport, dst, link, proto, sport, src}` | canonical JSON of the object `{dst_class, policy, publisher, topic}` |
+| Leaf hash | SHA-256 of the leaf's canonical bytes | the same |
+| Primary unit | `bytes_ab` + `bytes_ba` (delta), the two cumulatives added (cumulative) | `bytes`, `bytes_cumulative` |
+| Dimensions (cumulative) | `egress.bytes` = both byte cumulatives added; `egress.packets` = both packet cumulatives added | `egress.batches`, `egress.bytes`, `egress.packets` = the three cumulatives |
+
+A dimension is named `<direction>.<field>` or
+`<direction>.<field>.<class>`: the direction is `egress` or `ingress`, the
+field is one of `bytes`, `packets`, `txs`, `batches`, and a class is 1 to
+32 characters of `a-z`, `0-9`, `_` and `-` starting with a letter. The
+class `all` is never written: it is the name without a class. A name is at
+most 64 bytes.
 
 ### 3.8 Trees and the usage root
 
+A tree holds the leaves of one direction in one period, all of one schema.
+
 | Step | Rule |
 |---|---|
-| Order | leaves sorted by SHA-256 of the leaf key's canonical JSON; two leaves with one key are refused |
-| Leaf node | SHA-256(`0x00` then SHA-256 of the leaf's canonical bytes) |
-| Interior node | SHA-256(`0x01` then left then right), RFC 6962 split |
+| Order | leaves sorted by SHA-256 of the leaf key, compared as bytes; a builder MUST refuse two leaves with one key |
+| Leaf node | SHA-256(`0x00` then the leaf hash) |
+| Interior node | SHA-256(`0x01` then left then right), split as RFC 6962 section 2.1 |
 | Empty tree | SHA-256 of the empty string |
-| Usage root | SHA-256(`0x02` then each metered direction's root, `egress` before `ingress`) |
+| Usage root | SHA-256(`0x02` then each metered direction's root, `egress` before `ingress`); one or two directions |
 | Bound | 65,536 leaves per tree |
 
-A disclosure proof is the leaf, its index, its direction's leaf count, its
-audit path and the other direction's root, checked as RFC 9162 section
-2.1.3.2 against the payload of a settlement mined to depth.
+So the tree is the RFC 6962 tree whose entries are the 32-byte leaf
+hashes, not the leaves' own bytes.
+
+A disclosure proof is canonical JSON of at most 6,144 bytes:
+
+| Member | Value |
+|---|---|
+| `leaf` | the leaf, as an object |
+| `direction` | the direction of the leaf's tree |
+| `index`, `count` | the leaf's place in the tree's order, and the tree's leaf count |
+| `path` | the audit path, an array of at most 16 hashes in hex, lowest first |
+| `others` | an object: the other metered direction's root in hex under its name, or empty when one direction is metered |
+
+A checker MUST refuse a proof unless: the leaf is a valid leaf of the
+contract's schema, in the direction the proof names; `index` is below
+`count`; the path has exactly the length RFC 9162 section 2.1.3.2 gives for
+that index and count; and the usage root computed from the tree root and
+`others` equals the usage root in the payload of a settlement mined to
+depth. Because a leaf must parse as its schema, an interior node cannot be
+offered as a leaf.
 
 ### 3.9 Usage summaries
 
-The usage summary (bound 64 KiB) carries `channel_id`, `seq`, the period's
-bounds, `leaf_schema`, `rate_schedule_ref`, `segment_base` and, per metered
-direction, `units_cumulative`, `units_delta`, `leaf_count`, `leaf_root` and
-`dims`. `METER_SUMMARY` is one party's own view of period n with up to
-1,024 leaves.
+Two documents summarize a period. `METER_SUMMARY` is one party's own count
+and carries its leaves. The usage summary is what both parties compute
+from the two `METER_SUMMARY` documents (section 4.3); it carries no leaves,
+and its hash is the `usage_summary_hash` of the payload (section 3.10).
+
+**`METER_SUMMARY`** (bound 1 MiB less 16 KiB):
+
+| Member | Type | Rule |
+|---|---|---|
+| `channel_id` | string | the contract's |
+| `leaf_schema` | string | the contract's |
+| `seq` | integer | the period number n, 1 or more |
+| `period_start`, `period_end` | string | MUST be period n's bounds: `effective_from` plus (n - 1) and n times `interval_sec` |
+| `leaves` | array | at most 1,024 leaf objects; a sender MUST write them in tree order, each metered direction in turn |
+| `directions` | object | one member per metered direction, named `egress` or `ingress` |
+| `off_channel` | array | optional, below |
+
+Each direction is an object of `leaf_count` (at most 1,024), `leaf_root`
+(the root of section 3.8 over its leaves, in hex), `units_delta` and
+`units_cumulative` (the sums of its leaves' primary unit; the delta MUST
+NOT be above the cumulative).
+
+A receiver MUST set a whole `METER_SUMMARY` aside, as if that party had
+sent none, when its channel, schema, `seq` or period bounds are not the
+ones above. Past that it judges each leaf: a leaf that is not a valid leaf
+of the schema, whose subject is not one of the contract's `subjects`,
+whose direction is not metered, or that carries a period other than the
+summary's, is set aside alone, and so are two leaves with one key (both).
+The receiver then builds the tree of each direction from the leaves that
+remain: when a root or a count differs from the declared one, that party's
+leaves still reconcile but no proof is drawn from its tree.
 
 A payee's `METER_SUMMARY` MAY carry `off_channel`: an array of
 `{period, subject}` pairs, sorted by period then subject, no pair twice,
-at most 1,024, for its own period and the 63 before it. A pair says the
-payee's source reported that subject off this channel for some of that
-period. The member is absent when empty. A payer applies each pair once:
-it caps its own count of the subject in that period at the rise of the
-payee's cumulatives for it. A mark can only lower what the payee is paid.
+at most 1,024, for its own period and the 63 before it; a subject is 1 to
+256 bytes. A pair says the payee's source reported that subject off this
+channel for some of that period. The member MUST be absent when empty. A
+payer applies each pair once: it caps its own count of the subject in that
+period at the rise of the payee's cumulatives for it. A mark can only
+lower what the payee is paid.
+
+**The usage summary** (bound 64 KiB):
+
+| Member | Type | Rule |
+|---|---|---|
+| `channel_id` | string | the contract's |
+| `leaf_schema` | string | the contract's |
+| `seq` | integer | the commitment sequence number, 1 to 2^32 - 1 |
+| `period_start`, `period_end` | string | the period's bounds; the end MUST NOT be before the start |
+| `rate_schedule_ref` | string | 32 bytes of hex: the schedule of the segment active at `period_start` |
+| `segment_base` | object | `sat` (integer) and `units` (an object of dimension name to integer, at most 512): the amount and the counts at which the active segment began; `{"sat":0,"units":{}}` in the first segment |
+| `directions` | object | one member per metered direction |
+
+Each direction is an object of:
+
+| Member | Value |
+|---|---|
+| `leaf_count`, `leaf_root` | the count and root of the period's reconciled tree (section 4.3); `leaf_count` is 0 exactly when `leaf_root` is the empty tree's root |
+| `units_delta` | the sum of the primary unit's delta over that tree's leaves |
+| `units_cumulative` | the sum of the primary unit's settled cumulative over every key ever settled on the channel in this direction, not only this period's |
+| `dims` | an object of at most 256 dimension names of this direction, each the sum of that dimension over every key ever settled |
+
+`units_delta` MUST NOT be above `units_cumulative`. A reader MUST refuse a
+summary that breaks a rule of these two tables, and MUST refuse one whose
+channel, schema, directions or `rate_schedule_ref` are not the contract's,
+or whose `period_start` is before `effective_from`.
 
 ### 3.10 The payload and the commitment token
 
@@ -374,8 +497,18 @@ settled_delta(n) = settled_cum(n) - settled_cum(n-1)
 ```
 
 The lower settles, never the average, on cumulatives so a lost report
-heals at the next. Each leaf key settles this way on its own. Both sides
-MUST compute the same reconciled summary, byte for byte.
+heals at the next. Each leaf key settles this way on its own, and each
+unit of the key on its own. Both sides MUST compute the same reconciled
+summary, byte for byte.
+
+The reconciled tree of a period holds one leaf for each key that both
+parties' `METER_SUMMARY` documents report; a key only one of them reports
+settles nothing in that period. The reconciled leaf is the payer's leaf
+with each unit's cumulative set to `settled_cum(n)` and its delta to
+`settled_delta(n)`. A `gateway-v1` leaf takes the period's bounds; a
+`flow5-v1` leaf takes the earlier `first_seen` and the later `last_seen`
+of the two. The usage summary of section 3.9 is then filled from that tree
+and from the settled cumulatives of every key.
 
 A period is flagged, and the lower still settles, when either holds for a
 metered direction or a priced dimension of it:
@@ -522,6 +655,19 @@ gate's state is published as a canonical JSON feed (version 1) that a
 gateway or transit station reads: per channel, per payer and per subject,
 the most restrictive across payers.
 
+A transit station of document E reads the feed for the one channel each
+neighbor pays it on, and asks it twice for every frame it carries: for the
+neighbor the frame came from and for the neighbor it goes to. Its three
+refusals map to the gate as follows.
+
+| Refused as | Condition |
+|---|---|
+| `transit_refused_unfunded` | the channel of either neighbor is `dropped` in the feed (a lapse with `lapse_action` `drop`, a delinquency that drops, or a closed channel), or the feed does not list it; a channel once refused this way stays refused while the feed is stale |
+| `transit_refused_slow` | the channel of either neighbor is `throttled`, or the station holds no fresh feed, and that neighbor's rate allowance (one allowance for both ways) is used up |
+| `transit_refused_unmetered` | both neighbors pass the gate, and the station's meter cannot open or hold the two links' counts for the frame; the frame is not carried free |
+
+A station MUST NOT carry a frame it has refused under any of the three.
+
 ## 7. Meters that feed a channel
 
 The meter is outside the channel.
@@ -595,9 +741,11 @@ after would orphan settlements on chain.
 
 This format is not frozen. Vectors from an independent generator exist for
 the version 4 contract, the net key, the net period, the payload, the token
-and the net transaction ([vectors.md](vectors.md)). Not yet in place:
-whole commitment, re-anchor and refund transaction vectors, leaves, trees
-and usage summaries.
+and the net transaction, and for leaves of both schemas, trees, usage
+roots, disclosure proofs, both parties' `METER_SUMMARY`, the reconciled
+leaves and the usage summary with its hash and payload
+([vectors.md](vectors.md)). Not yet in place: whole commitment, re-anchor
+and refund transaction vectors.
 
 ## 12. Open questions
 
@@ -609,9 +757,10 @@ and usage summaries.
 | Final periods after lost close notices | whether the close needs an acknowledged notice |
 | A payee with lagging headers | a floor on header freshness before a lapse |
 | Which local parameters become contract terms | spend window, safety blocks, grace, waits |
+| The totals and the order a `METER_SUMMARY` declares | the first implementation checks a peer's declared roots and counts, not its `units_delta`, `units_cumulative` or leaf order; whether a receiver must |
 
 ## References
 
-- RFC 2119, RFC 3339, RFC 6962, RFC 9162, RFC 9234
+- RFC 2119, RFC 3339, RFC 5952, RFC 6962, RFC 8174, RFC 9162, RFC 9234
 - BRC-42, BRC-43, BRC-48, BRC-95, BRC-103
 - Document E of this repository
