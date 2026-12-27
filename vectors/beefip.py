@@ -121,8 +121,8 @@ def sign_digest(priv, digest):
     return b"\x30" + bytes([len(body)]) + body
 
 
-def parse_der(sig):
-    """Strict DER, low S, 8 to 72 bytes."""
+def parse_der(sig, low_s=True):
+    """Strict DER, 8 to 72 bytes; a low S unless low_s is False."""
     if not 8 <= len(sig) <= 72 or sig[0] != 0x30 or sig[1] != len(sig) - 2:
         raise Refused("signature", "not strict DER")
     out, at = [], 2
@@ -138,13 +138,13 @@ def parse_der(sig):
     if at != len(sig):
         raise Refused("signature", "bytes after the signature")
     r, s = out
-    if not (1 <= r < N and 1 <= s <= N // 2):
+    if not (1 <= r < N and 1 <= s <= (N // 2 if low_s else N - 1)):
         raise Refused("signature", "out of range or high S")
     return r, s
 
 
-def verify_digest(pub, digest, sig):
-    r, s = parse_der(sig)
+def verify_digest(pub, digest, sig, low_s=True):
+    r, s = parse_der(sig, low_s)
     w = pow(s, -1, N)
     pt = _add(_mul(int.from_bytes(digest, "big") * w % N, G), _mul(r * w % N, parse_pub(pub)))
     if pt is None or pt[0] % N != r:
@@ -480,8 +480,11 @@ def envelope(kind, body, identity_priv):
     return cbor({0: GWF, 1: kind, 2: body, 3: pub_of(identity_priv), 4: sig})
 
 
+RECORD_DEPTH = 17   # a signed file or a record of document F: 16 levels below the outermost item
+
+
 def read_envelope(b, max_len=1 << 20):
-    m = uncbor(b, max_len=max_len)
+    m = uncbor(b, max_len=max_len, max_depth=RECORD_DEPTH)
     if not isinstance(m, dict) or set(m) != {0, 1, 2, 3, 4}:
         raise Refused("shape", "the envelope takes its five keys and no other")
     if m[0] != GWF or not isinstance(m[1], int) or not 1 <= m[1] <= 254:
@@ -619,7 +622,7 @@ def read_static_file(b, owner, network, now, min_sequence=0):
         raise Refused("signer", "not the network's owner")
     if env["kind"] != 1:
         raise Refused("kind", "not a table")
-    t = uncbor(env["body"], max_items=1024)
+    t = uncbor(env["body"], max_items=1024, max_depth=RECORD_DEPTH)
     if not isinstance(t, dict) or any(k >= 64 for k in t) or not set(range(7)) <= set(t) or t[0] != MAGIC[1]:
         raise Refused("field", "the table")
     _lists(t[5], t[6])
@@ -643,12 +646,19 @@ def read_static_file(b, owner, network, now, min_sequence=0):
         raise Refused("sequence", "below the highest taken")
     if any(g["evidence_kind"] == 1 and g["evidence"] for g in grants):
         raise Refused("field", "a grant of evidence kind 1 with evidence bytes")
-    for r in routes:
+    for r in routes:                                                           # step 13
+        covering = []
         for p in r["prefixes"]:
-            if not any(g["member"] == r["gateway"] and g["evidence_kind"] == 1 and g["site"] == r["site"] and
-                       any(p.version == gp.version and p.subnet_of(gp) and p.prefixlen <= mx
-                           for gp, mx in g["prefixes"]) for g in grants):
+            under = [g for g in grants if g["member"] == r["gateway"] and g["evidence_kind"] == 1 and
+                     any(p.version == gp.version and p.subnet_of(gp) and p.prefixlen <= mx for gp, mx in g["prefixes"])]
+            if not under:
                 raise Refused("authority", "a route outside its gateway's grant")
+            covering.append(under)
+        r["_covering"] = covering
+    for r in routes:                                                           # step 14
+        for under in r.pop("_covering"):
+            if not any(g["site"] == r["site"] for g in under):
+                raise Refused("site", "a route under another site than its grant's")
     return {"sequence": t[2], "issued": t[3], "expiry": t[4], "grants": grants, "routes": routes,
             "hash": sha256(env["body"])}
 
@@ -1140,3 +1150,515 @@ def derived_prefix(topic_id, subnet=None, root="fd00::/8", bits=40):
     top = int.from_bytes(topic_id, "big") >> (256 - bits)
     net = ((int(r.network_address) >> 80) | top).to_bytes(6, "big")
     return net if subnet is None else net + struct.pack(">H", subnet)
+
+
+# ------------------------------------------------- document A: Internet Postage
+
+CARRIER_LOCKTIME = 4102444800
+TOPIC_INTEREST = "topic interest"
+TI_TAG = b"ti\x02"
+ATOMIC = b"\x01\x01\x01\x01"
+MAX_PROOF = 1 << 20
+
+
+def stamp_lock(key, tag):
+    """Section 2: <key> OP_CHECKSIG <tag> OP_DROP."""
+    return push(key) + b"\xac" + push(tag) + b"\x75"
+
+
+def read_stamp_lock(s):
+    """(key, tag), or None when the script is not a stamp in canonical form."""
+    try:
+        ops = read_pushes(s)
+    except (Refused, IndexError, struct.error):
+        return None
+    if (len(ops) == 4 and isinstance(ops[0], bytes) and len(ops[0]) == 33 and ops[1] == 0xAC
+            and isinstance(ops[2], bytes) and ops[3] == 0x75 and s == stamp_lock(ops[0], ops[2])):
+        return ops[0], ops[2]
+    return None
+
+
+def record_lock(key, payload, sig):
+    """Section 3: <key> OP_CHECKSIG <payload> <signature> OP_2DROP."""
+    return push(key) + b"\xac" + push(payload) + push(sig) + b"\x6d"
+
+
+def read_record_lock(s):
+    """(key, payload, signature), or None when not a record in canonical form."""
+    try:
+        ops = read_pushes(s)
+    except (Refused, IndexError, struct.error):
+        return None
+    if (len(ops) == 5 and isinstance(ops[0], bytes) and len(ops[0]) == 33 and ops[1] == 0xAC
+            and isinstance(ops[2], bytes) and isinstance(ops[3], bytes) and ops[4] == 0x6D
+            and s == record_lock(ops[0], ops[2], ops[3])):
+        return ops[0], ops[2], ops[3]
+    return None
+
+
+def _bump_at(b, at):
+    """One BRC-74 path starting at b[at]: (height, levels, end)."""
+    height, at = read_varint(b, at)
+    tree = b[at]
+    at += 1
+    levels = []
+    for _ in range(tree):
+        n, at = read_varint(b, at)
+        level = {}
+        for _ in range(n):
+            off, at = read_varint(b, at)
+            flags = b[at]
+            at += 1
+            if flags & 1:
+                level[off] = None
+            else:
+                if at + 32 > len(b):
+                    raise IndexError
+                level[off] = b[at:at + 32]
+                at += 32
+        levels.append(level)
+    return height, levels, at
+
+
+def bump_bytes(height, levels):
+    """levels: a list of lists of (offset, flags, hash or None)."""
+    b = varint(height) + bytes([len(levels)])
+    for level in levels:
+        b += varint(len(level))
+        for off, flags, h in level:
+            b += varint(off) + bytes([flags]) + (h or b"")
+    return b
+
+
+def _tx_end(b, at):
+    start = at
+    at += 4
+    n, at = read_varint(b, at)
+    for _ in range(n):
+        ln, at = read_varint(b, at + 36)
+        at += ln + 4
+    n, at = read_varint(b, at)
+    for _ in range(n):
+        ln, at = read_varint(b, at + 8)
+        at += ln
+    at += 4
+    if at > len(b):
+        raise IndexError
+    return b[start:at], at
+
+
+def atomic_beef(subject_txid, bumps, txs):
+    """Atomic BEEF (BRC-95) around BEEF version 2 (BRC-96). txs: (raw, bump
+    index or None), parents first."""
+    b = ATOMIC + subject_txid + b"\x02\x00\xbe\xef" + varint(len(bumps)) + b"".join(bumps) + varint(len(txs))
+    for raw, idx in txs:
+        b += (b"\x00" if idx is None else b"\x01" + varint(idx)) + raw
+    return b
+
+
+def read_atomic_beef(b):
+    """(subject txid, [(height, levels)], [(raw tx, bump index or None)]).
+    Refuses REFUSED-DECODE."""
+    try:
+        if b[:4] != ATOMIC or len(b) < 40:
+            raise Refused("REFUSED-DECODE", "not Atomic BEEF")
+        subject, ver, at = b[4:36], b[36:40], 40
+        if ver not in (b"\x01\x00\xbe\xef", b"\x02\x00\xbe\xef"):
+            raise Refused("REFUSED-DECODE", "not BEEF")
+        n, at = read_varint(b, at)
+        bumps = []
+        for _ in range(n):
+            h, lv, at = _bump_at(b, at)
+            bumps.append((h, lv))
+        n, at = read_varint(b, at)
+        txs = []
+        for _ in range(n):
+            if ver[0] == 2:
+                fmt = b[at]
+                at += 1
+                idx = None
+                if fmt == 1:
+                    idx, at = read_varint(b, at)
+                elif fmt != 0:
+                    raise Refused("REFUSED-DECODE", "a transaction given by its id only")
+                raw, at = _tx_end(b, at)
+            else:
+                raw, at = _tx_end(b, at)
+                has = b[at]
+                at += 1
+                idx = None
+                if has == 1:
+                    idx, at = read_varint(b, at)
+                elif has != 0:
+                    raise Refused("REFUSED-DECODE", "BEEF")
+            if idx is not None and idx >= len(bumps):
+                raise Refused("REFUSED-DECODE", "a path index past the paths")
+            txs.append((raw, idx))
+        if at != len(b):
+            raise Refused("REFUSED-DECODE", "bytes after the BEEF")
+    except (IndexError, KeyError, struct.error):
+        raise Refused("REFUSED-DECODE", "cut short")
+    return subject, bumps, txs
+
+
+class Profile:
+    """What makes a stamp an application's (section 7)."""
+
+    def __init__(self, level, protocol, record_key_id, tag, classify, layout, identity_of,
+                 stamp_key_id, made_out=False, at_least=False, shape=None):
+        self.level, self.protocol, self.record_key_id, self.tag = level, protocol, record_key_id, tag
+        self.classify, self.layout, self.identity_of = classify, layout, identity_of
+        self.stamp_key_id = stamp_key_id      # payload -> key id text
+        self.made_out = made_out              # the profile's stamps are always made out to a door
+        self.at_least = at_least              # the older "at least" rule; informative vectors only
+        self.shape = shape                    # payload -> refuses a record of the profile in another version or length
+
+
+def _key_ok(b):
+    try:
+        parse_pub(b)
+    except Refused:
+        raise Refused("REFUSED-DECODE", "a key that is not a point on the curve")
+
+
+def _fixed_layout(magic, size, keys, extra=None):
+    def layout(p):
+        if len(p) != size or p[:4] != magic:
+            raise Refused("REFUSED-DECODE", "payload version or length")
+        for off in keys:
+            _key_ok(p[off:off + 33])
+        if extra:
+            extra(p)
+    return layout
+
+
+def _shape(magic, size):
+    def shape(p):
+        if p[:4] != magic or len(p) != size:
+            raise Refused("REFUSED-DECODE", "the profile's record in another version or length")
+    return shape
+
+
+INTEREST = Profile(2, TOPIC_INTEREST, "record", TI_TAG, lambda p: p[:3] == b"tir",
+                   _fixed_layout(b"tir\x01", 122, (36, 69)), lambda p: p[36:69],
+                   lambda p: p[102:118].hex(), made_out=True, shape=_shape(b"tir\x01", 122))
+HOST = Profile(2, TOPIC_INTEREST, "host", TI_TAG, lambda p: p[:3] == b"tih",
+               _fixed_layout(b"tih\x01", 89, (36,)), lambda p: p[36:69],
+               lambda p: p[69:85].hex(), shape=_shape(b"tih\x01", 89))
+OWNER_PROFILE = Profile(2, TOPIC_INTEREST, "owner", TI_TAG, lambda p: p[:3] == b"tio",
+                        _fixed_layout(b"tio\x01", 73, (40,)), lambda p: p[40:73], None, shape=_shape(b"tio\x01", 73))
+
+
+def _is_batch(p):
+    try:
+        m = uncbor(p)
+    except Refused:
+        return False
+    return isinstance(m, dict) and isinstance(m.get(0), bytes) and m[0][:3] == b"gwr"
+
+
+def _batch_layout(p):
+    try:
+        read_batch_record(p)
+    except Refused as e:
+        raise Refused("REFUSED-DECODE", "the batch record: %s" % (e.args[1] if len(e.args) > 1 else e.args[0]))
+
+
+# Document E section 3.1: the gateway's profile. The stamp is open.
+GATEWAY = Profile(1, "ip gateway", "batch", b"gw\x01", _is_batch, _batch_layout,
+                  lambda p: uncbor(p)[1], lambda p: uncbor(p)[4].hex(), shape=_batch_layout)
+
+
+def interest_payload(topic, identity, door, sheet_key_id, not_after):
+    return b"tir\x01" + topic + identity + door + sheet_key_id + struct.pack(">I", not_after)
+
+
+def host_payload(topic, identity, sheet_key_id, not_after):
+    return b"tih\x01" + topic + identity + sheet_key_id + struct.pack(">I", not_after)
+
+
+def owner_payload(sheet_txid, n, identity):
+    return b"tio\x01" + sheet_txid + struct.pack(">I", n) + identity
+
+
+def provable_topic(name):
+    """Section 7.3: (sheet txid as displayed, n, TopicID). Refuses any other spelling."""
+    import re
+    m = re.fullmatch(r"tm_pt_([0-9a-f]{64})_(0|[1-9][0-9]{0,9})", name)
+    if not m or int(m.group(2)) > 0xFFFFFFFF:
+        raise Refused("name", "not a provable topic name")
+    return m.group(1), int(m.group(2)), sha256(name.encode())
+
+
+def provable_name(sheet_txid_hashed, n):
+    return "tm_pt_%s_%d" % (sheet_txid_hashed[::-1].hex(), n)
+
+
+def stamp_pub(profile, identity, key_id, counterparty_priv=ANYONE):
+    return child_pub(identity, counterparty_priv, invoice(profile.level, profile.protocol, key_id))
+
+
+def build_carrier(profile, identity_priv, payload, sheet_txid, vout, stamp_script, value,
+                  stamp_priv, record_key_id=None, locktime=CARRIER_LOCKTIME, sequence=0,
+                  signed_bytes=None, high_s=False):
+    """A carrier (section 3) on one stamp. stamp_priv is the stamp's private
+    key. The last four arguments build carriers a door refuses."""
+    anyone = pub_of(ANYONE)
+    rec_priv = child_priv(identity_priv, anyone,
+                          invoice(profile.level, profile.protocol, record_key_id or profile.record_key_id))
+    rec_sig = sign(rec_priv, payload if signed_bytes is None else signed_bytes)
+    out = [(value, record_lock(pub_of(rec_priv), payload, rec_sig))]
+    ins = [(sheet_txid, vout, b"", sequence)]
+    digest = sighash_all_forkid(1, ins, out, locktime, 0, stamp_script, value)
+    sig = sign_digest(stamp_priv, digest)
+    if high_s:
+        r, s_ = parse_der(sig)
+        body = _der_int(r) + _der_int(N - s_)
+        sig = b"\x30" + bytes([len(body)]) + body
+    return tx_bytes(1, [(sheet_txid, vout, push(sig + b"\x41"), sequence)], out, locktime)
+
+
+def stamp_priv(profile, identity_priv, key_id, counterparty_pub=None):
+    """The minter's own key for a stamp (section 2)."""
+    return child_priv(identity_priv, counterparty_pub or pub_of(ANYONE),
+                      invoice(profile.level, profile.protocol, key_id))
+
+
+def block_paths(txids):
+    """A made-up block of these transactions: (root, [path levels for each])."""
+    assert len(txids) & (len(txids) - 1) == 0 and len(txids) > 1
+    rows = [list(txids)]
+    while len(rows[-1]) > 1:
+        r = rows[-1]
+        rows.append([hash256(r[i] + r[i + 1]) for i in range(0, len(r), 2)])
+    paths = []
+    for i in range(len(txids)):
+        levels = [sorted([(i, 2, txids[i]), (i ^ 1, 0, txids[i ^ 1])])]
+        for h in range(1, len(rows) - 1):
+            j = (i >> h) ^ 1
+            levels.append([(j, 0, rows[h][j])])
+        paths.append(levels)
+    return rows[-1][0], paths
+
+
+def _carrier_shape(raw, profile, sheet_txid, sheet):
+    """Step 1 on the carrier against its sheet: (tx, stamp output, payload, record)."""
+    try:
+        tx = read_tx(raw)
+    except (Refused, IndexError, struct.error):
+        raise Refused("REFUSED-DECODE", "the carrier does not parse")
+    if len(tx["ins"]) != 1 or len(tx["outs"]) != 1:
+        raise Refused("REFUSED-DECODE", "not one input and one output")
+    txid, vout, _, _ = tx["ins"][0]
+    if txid != sheet_txid or vout >= len(sheet["outs"]):
+        raise Refused("REFUSED-DECODE", "spends an output the sheet does not have")
+    spent = sheet["outs"][vout]
+    if tx["outs"][0][0] != spent[0]:
+        raise Refused("REFUSED-DECODE", "the fee is not zero")
+    rec = read_record_lock(tx["outs"][0][1])
+    if rec is None or not profile.classify(rec[1]):
+        raise Refused("REFUSED-DECODE", "no record of the profile")
+    if profile.shape is not None:
+        profile.shape(rec[1])       # the profile's version and length belong to step 1
+    return tx, spent, rec
+
+
+def _canonical_unlock(u):
+    """Section 3: one push of 1 to 75 bytes, strict DER, low S, then 0x41."""
+    if not u or not 1 <= u[0] <= 75 or len(u) != 1 + u[0] or u[-1] != 0x41:
+        raise Refused("REFUSED-UNLOCKING", "not one canonical signature")
+    try:
+        parse_der(u[1:-1])
+    except Refused:
+        raise Refused("REFUSED-UNLOCKING", "not one canonical signature")
+    return u[1:-1]
+
+
+def _steps_2_to_7(raw, tx, spent, rec, profile, policy, door_priv, sheet_txid, height):
+    key, payload, sig = rec
+    _, vout, unlock, seq = tx["ins"][0]
+    if profile.at_least:
+        if tx["locktime"] < CARRIER_LOCKTIME or seq == 0xFFFFFFFF:
+            raise Refused("REFUSED-MINEABLE", "could be mined")
+    elif tx["locktime"] != CARRIER_LOCKTIME or seq != 0:
+        raise Refused("REFUSED-MINEABLE", "could be mined")
+    stamp_sig = _canonical_unlock(unlock)
+    profile.layout(payload)                                                    # step 4
+    identity = profile.identity_of(payload)                                    # step 5
+    _key_ok(identity)
+    if key != child_pub(identity, ANYONE, invoice(profile.level, profile.protocol, profile.record_key_id)):
+        raise Refused("REFUSED-KEY-DERIVE", "the record's key")
+    try:
+        verify_digest(key, sha256(payload), sig, low_s=False)
+    except Refused:
+        raise Refused("REFUSED-SIG", "the record's signature")
+    st = read_stamp_lock(spent[1])                                             # step 6
+    if st is None or st[1] != profile.tag:
+        raise Refused("REFUSED-DECODE", "the spent output is not a stamp of the profile")
+    made_out = False
+    if profile.stamp_key_id is not None:
+        kid = profile.stamp_key_id(payload)
+        if policy.get("to") or profile.made_out:
+            if door_priv is None or st[0] != stamp_pub(profile, identity, kid, door_priv):
+                raise Refused("REFUSED-UNBOUND", "the stamp is not made out to this door")
+            made_out = True
+        elif st[0] != stamp_pub(profile, identity, kid):
+            raise Refused("REFUSED-KEY-DERIVE", "the stamp's key")
+    carrier_id = hash256(raw)
+    seen = policy.get("seen")
+    other = False
+    if profile.stamp_key_id is not None:                                       # step 7
+        if spent[0] < policy.get("minValue", 0):
+            raise Refused("REFUSED-VALUE", "under the floor")
+        if seen is not None:
+            if height < seen.get("floor", 0):
+                raise Refused("REFUSED-STALE", "below the record's floor")
+            for e in seen.get("entries", ()):
+                if e["sheetTxid"] == sheet_txid[::-1].hex() and e["vout"] == vout:
+                    if e["carrier"] == carrier_id[::-1].hex():
+                        raise Refused("REFUSED-REPLAY", "used here before")
+                    other = True
+    return {"identity": identity, "payload": payload, "vout": vout, "value": spent[0], "made_out": made_out,
+            "carrier": carrier_id, "stamp_key": st[0], "stamp_sig": stamp_sig, "other": other}
+
+
+def _script_check(tx, spent, r):
+    digest = sighash_all_forkid(tx["version"], tx["ins"], tx["outs"], tx["locktime"], 0, spent[1], spent[0])
+    try:
+        verify_digest(r["stamp_key"], digest, r["stamp_sig"])
+    except Refused:
+        raise Refused("REFUSED-SIG", "the input does not satisfy the stamp")
+
+
+def _sheet_root(raw_sheet, bump, header_at):
+    height, levels = bump
+    if len(raw_sheet) == 64:
+        raise Refused("REFUSED-BUMP", "a 64-byte transaction")
+    try:
+        root = bump_root(levels, hash256(raw_sheet))
+    except Refused:
+        raise Refused("REFUSED-BUMP", "the path does not lead from the sheet")
+    if header_at(height) != root:
+        raise Refused("REFUSED-BUMP", "no header holds this root at that height")
+    return height
+
+
+def _depth(policy, height, tip):
+    if "maxAge" in policy and tip - height > policy["maxAge"]:
+        raise Refused("REFUSED-STALE", "older than the door allows")
+    if "minConf" in policy and tip - height + 1 < policy["minConf"]:
+        raise Refused("REFUSED-STALE", "not deep enough")
+
+
+def _proof_parts(proof):
+    if len(proof) > MAX_PROOF:
+        raise Refused("REFUSED-DECODE", "larger than the bound")
+    return read_atomic_beef(proof)
+
+
+def _parse_tx(raw, what):
+    try:
+        return read_tx(raw)
+    except (Refused, IndexError, struct.error):
+        raise Refused("REFUSED-DECODE", "the %s does not parse" % what)
+
+
+def _proof_step_1(proof):
+    """Section 5 step 1, in its own order: (carrier raw, tx, sheet txid, sheet raw, sheet tx, path)."""
+    subject, bumps, txs = _proof_parts(proof)
+    by_id = {hash256(raw): (raw, idx) for raw, idx in txs}
+    if subject not in by_id:
+        raise Refused("REFUSED-DECODE", "the subject is not in the proof")
+    raw, c_idx = by_id[subject]
+    tx = _parse_tx(raw, "carrier")
+    if c_idx is not None:
+        raise Refused("REFUSED-BUMP", "a carrier with a Merkle path")
+    if len(tx["ins"]) != 1 or len(tx["outs"]) != 1:
+        raise Refused("REFUSED-DECODE", "not one input and one output")
+    sheet_txid = tx["ins"][0][0]
+    if sheet_txid not in by_id:
+        raise Refused("REFUSED-BUMP", "the sheet is not in the proof")
+    raw_sheet, s_idx = by_id[sheet_txid]
+    if s_idx is None:
+        raise Refused("REFUSED-BUMP", "the sheet has no path of its own")
+    if len(txs) != 2 or len(bumps) != 1:
+        raise Refused("REFUSED-DECODE", "not two transactions and one path")
+    return raw, sheet_txid, raw_sheet, _parse_tx(raw_sheet, "sheet"), bumps[0]
+
+
+def check_stamp_proof(proof, profile, policy, header_at, tip, door_priv=None):
+    """Section 5, steps 1 to 10, in order. Returns the stamp; refuses with the code."""
+    raw, sheet_txid, raw_sheet, sheet, bump = _proof_step_1(proof)
+    tx, spent, rec = _carrier_shape(raw, profile, sheet_txid, sheet)
+    height = bump[0]
+    r = _steps_2_to_7(raw, tx, spent, rec, profile, policy, door_priv, sheet_txid, height)
+    _script_check(tx, spent, r)                                                # step 8
+    _sheet_root(raw_sheet, bump, header_at)
+    if r["other"]:
+        raise Refused("REFUSED-FORK", "another carrier on a stamp used here")
+    _depth(policy, height, tip)                                                # step 9
+    sp = policy.get("spends")                                                  # step 10
+    if sp is not None and sp.get("spender") and sp["spender"] != r["carrier"][::-1].hex():
+        raise Refused("REFUSED-RETRACTED", "the stamp is spent")
+    r.update(sheet=sheet_txid, height=height)
+    return r
+
+
+def check_sheet_object(proof, profile, policy, header_at, tip):
+    """Section 4: a sheet alone with its own path. Returns (sheet, height, stamps at or above the floor)."""
+    subject, bumps, txs = _proof_parts(proof)
+    by_id = {hash256(raw): (raw, idx) for raw, idx in txs}
+    if subject not in by_id:
+        raise Refused("REFUSED-DECODE", "the subject is not in the proof")
+    raw_sheet, idx = by_id[subject]
+    if idx is None:
+        raise Refused("REFUSED-BUMP", "the sheet has no path of its own")
+    if len(txs) != 1 or len(bumps) != 1:
+        raise Refused("REFUSED-DECODE", "not one transaction and one path")
+    sheet = _parse_tx(raw_sheet, "sheet")
+    stamps = [i for i, (_, lock) in enumerate(sheet["outs"])
+              if (read_stamp_lock(lock) or (None, None))[1] == profile.tag]
+    if not stamps:
+        raise Refused("REFUSED-DECODE", "no stamp of the profile")
+    good = [i for i in stamps if sheet["outs"][i][0] >= policy.get("minValue", 0)]
+    if not good:
+        raise Refused("REFUSED-VALUE", "every stamp is under the floor")
+    height = bumps[0][0]
+    if "seen" in policy and height < policy["seen"].get("floor", 0):
+        raise Refused("REFUSED-STALE", "below the record's floor")
+    _sheet_root(raw_sheet, bumps[0], header_at)
+    _depth(policy, height, tip)
+    return {"txid": subject, "tx": sheet, "height": height, "stamps": good}
+
+
+def check_carrier_on_sheet(raw, held, profile, policy, tip, door_priv=None):
+    """Section 4: a carrier alone, against a sheet the door holds. No root lookup."""
+    tx, spent, rec = _carrier_shape(raw, profile, held["txid"], held["tx"])
+    r = _steps_2_to_7(raw, tx, spent, rec, profile, policy, door_priv, held["txid"], held["height"])
+    _script_check(tx, spent, r)
+    if r["other"]:
+        raise Refused("REFUSED-FORK", "another carrier on a stamp used here")
+    _depth(policy, held["height"], tip)
+    sp = policy.get("spends")
+    if sp is not None and sp.get("spender") and sp["spender"] != r["carrier"][::-1].hex():
+        raise Refused("REFUSED-RETRACTED", "the stamp is spent")
+    r.update(sheet=held["txid"], height=held["height"])
+    return r
+
+
+def check_ownership(proof, header_at, want=None):
+    """Section 7.3, steps 1 to 6. Returns the topic."""
+    raw, sheet_txid, raw_sheet, sheet, bump = _proof_step_1(proof)
+    bumps = [bump]
+    tx, spent, rec = _carrier_shape(raw, OWNER_PROFILE, sheet_txid, sheet)
+    r = _steps_2_to_7(raw, tx, spent, rec, OWNER_PROFILE, {}, None, sheet_txid, bumps[0][0])
+    p = r["payload"]
+    n = struct.unpack(">I", p[36:40])[0]
+    name = provable_name(p[4:36], n)
+    topic = sha256(name.encode())
+    if p[4:36] != sheet_txid or (want is not None and want != topic):
+        raise Refused("REFUSED-TOPIC", "another sheet or another topic")
+    _script_check(tx, spent, r)
+    _sheet_root(raw_sheet, bumps[0], header_at)
+    return {"name": name, "topic": topic, "sheet": sheet_txid, "n": n, "height": bumps[0][0],
+            "owner": r["identity"], "carrier": r["carrier"]}
