@@ -1,6 +1,7 @@
 # BEEF over IP: The Accountable Internet
 
-> **Status:** draft, unpublished.
+> **Status:** draft, unpublished. The full architecture is
+> [docs/architecture.md](docs/architecture.md); this is the short overview.
 
 ## The problem
 
@@ -21,6 +22,7 @@ alone, with no server to ask.
 | Does someone answer for this? | a stamp from a mined sheet, used by a signed carrier | A |
 | Who asked for it? | topic interest | BRC-223 |
 | Is the source address really the sender's? | a certified address | C |
+| How does a carrier cross an IP network? | a unicast link or a multicast topic, each carrier checked once | T |
 | How do IP packets ride in these objects? | the batch record and its checks | E |
 | Is the carrying paid for? | a funded payment channel and two meters | D |
 | Whose network is this, and who may join or reach it? | network, member, route and peering records | F |
@@ -40,39 +42,24 @@ deposit.
 | 1 | BRC-129 to 135, 139, 142 to 144, 148, 149 ([bsv-multicast](https://github.com/lightwebinc/bsv-multicast)) | a network that moves numbered, loss-free objects to many receivers |
 | 2 | BRC-223 | a receiver says which topics it wants |
 | 3 | [A: Internet Postage](docs/brc-tbd-internet-postage.md) | a sender shows it answers for its traffic: stamps, by default paid to oneself and taken back |
-| 4 | [C: Certified addresses](docs/brc-tbd-certified-addresses.md) | an address is provably its owner's, and a network prefix follows from its name |
-| 5 | [E: IP over BEEF](docs/brc-tbd-ip-over-beef.md) | IP packets ride inside carriers, sealed, checked in a fixed order, forwarded with proof across stations |
-| 6 | [D: Payment channel](docs/brc-tbd-payment-channel.md) | carrying is paid as it is metered: prepaid, or both ways with the difference settled |
-| 7 | [F: Virtual networks](docs/brc-tbd-virtual-networks.md) | networks of members built from the parts above: grants, routes, peering, transit, borders to the Internet |
+| 4 | [T: BEEF over IP](docs/brc-tbd-beef-over-ip.md) | carriers cross an IP network between two stations or on a topic |
+| 5 | [C: Certified addresses](docs/brc-tbd-certified-addresses.md) | an address is provably its owner's, and a network prefix follows from its name |
+| 6 | [E: IP over BEEF](docs/brc-tbd-ip-over-beef.md) | IP packets ride inside carriers, sealed, checked in a fixed order, forwarded with proof across stations |
+| 7 | [D: Payment channel](docs/brc-tbd-payment-channel.md) | carrying is paid as it is metered: prepaid, or both ways with the difference settled |
+| 8 | [F: Virtual networks](docs/brc-tbd-virtual-networks.md) | networks of members built from the parts above: grants, routes, peering, transit, borders to the Internet |
 
 Read in order, the set says: a network moves objects; a receiver says what
-it wants; a sender shows it answers for what it sends; an address is
+it wants; a sender shows it answers for what it sends; carriers cross
+IP; an address is
 provably its owner's; packets ride in the same objects; carrying is paid
 as it is metered; and networks of members are built from those parts.
 
 ## How the pieces fit
 
-```text
-   sheet (mined) --------- stamps -------> carriers (A)
-                 \-------- topic name ---> the network's name (F)
-   registration (mined) -- address ------> certified address, derived prefix (C)
-   funding (mined) ------- deposit ------> channel (D), prepaid; none when net-settled
-
-   host A --- batch in a carrier (E) ---> gateway --- proof checked from headers
-                                            |
-                      route record (F) -----+---> straight to the next gateway
-                                            +---> on the network's topic (BRC-223)
-                                            +---> through a paid transit station (D, E)
-                                            +---> out a border to the Internet (F)
-```
-
-A host sends ordinary IPv6. Its site's gateway checks that the source
-belongs to the site, puts packets in a batch, seals the batch, signs it
-and spends a stamp on it. The gateway at the other end checks the stamp
-and signature from its own block headers, checks that the sender was
-granted that source address, opens the batch and delivers the packets.
-Nothing in between has to be trusted, and nothing in between can read the
-packets.
+A host sends ordinary IPv6. Its gateway batches, seals and signs the
+packets and spends a stamp on them; the far gateway checks it all from
+its own block headers. The layers, transactions, addresses, routing and
+security are in [docs/architecture.md](docs/architecture.md).
 
 Example addresses in every document use the documentation ranges
 (`2001:db8::/32`, `192.0.2.0/24`) and the documentation AS numbers
