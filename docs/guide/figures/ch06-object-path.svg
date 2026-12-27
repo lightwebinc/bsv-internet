@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 336" width="960" height="336" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">The path of one BEEF object</title>
-  <desc id="d">A publisher sends a submission record to an ingress proxy, which wraps it in a BEEF object frame and sends it to the one multicast group of its first topic. A delivery edge with a subscriber that elected the topic delivers it as a delivery record; another edge on the same group for a different topic drops it; a repair cache on the group keeps a copy.</desc>
+  <desc id="d">A publisher sends a submission record to an ingress proxy, which wraps it in a BEEF object frame and sends it to the one multicast group of its first topic. A delivery edge with a subscriber that elected the topic delivers it as a delivery record; another edge on the same group for a different topic drops it; a retry endpoint on the group keeps a copy.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -59,7 +59,7 @@
   <rect class="box" x="720" y="160" width="216" height="34" rx="8"/>
   <text class="h" x="734" y="184">Subscriber: delivery record</text>
   <rect class="node" x="478" y="206" width="150" height="84" rx="12"/>
-  <text class="h" x="492" y="230">Repair cache</text>
+  <text class="h" x="492" y="230">Retry endpoint</text>
   <text class="s" x="492" y="249">joined to the group,</text>
   <text class="s" x="492" y="266">keeps frames to answer</text>
   <text class="s" x="492" y="283">NACKs</text>

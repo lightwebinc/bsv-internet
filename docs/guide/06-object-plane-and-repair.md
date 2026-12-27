@@ -47,7 +47,7 @@ and the rest is the shard index inside it.
 | Domain | Index range | Plane | Shard key |
 |---|---|---|---|
 | `0x0` | `0x0000` to `0x0FFF` | transaction plane | transaction ID |
-| `0x1` | from `0x1000` | BEEF object plane | topic ID |
+| `0x1` | from `0x1000` | BEEF object plane | TopicID |
 | `0x2` to `0xE` | `0x2000` to `0xEFFF` | reserved for later planes | |
 | `0xF` | | never a plane: `0xF800` to `0xFFFF` are the control groups of chapter 5, and `0xF000` to `0xF7FF` stays unused | |
 
@@ -116,7 +116,7 @@ of chapter 4 with three fields given new meaning.*
 Compare this with figure 4.1. The byte at offset 7, reserved in a
 transaction frame, is DeliverCount. The 32 bytes at offset 8 hold a hash
 of the payload where a transaction frame holds the transaction ID. The 32
-bytes at offset 56 hold the topic ID where a transaction frame holds the
+bytes at offset 56 hold the TopicID where a transaction frame holds the
 subtree ID. Everything a station needs in order to forward, number,
 repair and fragment a frame sits at the same offsets as before, so the
 machinery of chapter 4 works on this plane unchanged.
@@ -461,7 +461,7 @@ sender is not involved.
 | Role | What it does |
 |---|---|
 | Ingress proxy | numbers every frame of every flow (HashKey, SeqNum), as chapter 4 described |
-| Repair cache | joins the groups like any receiver, keeps each frame for a limited time, announces itself with a beacon, and answers requests |
+| Retry endpoint (`retry-endpoint`), "the cache" for short | joins the groups like any receiver, keeps each frame for a limited time, announces itself with a beacon, and answers requests |
 | Listener | watches the numbers of each flow, notices a missing one, and asks a cache for it |
 
 Every receiver on these planes takes part in repair. A frame is counted
@@ -491,7 +491,7 @@ frames that never existed.
 
 ![The 56-byte ADVERT beacon](figures/brc-126-advert.svg)
 
-*Figure 6-7. ADVERT, the beacon a repair cache sends.*
+*Figure 6-7. ADVERT, the beacon a retry endpoint sends.*
 
 A cache announces itself with an **ADVERT** sent to the beacon group,
 control index `0xFFFD` (chapter 5), at one or more scopes.

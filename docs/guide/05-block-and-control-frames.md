@@ -146,7 +146,7 @@ producer sent.
 | 4 | ingress proxy | HashKey and SeqNum are stamped for the flow (sender, `0xFFFE`, zeros) |
 | 5 | ingress proxy | the frame is cut into fragments with original frame version `0x04` and byte 7 carried through. A block object holds the coinbase and often a Merkle path, so it is usually larger than one packet |
 | 6 | listener | fragments are reassembled, the block frame is passed through the listener's block gate and delivered; gaps are tracked on the flow as for any frame |
-| 7 | repair cache | block frames are kept longer than transaction frames (10 minutes by default, against 60 seconds) and a repair is sent back to the block group |
+| 7 | retry endpoint | block frames are kept longer than transaction frames (10 minutes by default, against 60 seconds) and a repair is sent back to the block group |
 
 Block frames skip shard and subtree filtering: every listener delivers
 every block.
@@ -444,7 +444,7 @@ This frame differs from the others in who makes it and where it goes:
 | Sent to | the block broadcast group, `0xFFFE` | the listener's own consumers: a unicast address, or group index `0xFFFA` under a scope or group ID of its own |
 | HashKey | stamped by the proxy | stamped by the listener that emits it: (its address, `0xFFFA`, zeros) |
 | Size | varies, usually fragmented | 92 + 80 = 172 bytes, never fragmented |
-| Repair | from the network's repair caches | none on the main network |
+| Repair | from the network's retry endpoints | none on the main network |
 
 A header frame is never sent back to the block broadcast group; that
 would loop. A consumer that misses one can take headers from a second
@@ -548,7 +548,7 @@ index `0xFFFD`.
 | 32 | 2 | TTL | how long it holds; 0 means the receiver's default |
 | 34 | 2 | AnnounceInterval | seconds between sends; a receiver may keep a manifest for three intervals |
 | 36 | 1 | ShardBits | 0 to 12 |
-| 37 | 1 | RoleHint | 0 generic, 1 proxy, 2 listener, 3 repair cache, 4 producer, 5 manifest only, 6 and 7 object-plane producer and listener |
+| 37 | 1 | RoleHint | 0 generic, 1 proxy, 2 listener, 3 retry endpoint, 4 producer, 5 manifest only, 6 and 7 object-plane producer and listener |
 | 38 | 2 | GroupCount (N) | entries in the group list |
 | 40 | 2 | BitmapBytes (M) | bytes of group bitmap |
 | 42 | 2 | SourceCount (K) | source addresses listed |
@@ -832,7 +832,7 @@ members would fit a 1500-byte path with IDs carried
    sequence: the block flow uses `0xFFFE` and the anchor flow `0xFFF9`
    in HashKey, so they are two flows on one group.
 2. So that every frame kind has the same 92-byte header: one reader, one
-   stamping path and one repair cache for all, with the flow fields
+   stamping path and one retry endpoint for all, with the flow fields
    always at offsets 40 and 48.
 3. 104 + 32 x 128 + 250 + 8 + 8 + 420 = 4886 bytes. On a 1500-byte path
    the grid is 1348, so ceil(4886 / 1348) = 4 fragments.

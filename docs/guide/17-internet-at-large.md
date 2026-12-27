@@ -308,7 +308,7 @@ The Internet loses packets: in queues at busy exchange ports, on access
 links, during a route change. A tunnel between islands inherits that
 loss. Every receiver behind the tunnel sees the same gap.
 
-Repair in this system is asked for by unicast and answered from a cache
+Repair in this system is asked for by unicast and answered from a retry endpoint, "the cache"
 (Chapter 6). Where the cache sits decides what can be repaired.
 
 | Cache position | Repairs | Does not repair |
@@ -383,7 +383,7 @@ Three points for a designer.
 7. A proxy fails while a sender has a TCP submission open to the shared
    address. What does the sender see, and what does a listener see?
 8. Listeners behind a lossy tunnel all report the same gaps, and the
-   island's repair cache cannot fill them. Why, and what is the fix?
+   island's retry endpoint cannot fill them. Why, and what is the fix?
 9. A transit network carries GRE between two islands. What can it read?
    What can it prove about an object it sees?
 10. The same transit network carries sealed batches between two

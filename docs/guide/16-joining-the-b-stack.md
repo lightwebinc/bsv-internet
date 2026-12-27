@@ -681,7 +681,7 @@ There is no default port: the listener is told one.
 Nothing new is on the fabric VLAN.*
 
 The design rule is in the picture: **the fabric VLAN gains nothing.**
-Proxies, listeners, repair endpoints and the manifest sender are as
+Proxies, listeners, retry endpoints and the manifest sender are as
 Chapter 14 placed them. Every b-stack machine sits on the delivery
 segment, speaks unicast only, and reaches the fabric through a listener
 (inbound lanes) and a proxy (outbound publish).
@@ -858,7 +858,7 @@ ladder from that.
 
 ### Answers
 
-1. None. Only proxies, listeners, repair endpoints and the manifest
+1. None. Only proxies, listeners, retry endpoints and the manifest
    sender are on the fabric. Every b-stack machine is unicast behind a
    listener (lanes in) and a proxy (publish out).
 2. Whether a listener or edge is configured to dial that address on the

@@ -51,7 +51,7 @@ without touching the account.
 The last two rows are the design. Topics are unlimited in number; groups
 are not. So a topic is turned into a filter, and where needed a group
 join, at the edge and nowhere further in. No multicast group, proxy,
-repair cache or frame carries interest, and nothing beyond the edge grows
+retry endpoint or frame carries interest, and nothing beyond the edge grows
 with the number of topics. This is the same idea as a multicast listener
 report at the edge of an IP network: the edge learns what is wanted and
 the core carries only groups.

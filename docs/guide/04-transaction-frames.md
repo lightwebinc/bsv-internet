@@ -113,7 +113,7 @@ a sender cannot claim another sender's flow.
 saw for each HashKey. If the next frame in a flow is not the last number
 plus one, a frame is missing, and the listener asks for it by the pair
 (HashKey, SeqNum). That pair is 16 bytes and is the whole lookup key a
-repair cache needs. Chapter 6, The object plane, gaps and repair, covers
+retry endpoint needs. Chapter 6, The object plane, gaps and repair, covers
 the repair exchange.
 
 > **Privacy and provenance.** A transaction frame is not encrypted and
