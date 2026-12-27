@@ -109,9 +109,25 @@ narrower than three bytes. Rows after a variable-length field are labeled
 **Worked-example bytes are built, never typed.** Each chapter lane keeps a
 small generator under `tools/examples-chNN-MM/` that builds every hex dump
 with a public encoder or from the specification's layout, and decodes it
-back. Examples share one cast: sender `2001:db8:0:1::10`, receiver site
-`2001:db8:0:2::/64`, 4 shard bits. Port numbers belong to chapter 15 and
-appendix B; other chapters name the service, not the port.
+back. Examples share one cast, at site `2001:db8::/48` with 4 shard bits:
+
+| Who | Address |
+|---|---|
+| ingress proxies (senders to the groups) | `2001:db8:0:1::10`, `::11` |
+| listeners | `2001:db8:0:2::20`, `::21` |
+| repair (retry) endpoints | `2001:db8:0:2::30`, `::31` |
+| manifest sender | `2001:db8:0:2::40` |
+| router `r1` | `::1` on each segment |
+| delivery, submit, management segments | `2001:db8:0:3::/64`, `:4::/64`, `:f::/64` |
+| topics | `tm_guide_files`, `tm_guide_index`, `tm_guide_notes`; network `tm_example_network` |
+
+A generator directory may also hold configurations and scripts that a
+chapter prints; what could not be run on the writing host is said so in
+the chapter. Code blocks carry a language tag (`console`, `text`, `nft`,
+`pf`, `frr`, `ini`, `json`). Port numbers belong to chapter 15 and
+appendix B; other chapters name the service, not the port (a hex dump
+may show one). Link to a specification as `../brc-tbd-*.md` and to the
+overview as `../../DESIGN.md`.
 
 **Topology and flow figures** are written by hand as SVG, 960 wide, in the
 style of the repository's other figures:
@@ -123,8 +139,15 @@ style of the repository's other figures:
 | `.key` | the part the figure is about | fill `#2f6fde` |
 | `.h` / `.s` / `.lab` | heading, small text, label | 15px 650 `#eef1f7`; 12.5px `#b4bccb`; 12px `#b4bccb` |
 | `.line` / `.plane` | a link; the multicast plane | `#9aa3b5` 1.6; `#5b93f5` 2.4 |
-| `.proof` / `.seal` | provable; sealed | stroke `#e0a53a`; stroke `#3fbf7f` |
+| `.proof` / `.seal` | provable; sealed | fill `#2a1f08` stroke `#e0a53a`; fill `#0a2418` stroke `#3fbf7f` |
+| `.bad` / `.rline` | a fault; a dropped copy | fill `#1f1414` stroke `#c26b6b`; dashed `#c26b6b` |
+| `.zone` | a dashed container (a site, a VLAN, a failure domain) | stroke `#4a5366`, dashed, no fill |
+| `.hd` / `.mono` | figure heading; an address or a value | 17px 650 `#eef1f7`; monospace 12px |
+| `.pl` / `.gl` | an amber or green label | 12px `#e0a53a`; 12px `#3fbf7f` |
 
+Figures are 960 wide; height is free. File names: `fig-NN-name.svg` or
+`chNN-name.svg` for hand-written figures, the specification's name for
+anatomy figures. Captions are numbered by chapter ("Figure 4.1.").
 Style text through classes only. A dozen boxes at most in one figure;
 split a figure before it crowds. Render each figure to an image and look
 at it before it is committed (`rsvg-convert name.svg -o name.png`).
