@@ -450,9 +450,11 @@ after would orphan settlements on chain.
 
 ## 11. Vectors and evidence
 
-This format is not frozen. No vectors from an independent generator exist
-yet. Not yet in place: version 4 contract, net key, net period, net
-transaction and whole commitment transaction vectors.
+This format is not frozen. Vectors from an independent generator exist for
+the version 4 contract, the net key, the net period, the payload, the token
+and the net transaction ([vectors.md](vectors.md)). Not yet in place:
+whole commitment, re-anchor and refund transaction vectors, leaves, trees
+and usage summaries.
 
 ## 12. Open questions
 
