@@ -7,7 +7,7 @@
 - follow one object from a sender to many receivers, and one IP packet
   from host to host through two gateways
 - name the eight roles a host can play
-- explain how one mined transaction roots a station
+- explain how a few mined transactions root a station
 
 ## 2.1 The whole in one figure
 
@@ -273,27 +273,25 @@ Chapter 12, *Virtual network records*, gives the formats and Chapter 20,
 "Door" is a role every checker plays, not a separate box: an edge is a
 door for topic interest, a gateway is a door for batches.
 
-## 2.10 One transaction roots a station
+## 2.10 Mined transactions root a station
 
-![One mined transaction roots a station](figures/fig-02-sheet.svg)
+![Mined transactions root a station](figures/fig-02-sheet.svg)
 
-*Figure 2-5. What a station can hang from one mined transaction.*
+*Figure 2-5. What a station's standing rests on.*
 
-A new station needs very little on the chain. One mined transaction of
-its identity key can hold:
+A new station needs very little on the chain: a few mined transactions,
+and nothing else.
 
-| Output | Roots |
+| Mined transaction | Roots |
 |---|---|
-| Stamps | every carrier the station will send |
-| A registration | the station's certified address |
-| (the transaction's own ID) | the names of provable topics, `tm_pt_<txid>_<n>`, and so the names and derived prefixes of its networks |
-| A funded output | a channel's deposit |
+| A sheet | its stamps, and so every carrier the station will send; and, through the sheet's own transaction ID, the names of provable topics, `tm_pt_<txid>_<n>`, and so the names and derived prefixes of its networks |
+| A registration | the station's certified address. It may be an output of any mined transaction; a station may mine it in a transaction of its own |
+| A funding transaction | a prepaid channel's deposit. It is the payer's own transaction. A channel settled both ways holds no deposit |
 
-A station may also spread these over several transactions; the
-specifications allow either. What matters to a network engineer is the
-dependency: **a station that holds headers can check another station's
-whole standing from that station's own mined transactions and
-signatures**. Nothing has to be enrolled anywhere first.
+What matters to a network engineer is the dependency: **a station that
+holds headers can check another station's whole standing from that
+station's own mined transactions and signatures**. Nothing has to be
+enrolled anywhere first.
 
 ## 2.11 What depends on what
 

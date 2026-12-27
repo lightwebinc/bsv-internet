@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">An enterprise with three sites over two providers</title>
+  <desc id="d">Three enterprise sites, each with a gateway. Sites A and B each buy access from two providers; site C from one. The gateways hold links to each other over either provider. The providers see sealed batches between gateway addresses. One site also holds the Internet border for the network.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.3; stroke-dasharray: 6 5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="430" fill="#000000"/>
+  <text class="hd" x="24" y="34">One virtual network, three sites, two providers</text>
+  <rect class="box" x="330" y="70" width="300" height="60" rx="10"/>
+  <text class="h" x="480.0" y="94" text-anchor="middle">Provider 1 (AS 64496)</text>
+  <text class="s" x="480.0" y="113" text-anchor="middle">carries unicast; cannot read the batches</text>
+  <rect class="box" x="330" y="300" width="300" height="60" rx="10"/>
+  <text class="h" x="480.0" y="324" text-anchor="middle">Provider 2 (AS 64497)</text>
+  <text class="s" x="480.0" y="343" text-anchor="middle">carries unicast; cannot read the batches</text>
+  <rect class="zone" x="24" y="150" width="230" height="130" rx="14"/>
+  <text class="lab" x="92" y="168">Site A  fda9:f134:533e:a::/64</text>
+  <rect class="seal" x="60" y="190" width="150" height="70" rx="10"/>
+  <text class="h" x="74" y="214">Gateway A</text>
+  <text class="s" x="74" y="233">two uplinks,</text>
+  <text class="s" x="74" y="250">locators on both</text>
+  <rect class="zone" x="706" y="150" width="230" height="130" rx="14"/>
+  <text class="lab" x="718" y="168">Site B  fda9:f134:533e:b::/64</text>
+  <rect class="seal" x="750" y="190" width="150" height="70" rx="10"/>
+  <text class="h" x="764" y="214">Gateway B</text>
+  <text class="s" x="764" y="233">two uplinks,</text>
+  <text class="s" x="764" y="250">Internet border</text>
+  <rect class="zone" x="365" y="170" width="230" height="100" rx="14"/>
+  <text class="lab" x="377" y="188">Site C  fda9:f134:533e:c::/64</text>
+  <rect class="seal" x="405" y="198" width="150" height="58" rx="10"/>
+  <text class="h" x="419" y="222">Gateway C</text>
+  <text class="s" x="419" y="241">one uplink</text>
+  <path class="gline" d="M80 190 L80 100 L328 100" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M632 100 L890 100 L890 190" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M80 260 L80 330 L328 330" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M632 330 L890 330 L890 260" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M540 198 L540 132" marker-end="url(#g)" marker-start="url(#g)"/>
+  <text class="gl" x="232" y="92" text-anchor="middle">link A-B, path 1</text>
+  <text class="gl" x="232" y="322" text-anchor="middle">link A-B, path 2</text>
+  <text class="lab" x="24" y="392">Each gateway's route record lists its locators with a priority and a weight, so losing a provider moves a link, not an address plan.</text>
+  <text class="lab" x="24" y="410">Inside each site: plain IPv6. Between sites: batches each provider can attribute to a key and cannot open.</text>
+</svg>
