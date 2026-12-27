@@ -1,0 +1,115 @@
+{
+ "layout": "keymap",
+ "title": "The contract",
+ "spec": "document D 3.2",
+ "encoding": "canonical JSON, at most 32 KiB; contract_hash is SHA-256 of these bytes; an unknown key is refused",
+ "desc": "The members of a channel contract grouped as identity, arrangement, pricing, settlement and enforcement. The contract pins a rate schedule by hash and holds no rate.",
+ "fields": [
+  {
+   "key": "version",
+   "name": "",
+   "type": "integer",
+   "rule": "3 (prepaid) or 4 (adds net settlement and block deadlines)",
+   "kind": "fixed"
+  },
+  {
+   "key": "channel_id",
+   "name": "",
+   "type": "hex, 32 bytes",
+   "rule": "random; names the channel",
+   "kind": "id"
+  },
+  {
+   "key": "parties",
+   "name": "payer, payee",
+   "type": "keys and roles",
+   "rule": "two different identity keys",
+   "kind": "id"
+  },
+  {
+   "key": "arrangement",
+   "name": "mode, discipline",
+   "type": "strings",
+   "rule": "bound or sovereign; prepay or net-settle",
+   "kind": "route"
+  },
+  {
+   "key": "arrangement",
+   "name": "directions",
+   "type": "arrays",
+   "rule": "what is metered and what is billed, relative to the payee",
+   "kind": "route"
+  },
+  {
+   "key": "arrangement",
+   "name": "leaf_schema, subjects",
+   "type": "string, array",
+   "rule": "what one usage record looks like, and what it is counted for",
+   "kind": "data"
+  },
+  {
+   "key": "pricing",
+   "name": "rate_schedule_ref",
+   "type": "hex, 32 bytes",
+   "rule": "SHA-256 of the rate schedule: the only thing the contract says about price",
+   "kind": "proof"
+  },
+  {
+   "key": "settlement",
+   "name": "interval_sec",
+   "type": "integer",
+   "rule": "the period",
+   "kind": "len"
+  },
+  {
+   "key": "settlement",
+   "name": "lookahead_periods",
+   "type": "integer",
+   "rule": "how far ahead the payer must be paid",
+   "kind": "len"
+  },
+  {
+   "key": "settlement",
+   "name": "prepay_cap_sat",
+   "type": "integer",
+   "rule": "the most a commitment pays above its floor",
+   "kind": "len"
+  },
+  {
+   "key": "settlement",
+   "name": "tolerance_bp",
+   "type": "integer",
+   "rule": "how far two meters may differ before a period is flagged",
+   "kind": "len"
+  },
+  {
+   "key": "settlement",
+   "name": "confirmation_depth",
+   "type": "integer",
+   "rule": "blocks before a transaction counts",
+   "kind": "len"
+  },
+  {
+   "key": "enforcement",
+   "name": "lapse_action",
+   "type": "string",
+   "rule": "throttle or drop",
+   "kind": "route"
+  },
+  {
+   "key": "enforcement",
+   "name": "stale / settle_blocks",
+   "type": "integers",
+   "rule": "version 4: how long a gate holds its last state; block deadline of a net period",
+   "kind": "len"
+  },
+  {
+   "key": "effective_from",
+   "name": "expires_at",
+   "type": "times",
+   "rule": "periods are counted from effective_from",
+   "kind": "len"
+  }
+ ],
+ "keywidth": 150
+}

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 656" width="960" height="656" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The contract (document D 3.2)</title>
+  <desc id="d">The members of a channel contract grouped as identity, arrangement, pricing, settlement and enforcement. The contract pins a rate schedule by hash and holds no rate.</desc>
+  <style>
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 13.5px; font-weight: 650; fill: #eef1f7; }
+    .k { font-size: 13px; font-weight: 650; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .s { font-size: 11.5px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .col { font-size: 11px; fill: #7d8799; }
+    .grp { font-size: 12.5px; font-weight: 650; fill: #b4bccb; }
+  </style>
+  <rect width="960" height="656" fill="#000000"/>
+  <text class="hd" x="32" y="34">The contract (document D 3.2)</text>
+  <text class="lab" x="32" y="56">canonical JSON, at most 32 KiB; contract_hash is SHA-256 of these bytes; an unknown key is refused</text>
+  <text class="col" x="44" y="82">Key</text><text class="col" x="194" y="82">Field</text><text class="col" x="390" y="82">Type</text><text class="col" x="560" y="82">Rule</text>
+    <rect x="32" y="92" width="896" height="30" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/>
+  <path d="M182 92 v30 M378 92 v30 M548 92 v30" stroke="#4a5366" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="112">version</text>
+  <text class="h" x="194" y="112"></text>
+  <text class="s" x="390" y="112">integer</text>
+  <text class="s" x="560" y="112">3 (prepaid) or 4 (adds net settlement and block deadlines)</text>
+  <rect x="32" y="122" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M182 122 v30 M378 122 v30 M548 122 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="142">channel_id</text>
+  <text class="h" x="194" y="142"></text>
+  <text class="s" x="390" y="142">hex, 32 bytes</text>
+  <text class="s" x="560" y="142">random; names the channel</text>
+  <rect x="32" y="152" width="896" height="30" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M182 152 v30 M378 152 v30 M548 152 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="172">parties</text>
+  <text class="h" x="194" y="172">payer, payee</text>
+  <text class="s" x="390" y="172">keys and roles</text>
+  <text class="s" x="560" y="172">two different identity keys</text>
+  <rect x="32" y="182" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M182 182 v30 M378 182 v30 M548 182 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="202">arrangement</text>
+  <text class="h" x="194" y="202">mode, discipline</text>
+  <text class="s" x="390" y="202">strings</text>
+  <text class="s" x="560" y="202">bound or sovereign; prepay or net-settle</text>
+  <rect x="32" y="212" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M182 212 v30 M378 212 v30 M548 212 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="232">arrangement</text>
+  <text class="h" x="194" y="232">directions</text>
+  <text class="s" x="390" y="232">arrays</text>
+  <text class="s" x="560" y="232">what is metered and what is billed, relative to the payee</text>
+  <rect x="32" y="242" width="896" height="30" fill="#101216" stroke="#6b7280" stroke-width="1.5"/>
+  <path d="M182 242 v30 M378 242 v30 M548 242 v30" stroke="#6b7280" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="262">arrangement</text>
+  <text class="h" x="194" y="262">leaf_schema, subjects</text>
+  <text class="s" x="390" y="262">string, array</text>
+  <text class="s" x="560" y="262">what one usage record looks like, and what it is counted for</text>
+  <rect x="32" y="272" width="896" height="45" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/>
+  <path d="M182 272 v45 M378 272 v45 M548 272 v45" stroke="#e0a53a" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="292">pricing</text>
+  <text class="h" x="194" y="292">rate_schedule_ref</text>
+  <text class="s" x="390" y="292">hex, 32 bytes</text>
+  <text class="s" x="560" y="292">SHA-256 of the rate schedule: the only thing the contract</text>
+  <text class="s" x="560" y="307">says about price</text>
+  <rect x="32" y="317" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 317 v30 M378 317 v30 M548 317 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="337">settlement</text>
+  <text class="h" x="194" y="337">interval_sec</text>
+  <text class="s" x="390" y="337">integer</text>
+  <text class="s" x="560" y="337">the period</text>
+  <rect x="32" y="347" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 347 v30 M378 347 v30 M548 347 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="367">settlement</text>
+  <text class="h" x="194" y="367">lookahead_periods</text>
+  <text class="s" x="390" y="367">integer</text>
+  <text class="s" x="560" y="367">how far ahead the payer must be paid</text>
+  <rect x="32" y="377" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 377 v30 M378 377 v30 M548 377 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="397">settlement</text>
+  <text class="h" x="194" y="397">prepay_cap_sat</text>
+  <text class="s" x="390" y="397">integer</text>
+  <text class="s" x="560" y="397">the most a commitment pays above its floor</text>
+  <rect x="32" y="407" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 407 v30 M378 407 v30 M548 407 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="427">settlement</text>
+  <text class="h" x="194" y="427">tolerance_bp</text>
+  <text class="s" x="390" y="427">integer</text>
+  <text class="s" x="560" y="427">how far two meters may differ before a period is flagged</text>
+  <rect x="32" y="437" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 437 v30 M378 437 v30 M548 437 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="457">settlement</text>
+  <text class="h" x="194" y="457">confirmation_depth</text>
+  <text class="s" x="390" y="457">integer</text>
+  <text class="s" x="560" y="457">blocks before a transaction counts</text>
+  <rect x="32" y="467" width="896" height="30" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/>
+  <path d="M182 467 v30 M378 467 v30 M548 467 v30" stroke="#5b93f5" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="487">enforcement</text>
+  <text class="h" x="194" y="487">lapse_action</text>
+  <text class="s" x="390" y="487">string</text>
+  <text class="s" x="560" y="487">throttle or drop</text>
+  <rect x="32" y="497" width="896" height="45" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 497 v45 M378 497 v45 M548 497 v45" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="517">enforcement</text>
+  <text class="h" x="194" y="517">stale / settle_blocks</text>
+  <text class="s" x="390" y="517">integers</text>
+  <text class="s" x="560" y="517">version 4: how long a gate holds its last state; block</text>
+  <text class="s" x="560" y="532">deadline of a net period</text>
+  <rect x="32" y="542" width="896" height="30" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/>
+  <path d="M182 542 v30 M378 542 v30 M548 542 v30" stroke="#8f7fd6" stroke-width="1" opacity="0.5"/>
+  <text class="k" x="44" y="562">effective_from</text>
+  <text class="h" x="194" y="562">expires_at</text>
+  <text class="s" x="390" y="562">times</text>
+  <text class="s" x="560" y="562">periods are counted from effective_from</text>
+  <rect x="32" y="590" width="16" height="16" fill="#14171e" stroke="#4a5366" stroke-width="1.5"/><text class="lab" x="56" y="603">fixed value or reserved</text><rect x="237" y="590" width="16" height="16" fill="#10233f" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="261" y="603">names an object or a party</text><rect x="463" y="590" width="16" height="16" fill="#0b1426" stroke="#5b93f5" stroke-width="1.5"/><text class="lab" x="487" y="603">read to forward</text><rect x="612" y="590" width="16" height="16" fill="#101216" stroke="#6b7280" stroke-width="1.5"/><text class="lab" x="636" y="603">payload</text><rect x="705" y="590" width="16" height="16" fill="#2a1f08" stroke="#e0a53a" stroke-width="1.5"/><text class="lab" x="729" y="603">proof: provenance</text><rect x="32" y="616" width="16" height="16" fill="#1b1b24" stroke="#8f7fd6" stroke-width="1.5"/><text class="lab" x="56" y="629">length, count or time</text>
+</svg>
