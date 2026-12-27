@@ -104,7 +104,7 @@ signs SHA-256 of it.
 |---|---|
 | The stamp is open | every gateway that hears a batch checks it from headers, and each keeps its own record of stamps used. One batch reaches many receivers |
 | One stamp key per sheet, named in the record | a reader derives the stamp's key from the publisher's identity key and the sheet key, with nothing configured |
-| A batch's carrier is document A's default form: it cannot be mined (a lock time of 4102444800 or later and an input that is not final) | by default a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep. Forms in which a stamp is spent on chain are not part of this document |
+| A batch's carrier is document A's default form: it cannot be mined (a lock time of exactly 4102444800 and an input sequence of 0; any other value is refused, document A section 3) | by default a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep. Forms in which a stamp is spent on chain are not part of this document |
 | A record of another version is refused, not passed over | version 1 (`gwr` `0x01`) is retired |
 
 ### 3.2 The batch record
@@ -130,7 +130,7 @@ All ten keys MUST be present in every record.
 | Packets in a batch, and elements of any array | 256 |
 | One inner packet | 1 to 9,000 bytes |
 | Pairs in any map | 64 |
-| Nesting | 8 levels |
+| Nesting | 8 levels, the record's own map being level 1 and a value directly inside it level 2 |
 
 | Unknown key | A reader that does not know it |
 |---|---|
@@ -284,7 +284,10 @@ length-first order of RFC 7049).
 apply here. In a static file: the file is at most 1 MiB; any map holds at
 most 64 pairs; each list has the bound its own table states (1,024 grants,
 1,024 routes, 64 prefixes, 16 locators, 8 authorities, 32 tags); nesting
-is at most 16 levels.
+is at most 16 levels below the outermost item, for the envelope and for
+its body each: a value may lie inside 16 maps or arrays, and one inside 17
+is refused (`bounds`). Counted as the batch record counts (the outermost
+item is level 1), that is 17 levels, not 16.
 
 Envelope:
 

@@ -22,7 +22,7 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   routers, and borders to the Internet
 
 - [Vectors from a second generator](vectors.md): an independent reader
-  and generator for the formats of C, D, E and F, what it checks both
+  and generator for the formats of A, C, D, E and F, what it checks both
   ways, and where the text was not enough
 
 ## Related specifications
