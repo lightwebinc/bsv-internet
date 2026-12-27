@@ -393,6 +393,8 @@ key ref = run id (16) | period (4)
 | Period | the network's, 2 minutes to 24 hours |
 | Secrets and keys | in memory only; destroyed when the period ends at the sender, and two minutes after it at a receiver |
 | A restart | a new run: a new run id and new secrets |
+| Lead | the next period's secret is drawn and handed over min(2 minutes, period / 2) before the period ends |
+| Keys held | a receiver holds at most 8 period keys for one sender |
 
 **The handover (payload type 3).** A sender gives a member one period's
 secret over the link with it, sealed under suite 1. The receiver derives
@@ -580,7 +582,8 @@ through to the host's own table.
 Among the gateways that hold the longest matching prefix and whose link is
 proven up, the highest preference wins. Among several with that
 preference, a seeded hash of the flow (inner source and destination,
-upper-layer protocol and, except for fragments, ports) picks one, scored
+upper-layer protocol and, except for fragments, ports; the flow label is
+not read) picks one, scored
 per gateway so that when a gateway goes down only its flows move.
 Gateways of one site do not link to each other.
 
