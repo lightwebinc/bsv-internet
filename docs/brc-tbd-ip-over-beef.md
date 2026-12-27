@@ -276,8 +276,9 @@ listed and below 64 is kept and ignored; 64 and above refuses the file.
 The envelope takes no key but its five. Every list is in ascending order
 of its elements' encodings, with no element twice: each element is
 encoded on its own, and the encodings are compared as byte strings, byte
-by byte, a shorter one that is a prefix of a longer one first. This is
-not the order of RFC 8949 map keys, which puts the shorter encoding first.
+by byte, a shorter one that is a prefix of a longer one first (the
+bytewise order RFC 8949 section 4.2.1 gives map keys, not the
+length-first order of RFC 7049).
 
 **Bounds.** The bounds of section 3.2 are the batch record's and do not
 apply here. In a static file: the file is at most 1 MiB; any map holds at
