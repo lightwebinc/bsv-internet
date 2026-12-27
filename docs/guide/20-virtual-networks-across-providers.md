@@ -163,8 +163,8 @@ do not.
 
 | Way | What it is | Choose it when | Its cost |
 |---|---|---|---|
-| **Direct links** | a TCP stream between each pair of gateways at different sites, sealed with one-time keys (document E, section 4.1) | always: it is the default and needs only unicast | a full mesh of streams; every gateway needs a locator others can reach |
-| **The network's topic** | batches published as objects to the network's own topic on the multicast fabric, sealed to a key of the period (document E, section 4.2) | members sit at edges of the fabric and one send should reach every site | a site with several gateways delivers topic traffic more than once; topic traffic does not cross a border |
+| **Direct links** | a TCP stream between each pair of gateways at different sites, sealed with one-time keys (documents T section 3, E section 4.1) | always: it is the default and needs only unicast | a full mesh of streams; every gateway needs a locator others can reach |
+| **The network's topic** | batches published as objects to the network's own topic on the multicast fabric, sealed to a key of the period (documents T section 4, E section 4.2) | members sit at edges of the fabric and one send should reach every site | a site with several gateways delivers topic traffic more than once; topic traffic does not cross a border |
 | **A transit station** | a third party that carries the two gateways' link in hop carriers; a route's locator names it with `via` (document E, section 3.10) | a gateway has no address the others can reach, or the path between two providers is poor | the station checks stamps and signatures and may ask for a funded channel (Chapter 11, *The payment channel*). It holds no key of the link and reads no packet. It can drop or delay |
 | **A border** | a gateway granted in two networks (Section 20.5), or marked for the Internet (Section 20.6) | traffic must leave the network | the first sender's proof ends at the border |
 

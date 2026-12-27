@@ -266,8 +266,8 @@ Defined by document E. A gateway counts each name, per network.
 
 Batch body types: 1 packets, 2 key offer, 3 handover, 4 probe, 5 hop
 carrier. Suites: 0 not sealed, 1 one-time keys (links), 2 a key for one
-period (the topic). Hop carrier frame kinds: 1 a sheet, 2 a carrier,
-3 "send me this sheet".
+period (the topic). Hop carrier frame kinds (link frame kinds, document T section 2): 1 a
+sheet, 2 a carrier, 3 "send me this sheet".
 
 ## B.10 Channel refusals and states
 

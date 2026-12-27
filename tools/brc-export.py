@@ -32,6 +32,7 @@ DOCS = os.path.join(HERE, "..", "docs")
 # letter: (source file, default category upstream)
 SET = {
     "A": ("brc-tbd-internet-postage.md", "transactions"),
+    "T": ("brc-tbd-beef-over-ip.md", "peer-to-peer"),
     "C": ("brc-tbd-certified-addresses.md", "peer-to-peer"),
     "E": ("brc-tbd-ip-over-beef.md", "transactions"),
     "D": ("brc-tbd-payment-channel.md", "payments"),
@@ -56,7 +57,7 @@ PRIVATE = [
     (r"\u2014", "an em dash"),
     (r"Status:\*\* draft, unpublished", "the drafting status note"),
     (r"of this repository|this repository\b", "a reference to the drafting repository"),
-    (r"\b[Dd]ocuments? [ACDEF]\b", "a draft letter that was not turned into a BRC number"),
+    (r"\b[Dd]ocuments? [ACDEFT]\b", "a draft letter that was not turned into a BRC number"),
 ]
 DOC_NETS = [ipaddress.ip_network(n) for n in (
     "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "0.0.0.0/8", "2001:db8::/32", "3fff::/20",
@@ -131,7 +132,7 @@ def convert(letter, text, numbers, dirs, vectors_url, known):
     def sibling(mm):
         k = by_file[mm.group(2)]
         label = mm.group(1)
-        if re.fullmatch(r"[Dd]ocument [ACDEF]", label) or label == mm.group(2):
+        if re.fullmatch(r"[Dd]ocument [ACDEFT]", label) or label == mm.group(2):
             label = brc(k)
         return "[%s](%s)" % (label, rel(here, dirs[k], numbers[k]))
     text = re.sub(r"\[([^\]]+)\]\((brc-tbd-[a-z-]+\.md)\)", sibling, text)
@@ -143,11 +144,11 @@ def convert(letter, text, numbers, dirs, vectors_url, known):
 
     def prose(s):
         def many(mm):
-            letters = re.findall(r"[ACDEF]", mm.group(2))
+            letters = re.findall(r"[ACDEFT]", mm.group(2))
             names = [brc(k) for k in letters]
             joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
             return joined
-        s = re.sub(r"\b([Dd])ocuments ((?:[ACDEF](?:, | and )?)+)(?: of this repository)?", many, s)
+        s = re.sub(r"\b([Dd])ocuments ((?:[ACDEFT](?:, | and )?)+)(?: of this repository)?", many, s)
 
         def single(mm):
             k = mm.group(1)
@@ -155,7 +156,7 @@ def convert(letter, text, numbers, dirs, vectors_url, known):
                 first.add(k)
                 return link(k)
             return brc(k)
-        s = re.sub(r"(?<!\[)\b[Dd]ocument ([ACDEF])\b(?: of this repository)?", single, s)
+        s = re.sub(r"(?<!\[)\b[Dd]ocument ([ACDEFT])\b(?: of this repository)?", single, s)
         return s
     text = outside_code(text, prose)
     # one line in the references of each draft

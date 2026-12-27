@@ -3,7 +3,7 @@
 Lightweb Inc.
 
 > **Status:** draft, unpublished. Document E of the BEEF over IP set (see
-> [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
+> [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No BRC number is assigned. Nothing here is
 > frozen: every identifier is provisional until its first publish
 > (section 10).
 
@@ -34,7 +34,11 @@ This BRC is licensed under the Apache License 2.0.
 | Where does a destination live? | the route records of the owner's signed file | 3.8, 6 |
 | Can anyone between read it? | no: on a link the body is sealed to a one-time key, and on the topic to a key for one period that only members are handed, unless a network allows clear traffic | 3.4 to 3.6, 3.9 |
 
-Two carriers move a batch, with the same record on both:
+Two carriers move a batch, with the same record on both. How a carrier
+crosses an IP network on each (link frames, opening and liveness of a
+link, the topic's object, the same carrier twice) is
+[document T](brc-tbd-beef-over-ip.md); this document adds what is
+particular to IP packets:
 
 | Carrier | Reaches | Sealed |
 |---|---|---|
@@ -42,7 +46,7 @@ Two carriers move a batch, with the same record on both:
 | The network's topic on the multicast network (BRC-148, BRC-149) | every member that asked for it (BRC-223) | by default, to a key for one period that each sender hands to the members |
 
 This document covers the encapsulation and the forwarding a site gateway
-does with a static signed file. Addresses are document C. The stamp and
+does with a static signed file. The transport underneath is document T. Addresses are document C. The stamp and
 the sheet are [document A](brc-tbd-internet-postage.md) (the stamp in its
 section 2, the carrier in section 3, the stamp proof in section 4); this
 document gives the gateway's profile of them (section 3.1). Records that are looked up, not read
@@ -250,18 +254,14 @@ HKDF is RFC 5869 with SHA-256. `suite` is one byte, `0x01`. Keys are the
 
 #### 3.7 Link frames
 
-A link is a stream of frames: a 4-byte big-endian length that counts the
-kind byte and the object; then the kind byte; then the object. The length
-is 1 to 1 MiB plus 64 KiB plus 1. A length outside that ends the stream.
+A link is the stream of frames of document T section 2: kinds 1 to 3
+(sheet, carrier, "send me this sheet") are T's. This document assigns
+kinds 4 and 5:
 
 | Kind | Object |
 |---|---|
-| 1 | a sheet: Atomic BEEF (BRC-95) of the sheet alone, with its Merkle path |
-| 2 | a carrier: the raw transaction |
-| 3 | "send me this sheet": its 32-byte txid |
 | 4 | a certificate of an inner address of the sender's (document C), at most 16 KiB |
 | 5 | "show me your certificates again": no object; answered once on a stream |
-| 0, 6 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
 
 **Certificates on a link (kinds 4 and 5).** A link end MAY be set to
 deliver a packet only when its source is a certified address of the peer's
@@ -478,54 +478,36 @@ section 7.1.
 
 #### 4.1 The unicast link
 
-The stream is trusted for nothing. Everything is checked from the carrier,
-its sheet and headers.
+The link is document T section 3: who opens, sheets before carriers,
+bounds on streams not yet known, locators and liveness. Its opening, its
+proof and its probe are this document's:
 
 | Rule | Why |
 |---|---|
-| Of two gateways, the one with the lower identity key opens the stream | no negotiation |
-| The end that opens offers first. The end that answers spends nothing until that offer has verified, and ends a stream that brings none within 10 s | connecting costs a stranger's target no stamp |
+| The opening is a key offer (section 3.5): the end that opens offers first, and the end that answers spends nothing until that offer has verified | connecting costs a stranger's target no stamp |
 | The first offer on a stream MUST have been made within the last 70 s by its own `created`, and no more than one minute ahead | an offer names no stream; an old one would otherwise serve anyone who had read it |
 | A link carries traffic only once it is proven: the peer has sent an offer that answers one made on this stream, or a sealed batch that opens under one | the end that opens offers a second time, naming the answering end's offer, so both hold the proof |
-| A new stream starts clean | no key state on disk |
-| A sheet is sent before the first carrier on it; a carrier whose sheet is not held waits at most 30 s, among at most 64, while the sheet is asked for at most once a second | a stream may lose its start |
-| At most 64 sheets are held at each end, oldest dropped first | bounded state |
-| A write the peer does not take within 5 s ends the stream | the link is down and its flows move (section 6.3) |
-| An end with no stamp left stops | going on would only cost the other end stamps |
-
-Bounds at the answering end for streams it does not know yet: 16 awaited
-at once, each for at most 10 s, 2 from one source (an IPv4 address or an
-IPv6 /64); 4 openings verified at once, 64 more in line for at most 2 s; a
-verified stream takes the link from a running one at most once in 5 s.
-After three streams in a row that brought no offer back, the wait between
-tries doubles, up to 5 minutes.
-
-Locators and liveness:
-
-| Point | Rule |
-|---|---|
-| Which locator | for each new stream, the lowest priority that has a locator not in a wait; one drawn at random in proportion to weight |
-| A sign of life | a checked record only the peer could have made for this gateway on this stream |
-| The probe | an end that has sent no batch for one interval sends a probe, and the other end answers when it has sent nothing for an interval either. An answer is never answered |
-| The interval | each end states its own in its offers; both use the longer. Default 30 s, bounds 5 s to 1 h |
-| A peer that states no interval | is not probed and is never judged dead for its silence |
-| Dead | no sign of life for two intervals at the end that opened, three at the end that answers: the stream ends |
-| A dead locator | is left at once for another, and tried again after a wait that doubles, up to 5 minutes |
+| A sign of life is a checked record only the peer could have made for this gateway on this stream | as document T |
+| The probe interval is stated under key 10 of an offer's record (section 3.5); the probe is payload type 4 (section 3.9) | as document T |
+| A link that dies moves its flows (section 6.3) | - |
 
 #### 4.2 The topic
 
+The topic carries a batch's carrier as document T section 4 says (the
+object, the sheet with its path, the carry name, sheets held). What is
+particular to a network's topic:
+
 | Point | Rule |
 |---|---|
-| Object | a BEEF object (BRC-149) whose subject is the carrier. The first batch a gateway sends on a sheet in a run, and each batch whose stamp's output index is a multiple of 16, carries the sheet with its Merkle path; the others name the sheet by txid |
 | Sealing | suite 2 by default. Clear batches are sent and taken only where the network's owner and the gateway's operator both allow clear traffic (default off) |
 | A sealed batch whose key is not held | refused before its stamp is looked at (`no_key`), so it is taken once the key arrives |
-| Name on the plane | a carry name of at most 64 bytes. It only brings the object to the gateway; the network a batch belongs to is the one its signed record names |
+| Carry name | at most 64 bytes; the network a batch belongs to is the one its signed record names |
 | Who is heard | a publisher with a live grant that is a member, other than the gateway itself |
 | Who sends | a gateway that is a member |
-| Sheets held | at most 4096, oldest dropped first |
 
 One verifier and one record of stamps used serve every link and the topic
-of a network, so a batch that arrives on both is delivered once.
+of a network (document T section 5), so a batch that arrives on both is
+delivered once.
 
 ### 5. The site gateway's tenancy
 
@@ -714,16 +696,8 @@ on disk, and MUST refuse a different table under the same sequence.
 
 ### 8. The same batch twice
 
-| What arrived | Gateway does | Counter |
-|---|---|---|
-| The same carrier on a stamp used here | drops it, quietly | duplicates |
-| Another carrier on a stamp used here: the minter signed two | drops it | double use |
-| A stamp on a sheet too old or too young | drops it | stale |
-
-A duplicate is normal on a network with more than one path. A double use
-is a publisher misbehaving. A stamp is recorded when it is taken and
-reaches the disk at a short interval; after a crash a batch from the last
-interval may be delivered once more, which IP allows.
+As document T section 5, with one record of stamps used per network. A
+batch delivered once more after a crash is allowed: IP allows it.
 
 ### 9. Assigned numbers
 
@@ -745,8 +719,7 @@ All provisional until first publish.
 | Sealing suites | 0 none, 1 one-time keys, 2 period keys | section 3.4 |
 | Versions | offer `0x02`, handover `0x01`, hop carrier `0x01` | sections 3.5, 3.9, 3.10 |
 | Probe | `0x01` ask, `0x02` answer | section 3.9 |
-| Link frame kinds | 1 to 5 | section 3.7 |
-| Ports | none claimed: a locator carries its port | - |
+| Link frame kinds | 4 certificate, 5 "show me your certificates again" (1 to 3 are document T's) | section 3.7 |
 
 ### 10. What is frozen, and the seams
 
@@ -769,7 +742,7 @@ now because they cannot be added after.
 |---|---|
 | A forged inner source | the source must be inside a live grant of the gateway that signed the batch, checked at the sender and again at every receiver |
 | A batch nobody answers for | no stamp, no delivery; the signature is never skipped |
-| A batch shown again | one use of a stamp per gateway and network, kept on disk; the same carrier again is dropped quietly, another carrier on the same stamp is counted as a double use |
+| A batch shown again | one use of a stamp per gateway and network (document T section 5) |
 | An offer shown again | an offer names its receiver and its end; the first on a stream MUST be no older than 70 s; a link carries traffic only once an offer made on this stream is answered |
 | A handover or probe shown again | each is a batch on its own stamp, sealed under the link's key: a copy is a duplicate, and a copy on another stream does not open |
 | A sealed body shown under another record | the associated data binds the publisher, network, payload type, suite and key reference; the nonce is the record's `seq` |
@@ -783,7 +756,6 @@ now because they cannot be added after.
 | Eavesdropping on the topic | sealing to period keys handed out pairwise. A removed member reads on only to the end of the last period it was handed |
 | A sealed batch shown before its key arrives, to use up its stamp | refused as `no_key` before the stamp is looked at |
 | A captured offer shown elsewhere | an offer names its receiver; the first on a stream must be fresh |
-| A stranger holding a listener | nothing is spent on a stream until its opening verifies; bounds on streams awaited and openings checked |
 | A replayed or rolled-back static file | sequence floor kept on disk, with the table's hash |
 | A stamp swept after use | not noticed: a gateway has no view of spends. The age limit bounds the exposure |
 | A transit station that forges or replays | it cannot sign as the origin; the origin's stamp is used once at the destination |
@@ -798,9 +770,7 @@ after the last gateway (packets leave as plain IPv6).
 | Point | Rule |
 |---|---|
 | The period | the same at both ends of a link |
-| The headers | each gateway's own, from a local header service (see the block header service draft) |
 | Site routing | the site's routing daemon redistributes the network table's routes; no routing protocol runs between gateways |
-| Interest in the topic | announced to the multicast network under BRC-223 |
 | Clear topic traffic | gateways of one network set it alike |
 
 ### 13. Open questions
@@ -811,7 +781,6 @@ after the last gateway (packets leave as plain IPv6).
 | Steady-state rate | not yet measured past slow start |
 | IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
 | How much to pad a sealed body | no measurement of what sizes leak |
-| Datagrams for the link | one carrier per datagram is the natural form; not built |
 
 ## Implementations
 
@@ -836,4 +805,4 @@ reader reads the first implementation's own vectors.
 
 - RFC 2119, RFC 4443, RFC 5869, RFC 8174, RFC 8949, RFC 9420
 - BRC-42, BRC-43, BRC-95, BRC-148, BRC-149, BRC-223
-- Documents A, C, D and F of this repository
+- Documents A, T, C, D and F of this repository

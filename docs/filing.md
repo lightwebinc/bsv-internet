@@ -2,12 +2,12 @@
 
 > **Status:** a plan. Nothing has been filed. Filing makes the drafts
 > public, and that is the owner's decision, one document at a time or all
-> five together.
+> six together.
 
-The five drafts in this directory are written in the form the
+The six drafts in this directory are written in the form the
 [BRCs repository](https://github.com/bsv-blockchain/BRCs) uses, so that
 filing is a mechanical step: choose the numbers, run one command, copy
-five files and add ten index lines. This page says how.
+six files and add twelve index lines. This page says how.
 
 ## The form
 
@@ -64,19 +64,20 @@ The result on 2026-12-27:
 | Files on `master` | 1 to 270 without 146 and 236; and 300, 325, 326, 369, 370 |
 | Once assigned, now gone | 146 (deleted), 236 (added, then removed); 156 is withdrawn and its file remains |
 | Open pull requests | 271, 272, 273, 274, 275, 276 and 280 |
-| Lowest available | **277, 278, 279, 281, 282**, then 283 onward |
+| Lowest available | **277, 278, 279, 281, 282, 283**, then 284 onward |
 
-| Draft | Title | Category upstream | Number by the rule | A block of five in a row |
+| Draft | Title | Category upstream | Number by the rule | A block of six in a row |
 |---|---|---|---|---|
 | A | Internet Postage | `transactions` | 277 | 281 |
-| C | Certified Addresses on BSV | `peer-to-peer` | 278 | 282 |
-| E | IP over BEEF | `transactions` | 279 | 283 |
-| D | Payment Channel for Metered Service | `payments` | 281 | 284 |
-| F | Virtual Networks | `overlays` | 282 | 285 |
+| T | BEEF over IP | `peer-to-peer` | 278 | 282 |
+| C | Certified Addresses on BSV | `peer-to-peer` | 279 | 283 |
+| E | IP over BEEF | `transactions` | 281 | 284 |
+| D | Payment Channel for Metered Service | `payments` | 282 | 285 |
+| F | Virtual Networks | `overlays` | 283 | 286 |
 
-The order A, C, E, D, F is the reading order of the set. Two choices are
+The order A, T, C, E, D, F is the reading order of the set. Two choices are
 shown because they differ. The rule's numbers skip 280, which an open
-pull request claims. The block 281 to 285 keeps the set together and was
+pull request claims. The block 281 to 286 keeps the set together and was
 the plan before the rule was read; it leaves 277 to 279 unused, which the
 rule forbids ("do not select a convenient higher number"). **Use the
 rule's numbers** unless the maintainers agree to a block.
@@ -86,6 +87,7 @@ Why each category:
 | Draft | Category | Because |
 |---|---|---|
 | A | `transactions` | a stamp, a carrier and a stamp proof are transaction forms, and it extends BRC-223, which is there. `payments` is the other fit |
+| T | `peer-to-peer` | it moves signed objects between two stations over a link or a topic, independent of what they hold; sessions (BRC-103) are there. `transactions` is the other fit |
 | C | `peer-to-peer` | it certifies an address to an identity key; identity certificates (BRC-52) and sessions (BRC-103) are there |
 | E | `transactions` | it carries data in BEEF objects on the multicast network, beside BRC-124 to BRC-143 and BRC-223 |
 | D | `payments` | a payment channel |
@@ -95,7 +97,8 @@ Why each category:
 
 ```sh
 python3 tools/brc-export.py --out /var/tmp/brc-out \
-    --number A=277 --number C=278 --number E=279 --number D=281 --number F=282 \
+    --number A=277 --number T=278 --number C=279 --number E=281 \
+    --number D=282 --number F=283 \
     --upstream /path/to/BRCs
 ```
 
@@ -109,7 +112,7 @@ What it changes in each file:
 
 | In the draft | In the output |
 |---|---|
-| `docs/brc-tbd-internet-postage.md` and the four others | `<category>/NNNN.md` |
+| `docs/brc-tbd-internet-postage.md` and the five others | `<category>/NNNN.md` |
 | `# BRC-TBD: Title` | `# BRC-NNN: Title` |
 | the status note under the author | removed |
 | `[document A](brc-tbd-internet-postage.md)` and any other link to a draft of the set | `[BRC-NNN](./NNNN.md)` in the same category, `[BRC-NNN](../<category>/NNNN.md)` in another |
@@ -155,7 +158,7 @@ implementations' own vector files are already public in bcommon and bvpc.
 | Documentation addresses only | the export's check |
 | The vectors are public | the address given as `--vectors-url` opens without signing in |
 | The vectors are current | `python3 vectors/gen.py` changes no file; `python3 vectors/check.py` passes |
-| Every draft the filed one links to is filed with it | the five link to each other; file them in one pull request, or A first and each later one after what it cites |
+| Every draft the filed one links to is filed with it | the six link to each other; file them in one pull request, or A first and each later one after what it cites |
 | The index lines are added | `INDEX-LINES.md`, then `python3 scripts/brc_redirect_map.py check` in the upstream checkout |
 | The pull request says what it is | upstream's template: "Proposes a new standard" |
 

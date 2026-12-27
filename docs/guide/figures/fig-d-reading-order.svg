@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">Reading order of the specifications</title>
-  <desc id="d">Seven steps from left to right and top to bottom: the multicast frame set, topic interest, Internet Postage, certified addresses, IP over BEEF, the payment channel and virtual networks, each with the chapters that teach it. The first two are published; the last five are drafts.</desc>
+  <desc id="d">Eight steps from left to right and top to bottom: the multicast frame set, topic interest, Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks, each with the chapters that teach it. The first two are published; the last six are drafts.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -57,28 +57,33 @@
   <text class="s" x="506" y="107">draft A</text>
   <text class="s" x="506" y="124">chapter 8</text>
   <rect class="proof" x="722" y="64" width="206" height="92" rx="10"/>
-  <text class="h" x="736" y="88">4  Certified addresses</text>
-  <text class="s" x="736" y="107">draft C</text>
-  <text class="s" x="736" y="124">chapters 3 and 9</text>
-  <rect class="proof" x="147" y="200" width="206" height="92" rx="10"/>
-  <text class="h" x="161" y="224">5  IP over BEEF</text>
-  <text class="s" x="161" y="243">draft E</text>
-  <text class="s" x="161" y="260">chapter 10</text>
-  <rect class="proof" x="377" y="200" width="206" height="92" rx="10"/>
-  <text class="h" x="391" y="224">6  Payment channel</text>
-  <text class="s" x="391" y="243">draft D</text>
-  <text class="s" x="391" y="260">chapter 11</text>
-  <rect class="proof" x="607" y="200" width="206" height="92" rx="10"/>
-  <text class="h" x="621" y="224">7  Virtual networks</text>
-  <text class="s" x="621" y="243">draft F</text>
-  <text class="s" x="621" y="260">chapters 12 and 20</text>
+  <text class="h" x="736" y="88">4  BEEF over IP</text>
+  <text class="s" x="736" y="107">draft T</text>
+  <text class="s" x="736" y="124">chapters 10, 17 and 20</text>
+  <rect class="proof" x="32" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="46" y="224">5  Certified addresses</text>
+  <text class="s" x="46" y="243">draft C</text>
+  <text class="s" x="46" y="260">chapters 3 and 9</text>
+  <rect class="proof" x="262" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="276" y="224">6  IP over BEEF</text>
+  <text class="s" x="276" y="243">draft E</text>
+  <text class="s" x="276" y="260">chapter 10</text>
+  <rect class="proof" x="492" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="506" y="224">7  Payment channel</text>
+  <text class="s" x="506" y="243">draft D</text>
+  <text class="s" x="506" y="260">chapter 11</text>
+  <rect class="proof" x="722" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="736" y="224">8  Virtual networks</text>
+  <text class="s" x="736" y="243">draft F</text>
+  <text class="s" x="736" y="260">chapters 12 and 20</text>
   <path class="line" d="M238 110 L262 110" marker-end="url(#a)"/>
   <path class="line" d="M468 110 L492 110" marker-end="url(#a)"/>
   <path class="line" d="M698 110 L722 110" marker-end="url(#a)"/>
-  <path class="line" d="M825 156 L825 178 L250 178 L250 200" marker-end="url(#a)"/>
-  <path class="line" d="M353 246 L377 246" marker-end="url(#a)"/>
-  <path class="line" d="M583 246 L607 246" marker-end="url(#a)"/>
-  <text class="lab" x="32" y="326">A network moves numbered objects; a receiver says what it wants; a sender shows it answers for what it sends;</text>
+  <path class="line" d="M825 156 L825 178 L135 178 L135 200" marker-end="url(#a)"/>
+  <path class="line" d="M238 246 L262 246" marker-end="url(#a)"/>
+  <path class="line" d="M468 246 L492 246" marker-end="url(#a)"/>
+  <path class="line" d="M698 246 L722 246" marker-end="url(#a)"/>
+  <text class="lab" x="32" y="326">A network moves numbered objects; a receiver says what it wants; a sender shows it answers for what it sends; carriers cross IP;</text>
   <text class="lab" x="32" y="344">an address is provably its owner's; packets ride in the same objects; carrying is paid as it is metered; networks are built from those parts.</text>
   <text class="bl" x="32" y="376">Blue: published upstream (BRC-223 signed mode is an open amendment).</text>
   <text class="pl" x="470" y="376">Amber: drafts, unpublished, no number assigned.</text>

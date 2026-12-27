@@ -366,6 +366,7 @@ enrolled anywhere first.
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)
 - [Internet Postage](../brc-tbd-internet-postage.md)
 - [Certified Addresses on BSV](../brc-tbd-certified-addresses.md)
+- [BEEF over IP](../brc-tbd-beef-over-ip.md)
 - [IP over BEEF](../brc-tbd-ip-over-beef.md)
 - [Payment Channel for Metered Service](../brc-tbd-payment-channel.md)
 - [Virtual Networks](../brc-tbd-virtual-networks.md)
