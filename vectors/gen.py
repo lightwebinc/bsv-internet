@@ -182,6 +182,16 @@ def static_file():
                                  5: B.sorted_list([g_a, g_b]), 6: B.sorted_list([r_a, r_b]), 7: b"later"}), OWNER)
     B.read_static_file(kept, owner, NETWORK, now, 4)
 
+    def nested(arrays):
+        v = 0
+        for _ in range(arrays):
+            v = [v]
+        return B.envelope(1, B.cbor({0: B.MAGIC[1], 1: NETWORK, 2: 6, 3: issued, 4: expiry,
+                                     5: B.sorted_list([g_a, g_b]), 6: B.sorted_list([r_a, r_b]), 7: v}), OWNER)
+    deep = nested(15)       # the innermost value is 16 levels below the table's map
+    B.read_static_file(deep, owner, NETWORK, now, 4)
+    refuse("unknown key 7 nested 17 levels below the table's map", nested(16))
+
     write("e-static-file.json", {
         "document": "IP over BEEF, sections 3.8 and 7.4; Virtual Networks, sections 3.1 to 3.3 and 3.6",
         "keys": KEYS, "network_name": NETWORK_NAME, "network": H(NETWORK),
@@ -193,6 +203,9 @@ def static_file():
              "routes": len(got["routes"]), "table_hash": H(got["hash"])},
             {"name": "a table with unknown key 7, kept and ignored", "file": H(kept), "owner": H(owner),
              "network": H(NETWORK), "now": now, "min_sequence": 4, "sequence": 5, "grants": 2, "routes": 2},
+            {"name": "unknown key 7 nested 16 levels below the table's map (deeper than a batch record may be)",
+             "file": H(deep), "owner": H(owner), "network": H(NETWORK), "now": now, "min_sequence": 4,
+             "sequence": 6, "grants": 2, "routes": 2},
         ],
         "refused": cases,
     })
@@ -342,8 +355,188 @@ def channel_files():
     })
 
 
+
+# ----------------------------------------------------------- document A
+
+HEIGHT, TIP = 100, 110
+
+
+def _sheet(label, stamps):
+    """A sheet: one made-up input, the stamps (value, lock), no change."""
+    return B.tx_bytes(1, [(fixed("coin for " + label, 32), 0, b"\x00", 0xFFFFFFFF)], stamps, 0)
+
+
+def _refusal(name, code, **kw):
+    return dict({"name": name, "code": code}, **{k: (H(v) if isinstance(v, bytes) else v) for k, v in kw.items()})
+
+
+def postage_files():
+    minter, door, other_door = key("minter"), key("door"), key("another door")
+    mpub, dpub = B.pub_of(minter), B.pub_of(door)
+    topic = B.sha256(b"tm_example_topic")
+    kid_i, kid_h = fixed("interest sheet key id", 16), fixed("host sheet key id", 16)
+    I, Hp, O = B.INTEREST, B.HOST, B.OWNER_PROFILE
+
+    # the interest sheet: stamps 0 and 1 made out to the door, 2 to another door
+    sp_i = B.stamp_priv(I, minter, kid_i.hex(), dpub)
+    sp_x = B.stamp_priv(I, minter, kid_i.hex(), B.pub_of(other_door))
+    lock_i, lock_x = B.stamp_lock(B.pub_of(sp_i), B.TI_TAG), B.stamp_lock(B.pub_of(sp_x), B.TI_TAG)
+    sheet_i = _sheet("interest", [(1000, lock_i), (1000, lock_i), (1000, lock_x)])
+    # the host sheet: open stamps
+    sp_h = B.stamp_priv(Hp, minter, kid_h.hex())
+    lock_h = B.stamp_lock(B.pub_of(sp_h), B.TI_TAG)
+    sheet_h = _sheet("host", [(1000, lock_h), (1000, lock_h)])
+    # the gateway's sheet (document E section 3.1): open stamps under the record's sheet key
+    gw_b = B.pub_of(GW_B)
+    sheet_key = fixed("sheet key b", 16)
+    sp_g = B.stamp_priv(B.GATEWAY, GW_B, sheet_key.hex())
+    lock_g = B.stamp_lock(B.pub_of(sp_g), B.GATEWAY.tag)
+    sheet_g = _sheet("gateway b", [(500, lock_g), (500, lock_g)])
+
+    ids = [B.hash256(x) for x in (sheet_i, sheet_h, sheet_g)]
+    root, paths = B.block_paths([fixed("another transaction in the block", 32)] + ids)
+    bump = {t: B.bump_bytes(HEIGHT, paths[n + 1]) for n, t in enumerate(ids)}
+    id_i, id_h, id_g = ids
+
+    def proof(carrier, sheet, with_path=True):
+        sid = B.hash256(sheet)
+        return B.atomic_beef(B.hash256(carrier), [bump[sid]] if with_path else [],
+                             [(sheet, 0 if with_path else None), (carrier, None)])
+
+    def sheet_object(sheet):
+        return B.atomic_beef(B.hash256(sheet), [bump[B.hash256(sheet)]], [(sheet, 0)])
+
+    not_after = 1767232800
+    pay_i = B.interest_payload(topic, mpub, dpub, kid_i, not_after)
+    pay_h = B.host_payload(topic, mpub, kid_h, not_after)
+    car_i = B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i)
+    car_h = B.build_carrier(Hp, minter, pay_h, id_h, 0, lock_h, 1000, sp_h)
+    n = 7
+    name = B.provable_name(id_i, n)
+    pay_o = B.owner_payload(id_i, n, mpub)
+    car_o = B.build_carrier(O, minter, pay_o, id_i, 1, lock_i, 1000, sp_i)
+
+    def shown(profile, carrier, sheet_id, vout, payload, made_out):
+        return {"minter": H(mpub), "sheet_txid": H(sheet_id[::-1]), "vout": vout, "value": 1000,
+                "height": HEIGHT, "payload": H(payload), "made_out": made_out,
+                "carrier_txid": H(B.hash256(carrier)[::-1])}
+
+    used = lambda sid, vout, c: {"seen": {"floor": 0, "entries": [
+        {"sheetTxid": H(sid[::-1]), "vout": vout, "carrier": H(B.hash256(c)[::-1])}]}}
+    second_i = B.build_carrier(I, minter, B.interest_payload(topic, mpub, dpub, kid_i, not_after + 1),
+                               id_i, 0, lock_i, 1000, sp_i)
+    refused = [
+        _refusal("lock time one second later", "REFUSED-MINEABLE", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i,
+                                             locktime=B.CARRIER_LOCKTIME + 1), sheet_i)),
+        _refusal("sequence 1", "REFUSED-MINEABLE", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i, sequence=1), sheet_i)),
+        _refusal("high S in the unlocking script", "REFUSED-UNLOCKING", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i, high_s=True), sheet_i)),
+        _refusal("payload version 2", "REFUSED-DECODE", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, b"tir\x02" + pay_i[4:], id_i, 0, lock_i, 1000, sp_i), sheet_i)),
+        _refusal("the door in the payload is not a key", "REFUSED-DECODE", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i[:69] + b"\x02" + b"\xff" * 32 + pay_i[102:], id_i, 0,
+                                             lock_i, 1000, sp_i), sheet_i)),
+        _refusal("record under the host key id", "REFUSED-KEY-DERIVE", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i, record_key_id="host"),
+                             sheet_i)),
+        _refusal("record signature over other bytes", "REFUSED-SIG", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_i,
+                                             signed_bytes=pay_i + b"\x00"), sheet_i)),
+        _refusal("stamp made out to another door", "REFUSED-UNBOUND", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 2, lock_x, 1000, sp_x), sheet_i)),
+        _refusal("under the door's floor", "REFUSED-VALUE", profile="interest",
+                 policy={"to": True, "minValue": 1001}, proof=proof(car_i, sheet_i)),
+        _refusal("sheet below the floor of the record of stamps used", "REFUSED-STALE", profile="interest",
+                 policy={"to": True, "seen": {"floor": HEIGHT + 1, "entries": []}}, proof=proof(car_i, sheet_i)),
+        _refusal("the same carrier again", "REFUSED-REPLAY", profile="interest",
+                 policy=dict(used(id_i, 0, car_i), to=True), proof=proof(car_i, sheet_i)),
+        _refusal("a second carrier on a stamp used here", "REFUSED-FORK", profile="interest",
+                 policy=dict(used(id_i, 0, car_i), to=True), proof=proof(second_i, sheet_i)),
+        _refusal("input signed by another key", "REFUSED-SIG", profile="interest", policy={"to": True},
+                 proof=proof(B.build_carrier(I, minter, pay_i, id_i, 0, lock_i, 1000, sp_x), sheet_i)),
+        _refusal("sheet with no Merkle path", "REFUSED-BUMP", profile="interest", policy={"to": True},
+                 proof=proof(car_i, sheet_i, with_path=False)),
+        _refusal("path at a height no header is held for", "REFUSED-BUMP", profile="interest", policy={"to": True},
+                 proof=B.atomic_beef(B.hash256(car_i), [B.bump_bytes(HEIGHT + 1, paths[1])],
+                                     [(sheet_i, 0), (car_i, None)])),
+        _refusal("older than the door allows", "REFUSED-STALE", profile="interest",
+                 policy={"to": True, "maxAge": TIP - HEIGHT - 1}, proof=proof(car_i, sheet_i)),
+        _refusal("not deep enough", "REFUSED-STALE", profile="interest",
+                 policy={"to": True, "minConf": TIP - HEIGHT + 2}, proof=proof(car_i, sheet_i)),
+        _refusal("spent by another transaction", "REFUSED-RETRACTED", profile="interest",
+                 policy={"to": True, "spends": {"spender": H(B.hash256(second_i)[::-1])}}, proof=proof(car_i, sheet_i)),
+        _refusal("a host record on a stamp made out to a door", "REFUSED-KEY-DERIVE", profile="host", policy={},
+                 proof=proof(B.build_carrier(Hp, minter, B.host_payload(topic, mpub, kid_i, not_after), id_i, 1,
+                                             lock_i, 1000, sp_i), sheet_i)),
+        _refusal("an interest record is not host evidence", "REFUSED-DECODE", profile="host", policy={},
+                 proof=proof(car_i, sheet_i)),
+    ]
+    other_owner = B.build_carrier(O, minter, B.owner_payload(id_h, n, mpub), id_i, 1, lock_i, 1000, sp_i)
+    write("a-postage.json", {
+        "document": "Internet Postage, sections 2 to 5 and 7",
+        "keys": {"minter": {"private": "%064x" % minter, "public": H(mpub)},
+                 "door": {"private": "%064x" % door, "public": H(dpub)},
+                 "another_door": {"private": "%064x" % other_door, "public": H(B.pub_of(other_door))}},
+        "chain": {"note": "a made-up block of four transactions; nothing here is on a real chain",
+                  "blocks": [{"height": HEIGHT, "root": H(root)}], "tip": TIP},
+        "topic": H(topic),
+        "interest": {"sheet_key_id": H(kid_i), "stamp_key_made_out_to_door": H(B.pub_of(sp_i)),
+                     "stamp_lock": H(lock_i), "sheet": H(sheet_i), "sheet_txid": H(id_i[::-1]),
+                     "sheet_object": H(sheet_object(sheet_i)), "stamps": [0, 1, 2],
+                     "payload": H(pay_i), "carrier": H(car_i), "proof": H(proof(car_i, sheet_i)),
+                     "policy": {"to": True}, "stamp": shown(I, car_i, id_i, 0, pay_i, True)},
+        "host": {"sheet_key_id": H(kid_h), "stamp_key_open": H(B.pub_of(sp_h)), "stamp_lock": H(lock_h),
+                 "sheet": H(sheet_h), "sheet_txid": H(id_h[::-1]), "sheet_object": H(sheet_object(sheet_h)),
+                 "stamps": [0, 1], "payload": H(pay_h), "carrier": H(car_h), "proof": H(proof(car_h, sheet_h)),
+                 "policy": {}, "stamp": shown(Hp, car_h, id_h, 0, pay_h, False)},
+        "ownership": {"name": name, "topic": H(B.sha256(name.encode())), "n": n, "payload": H(pay_o),
+                      "carrier": H(car_o), "proof": H(proof(car_o, sheet_i)), "owner": H(mpub),
+                      "refused": [
+                          _refusal("payload names another sheet", "REFUSED-TOPIC", proof=proof(other_owner, sheet_i)),
+                          _refusal("proof for another topic than the one asked about", "REFUSED-TOPIC",
+                                   proof=proof(car_o, sheet_i), want=B.sha256(b"tm_example_topic")),
+                          _refusal("n with a leading zero", "name", topic_name=name[:-1] + "07"),
+                          _refusal("txid in upper case", "name", topic_name="tm_pt_" + H(id_i[::-1]).upper() + "_7"),
+                      ]},
+        "refused": refused,
+    })
+
+    # document E sections 3.1 and 3.5: the key offer of e-offer.json in its carrier
+    a = B.pub_of(GW_A)
+    body = B.offer_body(B.pub_of(key("b one-time")), a, bytes(16), 1767232800)
+    rec = B.batch_record(gw_b, NETWORK, 1, sheet_key, 2, 0, b"", body, 1767225600000000)
+    car_g = B.build_carrier(B.GATEWAY, GW_B, rec, id_g, 0, lock_g, 500, sp_g)
+    rec_v1 = B.cbor({0: b"gwr\x01", 1: gw_b, 2: NETWORK, 3: 1, 4: sheet_key, 5: 2, 6: 0, 7: b"", 8: body, 9: 1})
+    wrong_key = B.batch_record(gw_b, NETWORK, 1, fixed("sheet key a", 16), 2, 0, b"", body, 1767225600000000)
+    write("e-offer-carrier.json", {
+        "document": "IP over BEEF, sections 3.1 and 3.5; Internet Postage, sections 2 to 5",
+        "keys": {"gateway_b": KEYS["gateway_b"]},
+        "chain": {"blocks": [{"height": HEIGHT, "root": H(root)}], "tip": TIP},
+        "profile": {"protocol": [1, "ip gateway"], "record_key_id": "batch", "stamp_tag": H(B.GATEWAY.tag),
+                    "stamp_key_id": H(sheet_key).lower()},
+        "sheet_key": H(sheet_key), "stamp_key": H(B.pub_of(sp_g)), "stamp_lock": H(lock_g),
+        "sheet": H(sheet_g), "sheet_txid": H(id_g[::-1]), "sheet_object": H(sheet_object(sheet_g)),
+        "record": H(rec), "carrier": H(car_g), "carrier_txid": H(B.hash256(car_g)[::-1]),
+        "proof": H(proof(car_g, sheet_g)),
+        "refused": [
+            _refusal("a version 1 record", "REFUSED-DECODE",
+                     proof=proof(B.build_carrier(B.GATEWAY, GW_B, rec_v1, id_g, 1, lock_g, 500, sp_g), sheet_g)),
+            _refusal("the record names another sheet key", "REFUSED-KEY-DERIVE",
+                     proof=proof(B.build_carrier(B.GATEWAY, GW_B, wrong_key, id_g, 1, lock_g, 500, sp_g), sheet_g)),
+            _refusal("a stamp of the topic interest profile", "REFUSED-DECODE",
+                     proof=proof(B.build_carrier(B.GATEWAY, GW_B, rec, id_i, 1, lock_i, 1000, sp_i), sheet_i)),
+            _refusal("lock time later than 4102444800", "REFUSED-MINEABLE",
+                     proof=proof(B.build_carrier(B.GATEWAY, GW_B, rec, id_g, 1, lock_g, 500, sp_g,
+                                                 locktime=B.CARRIER_LOCKTIME + 1), sheet_g)),
+        ],
+    })
+
 if __name__ == "__main__":
     offer_file()
     static_file()
     channel_files()
-    print("written: e-offer.json e-static-file.json d-contract-v4.json d-net-settlement.json")
+    postage_files()
+    print("written: e-offer.json e-static-file.json d-contract-v4.json d-net-settlement.json "
+          "a-postage.json e-offer-carrier.json")

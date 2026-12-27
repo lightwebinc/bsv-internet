@@ -41,7 +41,7 @@ This BRC is licensed under the Apache License 2.0.
 
 | Is | Is not |
 |---|---|
-| layer 3, IPv6 | Ethernet service; IPv4 carries nothing |
+| layer 3, IPv6 | Ethernet service; IPv4 carriage (an IPv4 prefix is a valid entry of a grant and of a route record, with its own floor, and reaches nothing: gateways carry IPv6 packets only. The family is kept so that IPv4 can be carried later without a new record version) |
 | records on a control topic, served by lookup | a routing protocol between gateways |
 | peering by a border gateway that signs again; transit by a station that forwards with the origin's proof intact | a routing protocol between stations |
 | grants checked by stock routers through the RPKI to router protocol | a registry |
@@ -85,7 +85,7 @@ Every record is a deterministic CBOR map with unsigned integer keys
 | Unknown keys | a key above the last defined and below 64 is kept, ignored and written back; 64 or above refuses the record |
 | Lists | ascending by element encoding, no element twice. Each element is encoded on its own and the encodings are compared as byte strings, byte by byte, a prefix before what it is a prefix of (not shorter first) |
 | Magic | every record body carries its magic at key 0; a record without it, or with another, is refused. A nested map with no magic (a prefix, a locator, an authority, terms) MUST NOT hold key 0 |
-| Maps and nesting | at most 64 pairs in any map; at most 16 levels |
+| Maps and nesting | at most 64 pairs in any map; at most 16 levels below the outermost item (a value may lie inside 16 maps or arrays; one inside 17 is refused) |
 | Numbered fields | one byte; 0 and 255 refused, 1 to 127 assigned, 128 to 191 first come, 192 to 254 private |
 | Sizes | a body at most 65,536 bytes, an envelope at most 65,792 |
 

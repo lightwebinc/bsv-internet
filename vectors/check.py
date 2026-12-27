@@ -101,7 +101,59 @@ def own():
     note("D envelope", refuses(B.verify_digest, lane, B.domain_hash("channel-lane-v1", B.canon(e)), sig) is None)
 
 
+def own_postage():
+    d = json.load(open(os.path.join(HERE, "a-postage.json")))
+    heads = {b["height"]: X(b["root"]) for b in d["chain"]["blocks"]}
+    tip, door = d["chain"]["tip"], int(d["keys"]["door"]["private"], 16)
+    prof = {"interest": B.INTEREST, "host": B.HOST}
+
+    def code(fn, *a):
+        return refuses(fn, *a) or "VERIFIED"
+    for n in ("interest", "host"):
+        v = d[n]
+        r = B.check_stamp_proof(X(v["proof"]), prof[n], v["policy"], heads.get, tip, door)
+        w = v["stamp"]
+        note("A stamp proof", r["identity"].hex() == w["minter"] and r["sheet"][::-1].hex() == w["sheet_txid"]
+             and r["vout"] == w["vout"] and r["value"] == w["value"] and r["height"] == w["height"]
+             and r["payload"].hex() == w["payload"] and r["made_out"] == w["made_out"]
+             and r["carrier"][::-1].hex() == w["carrier_txid"], n)
+        held = B.check_sheet_object(X(v["sheet_object"]), prof[n], {}, heads.get, tip)
+        note("A sheet object", held["stamps"] == v["stamps"], n)
+        note("A carrier on a held sheet",
+             B.check_carrier_on_sheet(X(v["carrier"]), held, prof[n], v["policy"], tip, door)["carrier"] == r["carrier"], n)
+        key, tag = B.read_stamp_lock(X(v["stamp_lock"]))
+        note("A stamp", tag == B.TI_TAG and key.hex() in (v.get("stamp_key_made_out_to_door"), v.get("stamp_key_open")), n)
+    for c in d["refused"]:
+        got = code(B.check_stamp_proof, X(c["proof"]), prof[c["profile"]], c["policy"], heads.get, tip, door)
+        note("A stamp proof refused", got == c["code"], "%s: want %s, got %s" % (c["name"], c["code"], got))
+    o = d["ownership"]
+    t = B.check_ownership(X(o["proof"]), heads.get, X(o["topic"]))
+    note("A ownership", t["name"] == o["name"] and t["n"] == o["n"] and t["owner"].hex() == o["owner"]
+         and B.provable_topic(o["name"])[2].hex() == o["topic"])
+    for c in o["refused"]:
+        if "topic_name" in c:
+            got = code(B.provable_topic, c["topic_name"])
+        else:
+            got = code(B.check_ownership, X(c["proof"]), heads.get, X(c["want"]) if "want" in c else None)
+        note("A ownership refused", got == c["code"], "%s: got %s" % (c["name"], got))
+
+    d = json.load(open(os.path.join(HERE, "e-offer-carrier.json")))
+    heads = {b["height"]: X(b["root"]) for b in d["chain"]["blocks"]}
+    r = B.check_stamp_proof(X(d["proof"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+    offer = json.load(open(os.path.join(HERE, "e-offer.json")))["offer"]
+    note("E offer in its carrier", r["payload"].hex() == d["record"] == offer["record"]["bytes"]
+         and r["carrier"][::-1].hex() == d["carrier_txid"] and not r["made_out"]
+         and B.read_offer(B.read_batch_record(r["payload"])[8])["one_time"].hex() == offer["one_time"])
+    held = B.check_sheet_object(X(d["sheet_object"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+    note("E offer in its carrier", B.check_carrier_on_sheet(X(d["carrier"]), held, B.GATEWAY, {}, d["chain"]["tip"])["vout"] == 0)
+    for c in d["refused"]:
+        got = code(B.check_stamp_proof, X(c["proof"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+        note("E offer carrier refused", got == c["code"], "%s: want %s, got %s" % (c["name"], c["code"], got))
+
+
 def first(root):
+    import first_postage
+    first_postage.read(root, note)
     # document C: the certified address vectors of bcommon
     d = json.load(open(os.path.join(root, "bcommon/testdata/vectors/bca-v1.json")))
     heads = {b["height"]: X(b["headerHex"]) for b in d["blocks"]}
@@ -143,24 +195,24 @@ def first(root):
             env = B.read_envelope(raw, 65792)
             body = os.path.join(tdir, name.replace(".hex", ".body.hex"))
             same = not os.path.exists(body) or X(open(body).read().strip()) == env["body"]
-            m = B.uncbor(env["body"], max_items=1024)
+            m = B.uncbor(env["body"], max_items=1024, max_depth=B.RECORD_DEPTH)
             note("F envelopes (bvpc)", same and m[0] == B.MAGIC[env["kind"]] and B.cbor(m) == env["body"], name)
         else:
             note("F envelopes (bvpc)", False, "%s: %s" % (name, why))
         if env and env["kind"] == 1:
-            t = B.uncbor(env["body"], max_items=1024)
+            t = B.uncbor(env["body"], max_items=1024, max_depth=B.RECORD_DEPTH)
             why = refuses(B.read_static_file, raw, env["signer"], t[1], t[3] + 1)
             note("E static file (first implementation's)", why is None, "%s: %s" % (name, why))
         if env and env["kind"] == 2:
-            why = refuses(B.read_grant, B.uncbor(env["body"]))
+            why = refuses(B.read_grant, B.uncbor(env["body"], max_depth=B.RECORD_DEPTH))
             note("F grants (bvpc)", (why is not None) == name.startswith("refuse-"), "%s: %s" % (name, why))
         if env and env["kind"] == 3 and name in ("route.hex", "route-via.hex", "route-peering.hex", "route-default.hex", "refuse-route-via-self.hex"):
-            why = refuses(B.read_route, B.uncbor(env["body"]))
+            why = refuses(B.read_route, B.uncbor(env["body"], max_depth=B.RECORD_DEPTH))
             note("F routes (bvpc)", (why is not None) == name.startswith("refuse-"), "%s: %s" % (name, why))
     f = os.path.join(root, "bgateway/internal/grants/testdata/static-v1.hex")
     raw = X(open(f).read().strip())
     env = B.read_envelope(raw)
-    t = B.uncbor(env["body"], max_items=1024)
+    t = B.uncbor(env["body"], max_items=1024, max_depth=B.RECORD_DEPTH)
     note("E static file (first implementation's)", refuses(B.read_static_file, raw, env["signer"], t[1], t[3] + 1) is None, "bgateway static-v1")
 
     # document E: the hop carrier and suite 2 vectors of bgateway
@@ -184,6 +236,7 @@ def first(root):
 
 if __name__ == "__main__":
     own()
+    own_postage()
     if "--first" in sys.argv:
         first(sys.argv[sys.argv.index("--first") + 1])
     bad = 0

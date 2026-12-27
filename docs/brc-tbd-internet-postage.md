@@ -126,11 +126,14 @@ A carrier is about 300 bytes.
 
 ### 4. The stamp proof
 
-A stamp proof is Atomic BEEF (BRC-95, BRC-62; prefix 0x01010101) holding
+A stamp proof is Atomic BEEF (BRC-95; prefix 0x01010101, then the subject's
+txid) around BEEF of either version (BRC-62 or BRC-96), holding
 the carrier as its subject, the sheet, and **the sheet's own Merkle path**
 (BRC-74): exactly two transactions and one Merkle path. The carrier carries
-no Merkle path: a carrier is never mined, so a path on it is forged. A door SHOULD
-bound a proof's size; 1 MiB is the reference bound.
+no Merkle path: a carrier is never mined, so a path on it is forged. Both
+transactions are given whole: a transaction given by its txid only
+(BRC-96) is refused. A door SHOULD bound a proof's size; 1 MiB is the
+reference bound.
 
 A **sheet object** is Atomic BEEF holding the sheet alone with its own Merkle
 path: exactly one transaction and one Merkle path. A door checks it once,
@@ -156,12 +159,28 @@ it costs a lookup.
 | 2 | The carrier cannot be mined (section 3) | REFUSED-MINEABLE |
 | 3 | Its input is unlocked by exactly one canonical signature | REFUSED-UNLOCKING |
 | 4 | The payload obeys its profile's layout | REFUSED-DECODE |
-| 5 | The record's key is the one the payload's identity derives, and the signature over the payload verifies under it | REFUSED-KEY-DERIVE, REFUSED-SIG |
+| 5 | The identity the payload names parses as a key; the record's key is the one that identity derives, and the signature over the payload verifies under it | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-SIG |
 | 6 | The spent output is a stamp with the profile's tag, and its key is the one the same identity derives under the stamp derivation; where the door's policy requires a stamp made out to it, under the door as counterparty | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-UNBOUND |
 | 7 | The door's policy, by arithmetic: the face value is at least its floor; the sheet is not below the height from which the door's record of stamps used was cleared; the same carrier was not used here before | REFUSED-VALUE, REFUSED-STALE, REFUSED-REPLAY |
 | 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height. The path check MUST refuse the known forgeries of a Merkle path (a 64-byte transaction; a path of the wrong height) | REFUSED-SIG, REFUSED-BUMP |
 | 9 | The door's policy: the sheet's age below the tip and its confirmations | REFUSED-STALE |
 | 10 | The door's policy, where it has a view of spends: the stamp is unspent | REFUSED-RETRACTED |
+
+Step 1 has an order of its own, so that two doors report the same code for
+a proof with more than one fault:
+
+| # | Check within step 1 | Code on failure |
+|---|---|---|
+| 1a | the proof is within the door's size bound, starts with the Atomic BEEF prefix and parses; the subject is a transaction the proof holds | REFUSED-DECODE |
+| 1b | the subject, which is the carrier, has no Merkle path | REFUSED-BUMP |
+| 1c | the carrier has exactly one input and one output | REFUSED-DECODE |
+| 1d | the transaction the carrier's input names, the sheet, is in the proof | REFUSED-BUMP |
+| 1e | the sheet has a Merkle path of its own | REFUSED-BUMP |
+| 1f | the proof holds exactly two transactions and one Merkle path | REFUSED-DECODE |
+| 1g | the sheet has the output the carrier spends; the fee is zero; the carrier's output is a record in canonical form (section 3) whose payload is the profile's (section 7) | REFUSED-DECODE |
+
+A sheet object runs 1a, then 1e, then "exactly one transaction and one
+Merkle path" (REFUSED-DECODE).
 
 A **different** carrier on a stamp the door has already recorded is refused
 only after step 8, with REFUSED-FORK: before its signature over the stamp is
@@ -203,6 +222,13 @@ key. Each payload starts with a three-byte magic, `ti` and a letter, then a
 version byte, then fixed fields. Integers are big-endian. Keys are 33-byte
 compressed keys and MUST parse as points on the curve.
 
+A payload **is a profile's** when it starts with the profile's three-byte
+magic. A payload that starts with the magic and has another version byte
+or another length is the profile's and is refused at step 1 of section 5
+(REFUSED-DECODE); a payload with another magic is not a record of the
+profile, which step 1 also refuses. The keys a payload holds are judged
+later: the identity at step 5, any other key at step 4.
+
 | Profile | Magic | Length | Record key id | Stamp counterparty | Checked by |
 |---|---|---|---|---|---|
 | Interest (a stamp that buys a topic at one door) | `tir` 1 | 122 | `record` | the door | the door it is made out to |
@@ -241,7 +267,7 @@ not the stamp.
 | 4 | 32 | Topic: the TopicID the host wants delivered |
 | 36 | 33 | Identity: the host's key, the sheet's minter |
 | 69 | 16 | SheetKeyID |
-| 85 | 4 | NotAfter: unix seconds; MUST NOT be 0 |
+| 85 | 4 | NotAfter: unix seconds. The check of section 5 does not judge it; a hop refuses 0 (below) |
 
 The stamp is derived under key id `hex(SheetKeyID)` with counterparty
 "anyone", so any hop checks it with no key of its own. A host stamp is
@@ -249,7 +275,7 @@ The stamp is derived under key id `hex(SheetKeyID)` with counterparty
 the topic. It buys nothing at a door.
 
 A hop takes a host carrier only when its Topic is the record's TopicID, and
-NotAfter is after now and no more than one period and the renewal window
+NotAfter is not 0, is after now and no more than one period and the renewal window
 ahead; otherwise it refuses it (0x09). It holds the carrier until NotAfter.
 
 For this profile, the record of stamps used is per stamp, as in section 5,
@@ -548,9 +574,17 @@ report:
 
 | File | Covers |
 |---|---|
-| `postage-v1.json` (49 cases, 10 sheets, 12 carriers on held sheets, 7 interest) | the check of section 5 and the door's policy knobs, the sheet object (section 4), carriers on a held sheet, and the interest profile. Its two cases under the older "lock time at least" rule are informative only |
+| `postage-v1.json` (49 cases, 10 sheets, 12 carriers on held sheets, 7 interest) | the check of section 5 and the door's policy knobs, the sheet object (section 4), carriers on a held sheet, and the interest profile. Most cases run the check under a sample profile that the file itself describes (protocol `[1, "vector sample"]`, fixed key ids, tag `767805`, a payload of a version byte, the identity and a note), so that the check is tested apart from any one profile. Its cases marked `atLeast` use an older rule (lock time at least 4102444800, an input that is not final) and are informative only |
 | `host-v1.json` (18 cases) | the host profile, checked with no door |
 | `topic-v1.json` (14 names, 21 cases) | provable topic names that pass and fail, and the ownership check of 7.3 |
+
+A second generator and reader, written from this text and sharing no code
+with the reference implementation, is in this repository
+([vectors.md](vectors.md)): it reads all three files above with the same
+verdicts, and its own file `a-postage.json` (a stamp, a carrier, a stamp
+proof and a sheet object for the interest and host profiles, an ownership
+proof, and 24 refusals) is read by the reference implementation with the
+same verdicts.
 
 ## Reference implementation
 
@@ -565,7 +599,7 @@ BRC-223 messages and extensions).
 
 - BRC-42: key derivation
 - BRC-43: security levels, protocol ids, key ids and counterparties
-- BRC-62, BRC-95: BEEF and Atomic BEEF
+- BRC-62, BRC-95, BRC-96: BEEF, Atomic BEEF and BEEF version 2
 - BRC-74: BSV Unified Merkle Path
 - BRC-77: message signatures
 - BRC-100: wallet interface

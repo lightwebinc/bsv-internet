@@ -25,8 +25,13 @@ alone, with no server to ask.
 | Is the carrying paid for? | a funded payment channel and two meters | D |
 | Whose network is this, and who may join or reach it? | network, member, route and peering records | F |
 
-One mined transaction, a sheet, roots a station: its stamps, its
-certified address, its network names and its channel deposit.
+Mined transactions root a station, and nothing else does. A sheet roots
+its stamps and the names of its networks (a network is a topic named from
+a sheet). A registration roots its certified address; it may be an output
+of any mined transaction, and the first implementation mines it in a
+transaction of its own. A prepaid channel's deposit is a funding
+transaction of its own (document D); a channel settled both ways holds no
+deposit.
 
 ## The set, in reading order
 
@@ -48,10 +53,10 @@ as it is metered; and networks of members are built from those parts.
 ## How the pieces fit
 
 ```text
-   sheet (mined) --- stamps -------> carriers (A)
-        |        \-- registration -> certified address, derived prefix (C)
-        |         \- topic name ---> the network's name (F)
-        \----------- deposit ------> channel (D)
+   sheet (mined) --------- stamps -------> carriers (A)
+                 \-------- topic name ---> the network's name (F)
+   registration (mined) -- address ------> certified address, derived prefix (C)
+   funding (mined) ------- deposit ------> channel (D), prepaid; none when net-settled
 
    host A --- batch in a carrier (E) ---> gateway --- proof checked from headers
                                             |
