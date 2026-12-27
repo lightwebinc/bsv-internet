@@ -236,7 +236,7 @@ serve them: a server can withhold a record but cannot forge one.
 | Member grant | the owner | this key may use these prefixes, at this site, until this time |
 | Route record | a gateway | these prefixes live here; reach me at these locators |
 | Peering record | each owner | which prefixes of the other network are accepted, and which of its own are opened |
-| Transit record | a transit operator | this station carries batches for others |
+| Transit record | the station itself | this station carries batches for others, and on what terms |
 
 The network itself is named by a **topic** whose owner is proven on
 chain. The 32-byte hash of that name, the TopicID, is what every batch
