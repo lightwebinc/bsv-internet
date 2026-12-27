@@ -274,6 +274,56 @@ site      = "site-a"
 
 The hop carrier that crosses a station is document E's payload type 5.
 
+### 3.11 The lookup service
+
+An overlay host that carries a network answers six questions about its
+records (lookup service `ls_bvpc`). A question is a JSON object of at most 1,024 bytes with no member
+but those below; `q` and `network` are always present. A host MUST refuse
+a question with an unknown member, a member its `q` does not take, hex
+that is not lowercase or of the stated length, or a network it does not
+carry.
+
+| `q` | Also takes | Returns |
+|---|---|---|
+| `network` | nothing | the one network record in force for `network`, or nothing |
+| `records` | `after`, `host`, `cursor`, `limit` | every record in force for `network`: the network record, grants, peering records and route records |
+| `gateway` | `gateway` (66 hex characters), `after`, `host`, `cursor`, `limit` | the grant to that key and the route records it signed, in force |
+| `changes` | `after`, `host`, `cursor`, `limit` | every record of `network` the host marked after `after`, in force or withdrawn: the one question that tells an asker that a route it holds is gone |
+| `peering` | `peer` (64 hex characters, not `network`) | the one peering record the owner of `network` signed about `peer`, in force or withdrawn |
+| `transit` | `station` (66 hex characters) | the one transit record of that station, where `network` is the transit operator's topic, in force or withdrawn |
+
+`network` is a TopicID as 64 lowercase hex characters. `limit` is 0 to
+1,024 records; absent or 0 means 256. An expired record is never
+returned. A record that has withdrawn its name is returned only by
+`changes`, `peering` and `transit`.
+
+An answer is a list of records. Each is its stamp proof (section 3.7) and
+a context, a JSON object the host writes beside it:
+
+| Member | Meaning |
+|---|---|
+| `mark` | the host's own count at which it last changed this record; it means nothing at another host |
+| `host` | an identifier of the state the mark was counted in |
+| `waiting` | present and true on a route record the host keeps and whose authority it does not hold: a hint only |
+| `withdrawn` | present and true on a record that has withdrawn its name |
+| `more`, `next` | on the last record only: the answer was cut at a bound, and the cursor to ask again with |
+| `top` | on the last record only: the host's mark when the read began |
+
+Records come in this order: the owner's records and transit records, then
+route records whose authority the host holds, then waiting route records,
+then withdrawn route records; within each, in mark order. One answer
+holds at most `limit` records and at most 4 MiB of proofs, and always at
+least one record when any answers. To page, an asker repeats the question
+with `cursor` set to `next` and `host` to the context's `host`. A host
+given a `host` that is not its own has lost the state the mark was
+counted in and answers from the beginning. A paged read answers nothing
+marked after `top`, so `changes` after `top` misses nothing.
+
+An asker MUST treat an answer as unchecked: it runs the checks of
+section 4 on every proof itself, asks more than one host, and keeps the
+highest sequence of each name. The context is the host's word and decides
+nothing.
+
 ## 4. Checks, in order
 
 One check serves every holder: the overlay host before it admits a record,
@@ -381,7 +431,7 @@ second. A tenant that fails stops alone.
 | Point | Rule |
 |---|---|
 | Agreement | each owner signs a peering record naming the other network, an import list, an export list and border gateways. Peering holds only while both are in force and name a common border |
-| Export list | closed by default |
+| Export list | closed by default: a record with no export list opens nothing. A reader does not require an exported prefix to lie inside a grant in force: a prefix no member is granted is opened and nothing answers there. The first implementation's signing tool says so and signs the record |
 | The border gateway | one gateway with a network block for each network and a border grant (role 2) in each. It publishes a route record by peering (authority kind 4) for the peer's prefixes in each network |
 | Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated |
 | Not transitive | a border never passes a destination the far network imports from a third |
@@ -526,6 +576,7 @@ independent generator.
 | Shared gateway bounds are not yet measured against a tenant past its bounds |
 | Routers that do not re-run policy need a soft clear after each export |
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes |
+| An exported prefix that lies inside no grant in force is accepted (section 9). Whether a signer, or a reader, should refuse it is open: refusing would tie a peering record's life to the grants under it |
 
 ## References
 
