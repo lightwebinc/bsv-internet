@@ -300,9 +300,13 @@ kind 5 frame once it has taken the peer's offer, at most once a stream.
 The peer answers a kind 5 frame by showing its certificates again, once a
 stream and only after it has shown them a first time.
 
-In the first implementation the link end alone takes certificates. The
-site gateway of section 6 does not ask for certified sources: it skips
-kind 4 frames and judges a source by grants (section 6.2 step 5).
+A site gateway of section 6 MAY ask for certified sources. It is an
+option, off by default. A site gateway that does not ask skips kind 4
+frames and judges a source by grants alone (section 6.2 step 5). A site
+gateway that asks MUST handle kind 4 frames on its links as above, and
+MUST refuse a packet as section 6.2 says after its table. A source that
+a border signs for under section 6.5 is not the border's own, so it is
+judged as that section says and needs no certificate.
 Certificate frames are not carried across a transit station
 (section 3.10).
 
@@ -571,6 +575,14 @@ packet, alone, at the first failure.
 | 4 | it carries no routing header with segments left | `in_source_routed` |
 | 5 | its source is a unicast address of more than link-local scope, inside a live grant of the gateway that signed the batch | `in_source` |
 | 6 | its destination is a group of more than link-local scope, or inside a live grant of this gateway's | `in_not_ours` |
+
+A gateway that asks for certified sources (section 3.7) MUST also refuse
+a packet that passed step 5 inside a live grant of the signer's own
+unless the signer has shown, on its current stream with this gateway, a
+certificate that passed for exactly that source address. Such a packet
+is dropped alone (`in_not_certified`). A topic batch is judged against
+the signer's stream with this gateway, so a signer with no stream here
+has shown nothing. A gateway that does not ask skips this check.
 
 Steps 5 and 6 relax only for a gateway's border roles (section 6.5).
 Otherwise a gateway is never a hop for another site. The network's table

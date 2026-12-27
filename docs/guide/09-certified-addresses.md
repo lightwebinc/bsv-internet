@@ -513,6 +513,15 @@ shows:
   this exact address certified to the key that signed this batch? Yes
   forwards. No refuses and counts.
 
+- **On a link.** A link end set to deliver packets from certified
+  addresses only takes the certificates its peer shows on the link,
+  runs the twelve steps on each against the peer's key, and drops a
+  packet whose source is not among the addresses that passed. A site
+  gateway may do the same: it is an option, off by default. Off, a site
+  gateway judges a source by grants alone. On, it must refuse a packet
+  whose source sits in the signer's own grant unless the signer showed a
+  certificate for that exact address on its current stream (chapter 10).
+
 A verdict can be kept for as long as the checker's header at that height
 is unchanged. After a chain reorganization that replaces the block, the
 old certificate fails step 7, and the registrant issues new certificates

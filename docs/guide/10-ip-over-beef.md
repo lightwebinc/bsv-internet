@@ -431,8 +431,16 @@ stream, and runs the whole check of chapter 9 against the peer's identity
 key. Each one that passes adds an address to the stream's set, and a
 packet whose source is not in the set is dropped alone
 (`forged_source`). A certificate that came too early is asked for again
-with one kind 5 frame. The site gateway of this chapter does not use
-them: it skips kind 4 and judges a source by grants.
+with one kind 5 frame.
+
+A site gateway may ask for certified sources too. It is an option, off
+by default. Off, the site gateway skips kind 4 frames and judges a source
+by grants alone. On, it must take certificates on its links as a link
+end does, and it must refuse a packet whose source sits in the signer's
+own grant unless the signer has shown a certificate for that exact
+address on its current stream (`in_not_certified`). A source a border
+gateway signs for on behalf of a peer network or the Internet is not the
+border's own and needs no certificate.
 
 Note what kind 1 saves. A carrier is checked against its sheet, and the
 sheet is a mined transaction with a Merkle path. A gateway sends a sheet
@@ -691,6 +699,13 @@ done with a signature in place of a routing table: the source address
 must belong to the key that signed for the packet. A forged inner source
 fails here at every receiver, and it failed before that at the sender's
 own gateway.
+
+Step 5 proves the prefix, not the host. A site gateway that asks for
+certified sources (an option, off by default) goes one step further: a
+source inside the signer's own grant must also be an address the signer
+showed a certificate for on its current stream with this gateway. A
+packet without one is dropped alone (`in_not_certified`). A site gateway
+that does not ask stops at step 5.
 
 Step 6 means a gateway is never a hop for another site. The network's
 table ends in an unreachable default, so a packet with no route never
