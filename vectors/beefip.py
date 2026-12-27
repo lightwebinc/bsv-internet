@@ -1066,7 +1066,9 @@ def read_meter_summary(b, contract=None):
             raise Refused("summary", "a leaf of another subject")
         if "period_start" in l and (l["period_start"], l["period_end"]) != (m["period_start"], m["period_end"]):
             raise Refused("summary", "a leaf of another period")
-    # both public schemas meter egress only
+    # both public schemas meter egress only. Where D 3.9 marks the sender
+    # inconsistent (root, count, totals or order not the leaves'), this
+    # reference reader refuses: refusal is its way of flagging, not the rule.
     order, root = usage_tree(raw, m["leaf_schema"])
     e = m["directions"].get("egress")
     if e is None or len(m["directions"]) != 1 or (e["leaf_count"], e["leaf_root"]) != (len(raw), root.hex()):

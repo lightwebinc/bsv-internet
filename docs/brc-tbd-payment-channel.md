@@ -784,6 +784,7 @@ after would orphan settlements on chain.
 | Credit kept by the payee | credit above the settled floor is returned in a credit refund the payer checks on chain, or recorded as owed and returned later; what a payee never returns is at most `prepay_cap_sat` and is the payer's evidence |
 | A payer that reports low use | each key settles at the lower count, so the payee is underpaid by the gap; the period is flagged every period until the counts meet (section 4.3). A flag stops nothing by itself: the payee's gate reads its own meter |
 | A payer that pads one key to hide another | the shortfall test gives no credit for an excess on another key |
+| A party that makes itself inconsistent on purpose | it can send totals, order or a root that its leaves do not give, so no dispute proof is drawn from its own tree; the counterparty loses nothing it is paid by, since amounts come from the leaves (lower settles), keeps its own tree's proofs and both signed summaries, and the fault is reported |
 | A flood of forged commitments | checked cheapest first; a refusal is counted against the channel only under the payer's proven identity |
 | A re-anchor signed twice by the payee | **open**: the remainder up to the cap can be held |
 | A net transaction that is held and never mined | **open**: the payer cannot finish that period with another coin; it is recorded unsettled after `settle_blocks` x (1 + `stale_windows`) + 6 blocks, and the payee's gate stays lapsed |
