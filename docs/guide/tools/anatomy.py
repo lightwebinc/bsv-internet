@@ -17,7 +17,7 @@ are then in bits, for a flags byte); "per" sets the units per row
 A row that follows a variable-length field has no fixed offset; its label
 is "+n", the count of fixed bytes since the first variable field. In a
 bit-level figure the ruler counts down from the most significant bit.
-kind is one of: fixed, route, id, len, proof, sealed, data.
+kind is one of: fixed, route, id, len, check, proof, sealed, data.
 Offsets are computed, never typed, so a figure cannot disagree with its
 own sizes. "total" (optional) is checked against the sum of fixed sizes.
 """
@@ -30,6 +30,7 @@ KIND = {
     "route":  ("#0b1426", "#5b93f5", "read to forward"),
     "id":     ("#10233f", "#5b93f5", "names an object or a party"),
     "len":    ("#1b1b24", "#8f7fd6", "length or count"),
+    "check":  ("#1f1414", "#c26b6b", "integrity check (not a proof)"),
     "proof":  ("#2a1f08", "#e0a53a", "proof: provenance"),
     "sealed": ("#0a2418", "#3fbf7f", "sealed: privacy"),
     "data":   ("#101216", "#6b7280", "payload"),
