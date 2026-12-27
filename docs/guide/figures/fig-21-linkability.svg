@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 462" width="960" height="462" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">What links keys, and how an operator keeps them apart</title>
+  <desc id="d">Left: the things that link uses of one identity by construction: stamps of one sheet, addresses of one registration, batches of one gateway key, settlements of one contract, provable topics of one sheet. Right: the separation an operator can choose.</desc>
+  <defs><marker id="m-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="m-plane" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="m-pline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="m-gline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="m-rline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+  <style>
+    .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+    .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+    .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+    .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+    .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+    .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 14px; font-weight: 650; fill: #eef1f7; }
+    .s { font-size: 12px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .pl { font-size: 12px; fill: #e0a53a; }
+    .gl { font-size: 12px; fill: #3fbf7f; }
+    .rl { font-size: 12px; fill: #c26b6b; }
+    .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+    .plane { stroke: #5b93f5; stroke-width: 2.2; fill: none; }
+    .pline { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+    .gline { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+    .rline { stroke: #c26b6b; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+    .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 5; }
+  </style></defs>
+  <rect width="960" height="462" fill="#000000"/>
+  <text class="hd" x="32" y="36">What links keys, and how an operator keeps them apart</text>
+  <text class="rl" x="32" y="62">LINKED BY CONSTRUCTION</text>
+  <text class="gl" x="520" y="62">KEPT APART BY CHOICE</text>
+  <rect class="bad" x="32" y="76" width="410" height="62" rx="10"/>
+  <text class="h" x="44" y="98">Stamps of one sheet</text>
+  <text class="s" x="44" y="116">every use on one sheet points at one transaction and one key</text>
+  <rect class="seal" x="520" y="76" width="408" height="62" rx="10"/>
+  <text class="h" x="532" y="98">A sheet per identity</text>
+  <text class="s" x="532" y="116">mint separate sheets under separate identities for uses that</text>
+  <text class="s" x="532" y="131.5">must not be joined</text>
+  <path class="line" d="M442 107 L520 107" marker-end="url(#m-line)"/>
+  <rect class="bad" x="32" y="148" width="410" height="62" rx="10"/>
+  <text class="h" x="44" y="170">Addresses of one registration</text>
+  <text class="s" x="44" y="188">they share a transaction and a key; new modifiers give fresh</text>
+  <text class="s" x="44" y="203.5">addresses, not unlinked ones</text>
+  <rect class="seal" x="520" y="148" width="408" height="62" rx="10"/>
+  <text class="h" x="532" y="170">A registration per identity</text>
+  <text class="s" x="532" y="188">register again under another identity for unlinked addresses</text>
+  <path class="line" d="M442 179 L520 179" marker-end="url(#m-line)"/>
+  <rect class="bad" x="32" y="220" width="410" height="62" rx="10"/>
+  <text class="h" x="44" y="242">Batches of one gateway identity</text>
+  <text class="s" x="44" y="260">one publisher key signs every batch it sends in a network,</text>
+  <text class="s" x="44" y="275.5">on stamps of its sheets</text>
+  <rect class="seal" x="520" y="220" width="408" height="62" rx="10"/>
+  <text class="h" x="532" y="242">An identity per network, a key per hop</text>
+  <text class="s" x="532" y="260">a gateway holds one identity and set of stamps per network;</text>
+  <text class="s" x="532" y="275.5">in signed interest, a different key at each hop</text>
+  <path class="line" d="M442 251 L520 251" marker-end="url(#m-line)"/>
+  <rect class="bad" x="32" y="292" width="410" height="62" rx="10"/>
+  <text class="h" x="44" y="314">Settlements of one channel</text>
+  <text class="s" x="44" y="332">tied by the contract hash; the outputs pay one-time keys</text>
+  <rect class="seal" x="520" y="292" width="408" height="62" rx="10"/>
+  <text class="h" x="532" y="314">Derived one-time keys</text>
+  <text class="s" x="532" y="332">a channel never shows an identity key on chain</text>
+  <path class="line" d="M442 323 L520 323" marker-end="url(#m-line)"/>
+  <rect class="bad" x="32" y="364" width="410" height="62" rx="10"/>
+  <text class="h" x="44" y="386">Provable topics of one sheet</text>
+  <text class="s" x="44" y="404">anyone who sees the sheet can compute all of them</text>
+  <rect class="seal" x="520" y="364" width="408" height="62" rx="10"/>
+  <text class="h" x="532" y="386">A topic per unit</text>
+  <text class="s" x="532" y="404">one topic per zone, bucket, site or log, so interest in one</text>
+  <text class="s" x="532" y="419.5">says nothing of another</text>
+  <path class="line" d="M442 395 L520 395" marker-end="url(#m-line)"/>
+  <text class="lab" x="32" y="450">Separation costs coin and keys to manage. It does not hide sizes or timing: traffic analysis can still join what keys keep apart.</text>
+</svg>
