@@ -297,6 +297,7 @@ All provisional until the first registration on the real chain.
 | Claiming another key's address | the interface identifier is a hash over the registrant's own mined transaction, and the registration is signed by a key only the identity derives |
 | Copying a registration's lock into another transaction, then presenting an address its key's holder never made | refused at step 5: no acceptance for that outpoint |
 | Grinding a new header over the real Merkle root to get another address for the same modifier | refused at step 7. The paper checks only the header's work |
+| Brute force: registering until an address of one's own key equals another key's | 59 bits of the interface identifier are compared (64, less sec, u and g). A try is one choice of modifier, header, prefix, collision count and transaction. The header is the chain's own at the transaction's height (step 7), so the registrant does not choose it; the transaction holds exactly one registration (step 4), which commits at most 32 modifiers; the collision count has 3 values. One mined registering transaction therefore gives at most 96 tries, and a given identifier is expected after about 2^59 / 96, some 6 x 10^15, mined registering transactions. Against any one of N addresses the count falls by N. The bound is counted in mined transactions, each of which pays its fee; it does not rest on the work rule, which a miner meets for a whole block at once |
 | A header with little work | the work rule: each step of sec asks 16 more leading zero bits of the header |
 | Claiming more work than the block had | the rule reads sec from the address: the header fails it |
 | A reorganization | the address depends on the header. If the transaction is mined again in another block, the old certificate fails step 7 and the registrant issues new ones. A checker MAY ask for confirmations before it trusts a new registration |
@@ -313,7 +314,7 @@ All provisional until the first registration on the real chain.
 | Item | Where |
 |---|---|
 | Implementation | [bcommon](https://github.com/lightwebinc/bcommon), package `bca` |
-| Vectors | bcommon `testdata/vectors/bca-v1.json`: 75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4) from a generator that shares no code with the package. The mainnet work rule is shown on a synthetic difficulty-1 header; no real-chain data is used |
+| Vectors | bcommon `testdata/vectors/bca-v1.json`: 75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4) from a generator that shares no code with the package. The two `work` cases of the mainnet rule use Bitcoin's genesis block header (difficulty 1, so 32 leading zero bits), a public header of another party; every transaction, key, registration and other header in the file is made for the vectors on a test chain |
 
 A second reader, written from this text and sharing no code with the
 package, reads every case of that file and agrees with it
