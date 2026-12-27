@@ -41,7 +41,7 @@
   <text class="h" x="480.0" y="324" text-anchor="middle">Provider 2 (AS 64497)</text>
   <text class="s" x="480.0" y="343" text-anchor="middle">carries unicast; cannot read the batches</text>
   <rect class="zone" x="24" y="150" width="230" height="130" rx="14"/>
-  <text class="lab" x="36" y="168">Site A  fda9:f134:533e:a::/64</text>
+  <text class="lab" x="92" y="168">Site A  fda9:f134:533e:a::/64</text>
   <rect class="seal" x="60" y="190" width="150" height="70" rx="10"/>
   <text class="h" x="74" y="214">Gateway A</text>
   <text class="s" x="74" y="233">two uplinks,</text>
@@ -57,10 +57,10 @@
   <rect class="seal" x="405" y="198" width="150" height="58" rx="10"/>
   <text class="h" x="419" y="222">Gateway C</text>
   <text class="s" x="419" y="241">one uplink</text>
-  <path class="gline" d="M135 190 L135 100 L328 100" marker-end="url(#g)" marker-start="url(#g)"/>
-  <path class="gline" d="M632 100 L825 100 L825 190" marker-end="url(#g)" marker-start="url(#g)"/>
-  <path class="gline" d="M135 260 L135 330 L328 330" marker-end="url(#g)" marker-start="url(#g)"/>
-  <path class="gline" d="M632 330 L825 330 L825 260" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M80 190 L80 100 L328 100" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M632 100 L890 100 L890 190" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M80 260 L80 330 L328 330" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M632 330 L890 330 L890 260" marker-end="url(#g)" marker-start="url(#g)"/>
   <path class="gline" d="M540 198 L540 132" marker-end="url(#g)" marker-start="url(#g)"/>
   <text class="gl" x="232" y="92" text-anchor="middle">link A-B, path 1</text>
   <text class="gl" x="232" y="322" text-anchor="middle">link A-B, path 2</text>
