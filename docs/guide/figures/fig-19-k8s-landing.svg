@@ -68,7 +68,7 @@
   <text class="s" x="58" y="429">MLDv2 snooping, PIM</text>
   <path class="plane" d="M169 332 L169 386"/>
   <rect class="node" x="360" y="386" width="250" height="60" rx="10"/>
-  <text class="h" x="374" y="410">Repair endpoints</text>
+  <text class="h" x="374" y="410">Retry endpoints</text>
   <text class="s" x="374" y="429">on the fabric, by unicast</text>
   <path class="line" d="M294 300 L330 300 L330 416 L360 416" marker-end="url(#a)" marker-start="url(#a)"/>
   <text class="lab" x="646" y="410">Blue: multicast. Gray: unicast.</text>

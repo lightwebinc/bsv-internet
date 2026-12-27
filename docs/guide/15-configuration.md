@@ -18,7 +18,7 @@ replace them with your own plan.
 | Host | Fabric address | Role |
 |---|---|---|
 | `proxy-1`, `proxy-2` | `2001:db8:0:1::10`, `::11` | ingress proxies; also `2001:db8:0:4::10`, `::11` on the submit segment |
-| `manifest-1` | `2001:db8:0:2::40` | manifest sender, on the receivers' segment |
+| `manifest-1` | `2001:db8:0:2::40` | manifest sender, on the receivers' segment here (Section 15.3 says when to put it elsewhere) |
 | `listener-1`, `listener-2` | `2001:db8:0:2::20`, `::21` | listeners |
 | `retry-1`, `retry-2` | `2001:db8:0:2::30`, `::31` | retry endpoints |
 | `r1` | `2001:db8:0:1::1`, `2001:db8:0:2::1` | router between the two fabric segments |
@@ -216,7 +216,10 @@ FreeBSD hosts take part as multicast senders and receivers in the same
 way: the daemons join with the same socket option, and the kernel
 speaks MLDv2.
 
-A listener's rule set for pf:
+A listener's rule set for pf. It was not loaded on a FreeBSD host here:
+it follows the public listener role's template, and the `ifmcstat` and
+sysctl lines in the table below were not run either. Check it with
+`pfctl -nf /etc/pf.conf` before use.
 
 ```pf
 # /etc/pf.conf for a listener on FreeBSD. vtnet1 is the fabric interface.
@@ -267,6 +270,11 @@ router.
 `r1` joins the source segment and the receiver segment. FRR's `pim6d`
 does both jobs: PIM toward other routers, MLD toward hosts. Enable
 `zebra` and `pim6d` in `/etc/frr/daemons`.
+
+This configuration was not loaded on a router here; each command is in
+FRR's PIMv6 reference and present in `pim6d` 10.5. Load it on a test
+router and read `show running-config` back before you trust it. The same
+holds for the `vtysh` commands of rung 4 in section 15.7.
 
 ```frr
 frr defaults traditional
@@ -321,11 +329,23 @@ A proxy must emit with a hop limit greater than 1 to cross `r1`. The
 default is 1, which never leaves the segment. Section 15.5 sets it.
 
 The retry endpoints and the manifest sender are multicast sources too,
-of beacons, multicast repairs and manifests. **They have no hop limit
-setting and send with the system default of 1**, so what they send to a
-group stays on their own segment. That is why this plan puts them on
-the receivers' segment. NACKs and unicast repair answers are ordinary
-unicast and cross routers freely.
+of beacons, multicast repairs and manifests. Both take
+`-egress-hoplimit`, with the same meaning as the proxy's, and **its
+default is 1**: what they send to a group stays on their own segment
+unless the setting is raised. (The setting is in `retry-endpoint` from
+v1.23.0 and `shard-manifest` from v0.6.0; a build before those always
+sends with 1.) NACKs and unicast repair answers are ordinary unicast and
+cross routers freely.
+
+That gives two right placements for each.
+
+| Daemon | On the receivers' segment, hop limit 1 | Elsewhere, hop limit raised |
+|---|---|---|
+| Retry endpoint | the usual choice: nearest the listeners, and nothing it sends needs a tree through a router | an endpoint beside the proxies, on the upstream side of whatever drops, whose beacons the receivers must hear directly. The routers then carry its (S,G) state as they do a proxy's |
+| Manifest sender | right for a site with one receiver segment | right when readers sit on several segments, the proxies among them: one pair of senders, placed anywhere on the fabric, serves them all |
+
+This plan keeps both on the receivers' segment with the default, so the
+only sources `r1` forwards for are the two proxies.
 
 ## 15.4 A switch, in any language
 
@@ -466,6 +486,8 @@ retry-endpoint \
 | `-bind-source` | the source of its beacons, so listeners can name it in their bootstrap list |
 | `-nack-addr`, `-nack-port` | the unicast address and port it announces for NACKs |
 | `-beacon-tier` | 0 is tried first; higher tiers are fallbacks |
+| `-beacon-port` | the port beacons are sent to. The default is 9300; the listeners' `-beacon-port` must be the same |
+| `-egress-hoplimit` | the IPv6 hop limit of its beacons and multicast repairs. The default is 1; raise it only when listeners behind a router must hear this endpoint |
 | `-proxy-enabled`, `-upstream-retry-endpoints` | on a higher tier: pass a miss to a lower tier |
 | `-tee-listen` | on a host that also runs a proxy or listener: a loopback address where that process hands over its frames, since a host does not reliably receive its own multicast |
 
@@ -478,6 +500,12 @@ shard-manifest \
   -publishers 2001:db8:0:1::10,2001:db8:0:1::11 \
   -announce-interval 30s
 ```
+
+| Flag | Meaning |
+|---|---|
+| `-publishers` | the proxies' source addresses, as the manifest lists them |
+| `-announce-interval` | time between manifests |
+| `-egress-hoplimit` | the IPv6 hop limit of its manifests. The default is 1; raise it when a reader sits behind a router |
 
 Reading manifests is off by default in the proxy and the listener
 (`-manifest-consumer-enabled`). When it is on, a layout is taken up only
@@ -508,7 +536,7 @@ be changed by the flag named.
 | Port | Transport | What | Set by |
 |---|---|---|---|
 | 9001 | UDP, multicast | frames on every shard and service group; shard manifests on the beacon group | proxy `-egress-port`, listener `-listen-port`, retry endpoint `-listen-port` and `-egress-port`, manifest `-port` |
-| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | fixed in the retry endpoint; a listener's `-beacon-port` must match it |
+| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | retry endpoint `-beacon-port` (default 9300) and listener `-beacon-port`, which must match |
 | 9300 | UDP, unicast | NACKs to a retry endpoint, and its answers | retry endpoint `-nack-port`; announced in each beacon |
 
 ### Submitting to a proxy

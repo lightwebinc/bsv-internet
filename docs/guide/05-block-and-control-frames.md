@@ -44,7 +44,7 @@ index space, far above the shard indexes.
 
 ![Which multicast group carries which frame](figures/ch05-groups.svg)
 
-*Figure 5.1. Frames and the groups that carry them.*
+*Figure 5-1. Frames and the groups that carry them.*
 
 The rule behind the figure: a frame goes to a shard group when a
 receiver may choose not to have it, and to a service group when everyone
@@ -57,7 +57,7 @@ Only three places change: the frame version at byte 6, the use of byte
 7, and what the two 32-byte slots hold. The flow fields at offsets 40
 and 48 never move.
 
-*Table 5.1. The 92-byte header family.*
+*Table 5-1. The 92-byte header family.*
 
 | Byte 6 | Frame | Byte 7 | Offset 8 (32 bytes) | Offset 56 (32 bytes) | Group index used for HashKey |
 |---|---|---|---|---|---|
@@ -85,7 +85,7 @@ second such value, `0xFFF8`, belongs to a retired message (section 5.4).
 
 ![The 92-byte header of a block frame](figures/brc-131-block-frame.svg)
 
-*Figure 5.2. The block frame, frame version `0x04`.*
+*Figure 5-2. The block frame, frame version `0x04`.*
 
 A block frame is sent to the block broadcast group, index `0xFFFE`. The
 specification gives the global-scope address `FF0E::B:FFFE` as the
@@ -104,7 +104,7 @@ as the sender supplied it.
 
 ![The block object](figures/brc-144-block-object.svg)
 
-*Figure 5.3. The block object. Rows after a variable-length field are
+*Figure 5-3. The block object. Rows after a variable-length field are
 labeled with the count of fixed bytes since it, because their offset
 depends on the lengths before them.*
 
@@ -126,7 +126,7 @@ roots, with no coinbase, is malformed.
 
 ![The 80-byte block header](figures/block-header-80.svg)
 
-*Figure 5.4. The block header. Its integers are little-endian, as in the
+*Figure 5-4. The block header. Its integers are little-endian, as in the
 chain itself.*
 
 The same object is used in two places. On a push link, a byte stream
@@ -146,7 +146,7 @@ producer sent.
 | 4 | ingress proxy | HashKey and SeqNum are stamped for the flow (sender, `0xFFFE`, zeros) |
 | 5 | ingress proxy | the frame is cut into fragments with original frame version `0x04` and byte 7 carried through. A block object holds the coinbase and often a Merkle path, so it is usually larger than one packet |
 | 6 | listener | fragments are reassembled, the block frame is passed through the listener's block gate and delivered; gaps are tracked on the flow as for any frame |
-| 7 | repair cache | block frames are kept longer than transaction frames (10 minutes by default, against 60 seconds) and a repair is sent back to the block group |
+| 7 | retry endpoint | block frames are kept longer than transaction frames (10 minutes by default, against 60 seconds) and a repair is sent back to the block group |
 
 Block frames skip shard and subtree filtering: every listener delivers
 every block.
@@ -250,7 +250,7 @@ at bytes 6 and 7 in a capture, you are looking at old software.
 
 ![The 92-byte header of a subtree data frame](figures/brc-132-subtree-frame.svg)
 
-*Figure 5.5. The subtree data frame, frame version `0x05`.*
+*Figure 5-5. The subtree data frame, frame version `0x05`.*
 
 Subtree data frames go to group index `0xFFFB`, at site, organization or
 global scope as the deployment chooses. The 32-byte ID at offset 8 is
@@ -263,7 +263,7 @@ Byte 7 selects the payload form:
 
 ![The subtree data payload](figures/brc-132-payload.svg)
 
-*Figure 5.6. The subtree data payload.*
+*Figure 5-6. The subtree data payload.*
 
 | Byte 7 | Form | Each node | Use |
 |---|---|---|---|
@@ -286,7 +286,7 @@ network.
 
 ![The subtree object](figures/brc-143-subtree-object.svg)
 
-*Figure 5.7. The subtree object used on push links.*
+*Figure 5-7. The subtree object used on push links.*
 
 On a push link a subtree travels as a smaller object: the root, a node
 count and the node hashes. Fees, sizes and the conflict set are left
@@ -375,7 +375,7 @@ the second has fee 250 and size `0xC27` = 3111. The conflict count is 0.
 
 ![How a block arrives as three kinds of frame](figures/ch05-block-assembly.svg)
 
-*Figure 5.8. Three kinds of frame, each naming the next by hash.*
+*Figure 5-8. Three kinds of frame, each naming the next by hash.*
 
 Put sections 5.3 and 5.5 together with chapter 4. Transactions travel as
 they are made, on shard groups. As a producer fills a subtree it sends
@@ -393,7 +393,7 @@ transactions, and can still check the block and every subtree.
 
 ![The 92-byte header of an anchor transaction frame](figures/brc-134-anchor-frame.svg)
 
-*Figure 5.9. The anchor transaction frame, frame version `0x06`.*
+*Figure 5-9. The anchor transaction frame, frame version `0x06`.*
 
 An anchor is the first transaction of a chain: later transactions spend
 its outputs, and they may land in any shard. A receiver that follows
@@ -428,7 +428,7 @@ offset 6.
 
 ![The block header frame](figures/brc-135-header-frame.svg)
 
-*Figure 5.10. The block header frame, frame version `0x07`: always 172
+*Figure 5-10. The block header frame, frame version `0x07`: always 172
 bytes.*
 
 Some consumers want only the chain of headers: a wallet checking
@@ -444,7 +444,7 @@ This frame differs from the others in who makes it and where it goes:
 | Sent to | the block broadcast group, `0xFFFE` | the listener's own consumers: a unicast address, or group index `0xFFFA` under a scope or group ID of its own |
 | HashKey | stamped by the proxy | stamped by the listener that emits it: (its address, `0xFFFA`, zeros) |
 | Size | varies, usually fragmented | 92 + 80 = 172 bytes, never fragmented |
-| Repair | from the network's repair caches | none on the main network |
+| Repair | from the network's retry endpoints | none on the main network |
 
 A header frame is never sent back to the block broadcast group; that
 would loop. A consumer that misses one can take headers from a second
@@ -480,7 +480,7 @@ sent again every so often instead.
 
 ![The 64-byte subtree group announcement](figures/brc-127-subtree-group-announce.svg)
 
-*Figure 5.11. The subtree group announcement, message type `0x30`.*
+*Figure 5-11. The subtree group announcement, message type `0x30`.*
 
 A listener can filter transaction frames by subtree ID. Listing subtree
 IDs by hand does not scale, because producers open new subtrees all the
@@ -521,7 +521,9 @@ epoch `0x6955B900`, and a time to live of `0x0384` = 900 seconds.
 > send to `0xFFFC` can steer what subtree filters let through, so a
 > listener limits whose announcements it takes by source address, and
 > with source-specific joins the group itself admits only named sources
-> (chapter 3, Addressing scopes).
+> (chapter 3, Addressing scopes). Chapter 22, *Threats*, Section 22.7,
+> says in one place what an unsigned announcement or manifest leaves
+> open.
 
 ## 5.10 The shard manifest
 
@@ -533,7 +535,7 @@ and change the number of shard bits without stopping.
 
 ![The 64-byte header of a shard manifest](figures/brc-139-manifest.svg)
 
-*Figure 5.12. The shard manifest, message type `0x40`.*
+*Figure 5-12. The shard manifest, message type `0x40`.*
 
 Each participant sends its manifest every so often to the beacon group,
 index `0xFFFD`.
@@ -548,7 +550,7 @@ index `0xFFFD`.
 | 32 | 2 | TTL | how long it holds; 0 means the receiver's default |
 | 34 | 2 | AnnounceInterval | seconds between sends; a receiver may keep a manifest for three intervals |
 | 36 | 1 | ShardBits | 0 to 12 |
-| 37 | 1 | RoleHint | 0 generic, 1 proxy, 2 listener, 3 repair cache, 4 producer, 5 manifest only, 6 and 7 object-plane producer and listener |
+| 37 | 1 | RoleHint | 0 generic, 1 proxy, 2 listener, 3 retry endpoint, 4 producer, 5 manifest only, 6 and 7 object-plane producer and listener |
 | 38 | 2 | GroupCount (N) | entries in the group list |
 | 40 | 2 | BitmapBytes (M) | bytes of group bitmap |
 | 42 | 2 | SourceCount (K) | source addresses listed |
@@ -559,7 +561,7 @@ index `0xFFFD`.
 
 ![The flag bits of a shard manifest](figures/brc-139-flags.svg)
 
-*Figure 5.13. Byte 7, most significant bit first.*
+*Figure 5-13. Byte 7, most significant bit first.*
 
 | Bit | Flag | When set |
 |---|---|---|
@@ -598,7 +600,7 @@ time:
 
 ![The 24-byte successor block](figures/brc-139-successor.svg)
 
-*Figure 5.14. The successor block.*
+*Figure 5-14. The successor block.*
 
 It names the next generation ID, the next shard bits (which may differ
 from the current by at most 1) and the time at which the change takes
@@ -672,7 +674,7 @@ packet's worth of that work instead of eight.
 
 ![The 66-byte header of a bundle frame](figures/brc-142-bundle.svg)
 
-*Figure 5.15. The bundle frame, frame version `0x08`.*
+*Figure 5-15. The bundle frame, frame version `0x08`.*
 
 A bundle cannot reuse the 92-byte layout, because there is no single
 transaction ID to put at offset 8. Note that the flow fields are still
@@ -694,7 +696,7 @@ at offsets 40 and 48.
 
 ![One member of a bundle](figures/brc-142-member.svg)
 
-*Figure 5.16. A bundle member.*
+*Figure 5-16. A bundle member.*
 
 Each member is a 2-byte length, the 32-byte transaction ID if the flag
 says so, and the transaction, raw or in Extended Format. A reader walks
@@ -832,7 +834,7 @@ members would fit a 1500-byte path with IDs carried
    sequence: the block flow uses `0xFFFE` and the anchor flow `0xFFF9`
    in HashKey, so they are two flows on one group.
 2. So that every frame kind has the same 92-byte header: one reader, one
-   stamping path and one repair cache for all, with the flow fields
+   stamping path and one retry endpoint for all, with the flow fields
    always at offsets 40 and 48.
 3. 104 + 32 x 128 + 250 + 8 + 8 + 420 = 4886 bytes. On a 1500-byte path
    the grid is 1348, so ceil(4886 / 1348) = 4 fragments.

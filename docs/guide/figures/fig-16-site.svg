@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">One site with everything deployed</title>
-  <desc id="d">The medium reference design of chapter 13 with the b-stack added. Proxies, listeners and repair endpoints stay on the fabric VLAN. Overlay hosts, the storage node, the web node, the name server and the gateway sit on the delivery segment, off the fabric, and reach it only through listeners and proxies. Publishers reach the submit segment. Management is a segment of its own.</desc>
+  <desc id="d">The medium reference design of chapter 13 with the b-stack added. Proxies, listeners and retry endpoints stay on the fabric VLAN. Overlay hosts, the storage node, the web node, the name server and the gateway sit on the delivery segment, off the fabric, and reach it only through listeners and proxies. Publishers reach the submit segment. Management is a segment of its own.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
     <style>
@@ -47,7 +47,7 @@
   <text class="h" x="268" y="170">Listeners</text>
   <text class="mono" x="268" y="189">:2::20, :2::21</text>
   <rect class="node" x="474" y="146" width="200" height="64" rx="10"/>
-  <text class="h" x="488" y="170">Repair endpoints</text>
+  <text class="h" x="488" y="170">Retry endpoints</text>
   <text class="mono" x="488" y="189">:2::30, :2::31</text>
   <rect class="node" x="694" y="146" width="232" height="64" rx="10"/>
   <text class="h" x="708" y="170">Manifest sender</text>

@@ -91,7 +91,7 @@ Multicast, with the forms of Chapter 3, *Addressing scopes*:
 |---|---|---|
 | Scope inside the provider | site, `FF05::B:idx` | the scope zone is the provider's fabric; its edge is set on border interfaces |
 | Scope toward a peer that takes trees natively | global, `FF0E::B:idx`, source-specific joins only | a site-scoped group must not cross a zone boundary |
-| Sources | each proxy, repair endpoint and manifest sender has its own address in `:1::/64` or `:2::/64` of its site | reverse path checks need one place per source |
+| Sources | each proxy, retry endpoint and manifest sender has its own address in `:1::/64` or `:2::/64` of its site | reverse path checks need one place per source |
 | Source list given to listeners and customers | the proxies of both core sites | a receiver joins (S,G) for each |
 
 A virtual network that the provider or a customer runs is numbered

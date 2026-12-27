@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Reading order of the specifications</title>
+  <desc id="d">Seven steps from left to right and top to bottom: the multicast frame set, topic interest, Internet Postage, certified addresses, IP over BEEF, the payment channel and virtual networks, each with the chapters that teach it. The first two are published; the last five are drafts.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5366"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .ws { font-size: 12.5px; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .bl { font-size: 12px; fill: #5b93f5; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .labk { font-size: 12px; fill: #b4bccb; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .plk { font-size: 12px; fill: #e0a53a; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .glk { font-size: 12px; fill: #3fbf7f; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .rlk { font-size: 12px; fill: #c26b6b; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .blk { font-size: 12px; fill: #5b93f5; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+  <text class="hd" x="32" y="34">The specifications, in reading order</text>
+  <rect class="node" x="32" y="64" width="206" height="92" rx="10"/>
+  <text class="h" x="46" y="88">1  Multicast frames</text>
+  <text class="s" x="46" y="107">BRC-124 to 135, 139,</text>
+  <text class="s" x="46" y="124">142 to 144, 148, 149</text>
+  <text class="s" x="46" y="141">chapters 3 to 6</text>
+  <rect class="node" x="262" y="64" width="206" height="92" rx="10"/>
+  <text class="h" x="276" y="88">2  Topic interest</text>
+  <text class="s" x="276" y="107">BRC-223</text>
+  <text class="s" x="276" y="124">chapter 7</text>
+  <rect class="proof" x="492" y="64" width="206" height="92" rx="10"/>
+  <text class="h" x="506" y="88">3  Internet Postage</text>
+  <text class="s" x="506" y="107">draft A</text>
+  <text class="s" x="506" y="124">chapter 8</text>
+  <rect class="proof" x="722" y="64" width="206" height="92" rx="10"/>
+  <text class="h" x="736" y="88">4  Certified addresses</text>
+  <text class="s" x="736" y="107">draft C</text>
+  <text class="s" x="736" y="124">chapters 3 and 9</text>
+  <rect class="proof" x="147" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="161" y="224">5  IP over BEEF</text>
+  <text class="s" x="161" y="243">draft E</text>
+  <text class="s" x="161" y="260">chapter 10</text>
+  <rect class="proof" x="377" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="391" y="224">6  Payment channel</text>
+  <text class="s" x="391" y="243">draft D</text>
+  <text class="s" x="391" y="260">chapter 11</text>
+  <rect class="proof" x="607" y="200" width="206" height="92" rx="10"/>
+  <text class="h" x="621" y="224">7  Virtual networks</text>
+  <text class="s" x="621" y="243">draft F</text>
+  <text class="s" x="621" y="260">chapters 12 and 20</text>
+  <path class="line" d="M238 110 L262 110" marker-end="url(#a)"/>
+  <path class="line" d="M468 110 L492 110" marker-end="url(#a)"/>
+  <path class="line" d="M698 110 L722 110" marker-end="url(#a)"/>
+  <path class="line" d="M825 156 L825 178 L250 178 L250 200" marker-end="url(#a)"/>
+  <path class="line" d="M353 246 L377 246" marker-end="url(#a)"/>
+  <path class="line" d="M583 246 L607 246" marker-end="url(#a)"/>
+  <text class="lab" x="32" y="326">A network moves numbered objects; a receiver says what it wants; a sender shows it answers for what it sends;</text>
+  <text class="lab" x="32" y="344">an address is provably its owner's; packets ride in the same objects; carrying is paid as it is metered; networks are built from those parts.</text>
+  <text class="bl" x="32" y="376">Blue: published upstream (BRC-223 signed mode is an open amendment).</text>
+  <text class="pl" x="470" y="376">Amber: drafts, unpublished, no number assigned.</text>
+</svg>

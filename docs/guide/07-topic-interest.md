@@ -51,7 +51,7 @@ without touching the account.
 The last two rows are the design. Topics are unlimited in number; groups
 are not. So a topic is turned into a filter, and where needed a group
 join, at the edge and nowhere further in. No multicast group, proxy,
-repair cache or frame carries interest, and nothing beyond the edge grows
+retry endpoint or frame carries interest, and nothing beyond the edge grows
 with the number of topics. This is the same idea as a multicast listener
 report at the edge of an IP network: the edge learns what is wanted and
 the core carries only groups.
@@ -64,7 +64,7 @@ wants this topic now".
 
 ![Roles in topic interest](figures/ch07-roles.svg)
 
-*Figure 7.1. Hosts, an optional relay, and the delivery edge.*
+*Figure 7-1. Hosts, an optional relay, and the delivery edge.*
 
 | Role | What it is |
 |---|---|
@@ -86,11 +86,16 @@ from the subscriber's own address prefixes, a relay from the prefixes it
 is set to accept. A datagram from any other address gets no answer at
 all.
 
+> **Privacy and provenance.** Each hop in this chain learns which topics
+> are wanted below it. A relay sees its senders' topics one by one; its
+> upstream sees only their union. Section 7.8 says what a deployment
+> that needs more can do.
+
 ## 7.3 The header
 
 ![The 40-byte interest header](figures/brc-223-header.svg)
 
-*Figure 7.2. The header that starts every interest message.*
+*Figure 7-2. The header that starts every interest message.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
@@ -134,7 +139,7 @@ extensions that applies to the whole message.
 
 ![One record of an ANNOUNCE](figures/brc-223-record.svg)
 
-*Figure 7.3. An ANNOUNCE record.*
+*Figure 7-3. An ANNOUNCE record.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
@@ -152,7 +157,7 @@ records.
 
 ![The body of a DIGEST](figures/brc-223-digest.svg)
 
-*Figure 7.4. The 48 bytes after the header of a DIGEST.*
+*Figure 7-4. The 48 bytes after the header of a DIGEST.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
@@ -183,7 +188,7 @@ An ACK answers one ANNOUNCE or DIGEST and echoes its SenderID and Seq.
 
 ![The body of an ACK](figures/brc-223-ack.svg)
 
-*Figure 7.5. The 60 bytes after the header of an ACK that has a body,
+*Figure 7-5. The 60 bytes after the header of an ACK that has a body,
 then the statuses and the answer's extensions.*
 
 | Offset | Size | Field | Value and meaning |
@@ -217,7 +222,7 @@ per second, and only by sending to that upstream.
 
 ![A topic interest exchange](figures/ch07-ladder.svg)
 
-*Figure 7.6. First contact, a subscription, a refresh and a lapse.*
+*Figure 7-6. First contact, a subscription, a refresh and a lapse.*
 
 **First contact and the token.** A sender with no token sends a DIGEST
 with Token 0 and an empty set. The receiver answers with result 1 and a
@@ -417,7 +422,7 @@ may still have refused records; the statuses say which.
 
 ![The states of a topic at a receiver](figures/ch07-topic-states.svg)
 
-*Figure 7.7. One topic, for one sender, at a receiver.*
+*Figure 7-7. One topic, for one sender, at a receiver.*
 
 | Status | Name | Class | Used when |
 |---|---|---|---|
@@ -462,7 +467,7 @@ anything.
 
 ![An extension](figures/brc-223-extension.svg)
 
-*Figure 7.8. An extension: type, length, value.*
+*Figure 7-8. An extension: type, length, value.*
 
 Extensions are type, length, value. They appear in three places: inside a
 record (for that record), after the last record of an ANNOUNCE (for every
@@ -488,7 +493,7 @@ are always applied, even then.
 
 ![The value of a delivery extension for IPv6](figures/brc-223-delivery.svg)
 
-*Figure 7.9. A delivery address. The Source field is present for kind 3
+*Figure 7-9. A delivery address. The Source field is present for kind 3
 only.*
 
 A delivery address says where the objects of a topic should arrive.
@@ -540,7 +545,7 @@ going the other way: the hop names a group and the host joins it.
 
 ![The value of a scope extension](figures/brc-223-scope.svg)
 
-*Figure 7.10. A scope: which groups of a plane this path delivers.*
+*Figure 7-10. A scope: which groups of a plane this path delivers.*
 
 A path may deliver only some groups of a plane. An interest in a topic
 whose group is not among them has no stream behind it, so it is refused
@@ -578,7 +583,7 @@ In the worked example the scope was a list with one entry, `0x1004`.
 
 ![A relay between hosts and a delivery edge](figures/ch07-relay.svg)
 
-*Figure 7.11. What a relay changes, and what it keeps to itself.*
+*Figure 7-11. What a relay changes, and what it keeps to itself.*
 
 A relay is a receiver whose held set feeds a sender. It does to interest
 what an aggregating router does to routes.
@@ -613,7 +618,7 @@ byte of the signature extension itself.
 
 ![The value of a signature extension](figures/brc-223-signature.svg)
 
-*Figure 7.12. The signature value. Amber marks what a hop can verify.*
+*Figure 7-12. The signature value. Amber marks what a hop can verify.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|

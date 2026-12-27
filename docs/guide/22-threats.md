@@ -200,7 +200,7 @@ They are attacks on delivery.
 |---|---|
 | Who | a sender of bursts, hostile or not; any heavy flow sharing an egress port with the fabric |
 | Effect | a full egress queue drops the same frames for every listener behind that port (Section 13.2) |
-| Bounded by | repair fills the gaps while the cause is found (Section 6.7). Design limits it: queue room for multicast, pacing, link speed, repair caches upstream of anything that can drop (Chapter 13) |
+| Bounded by | repair fills the gaps while the cause is found (Section 6.7). Design limits it: queue room for multicast, pacing, link speed, retry endpoints upstream of anything that can drop (Chapter 13) |
 | Where | Sections 13.2, 13.3, 13.8, 14.10. Counters: the port's egress queue drops; `bsl_gaps_detected_total` on several listeners at once |
 | Open | repair itself has a capacity. If every cache sits behind the queue that drops, there is nothing to repair from |
 

@@ -29,6 +29,12 @@ like a LAN and is not one. Instances do not share a wire. The provider
 forwards each packet by looking up its destination address in a table
 it controls.
 
+Every statement in this chapter about how cloud networks, filters, load
+balancers and cluster network plugins behave is a general pattern. None
+was tested on a provider for this guide. Treat each as a thing to check
+against your provider's own documentation, and against a packet capture,
+before a design depends on it.
+
 | Property of the virtual network | Effect on this system |
 |---|---|
 | Forwards unicast between known addresses | gateways, edges, repair exchanges, tunnels and delivery streams all work unchanged |
@@ -212,7 +218,7 @@ follows.
 |---|---|---|---|
 | Tunnel to the home site (pattern 19.2) | both ways between two fixed addresses | allow the tunnel protocol from the far end | the same, both directions |
 | Group traffic inside your overlay | inside the overlay | not seen by the provider's filter as multicast: it sees the overlay's UDP between your instances | allow the overlay's UDP between the instances |
-| Repair request and answer | listener to repair endpoint, answer back | allow outbound from listeners; allow inbound on endpoints from listeners | the answer's direction |
+| Repair request and answer | listener to retry endpoint, answer back | allow outbound from listeners; allow inbound on endpoints from listeners | the answer's direction |
 | Unicast delivery stream (pattern A) | inbound to the consumer, or outbound from it, as the edge's service defines | one rule for the stream | return traffic |
 | Topic interest | consumer or relay to the edge | allow outbound | return traffic |
 | Submission to an ingress | senders to the proxies or their balancer | allow inbound from the senders' prefixes | return traffic for the TCP lanes |
@@ -468,7 +474,7 @@ $ helm template listener oci://ghcr.io/lightwebinc/charts/shard-listener --versi
 | Readiness and liveness probes | the listener's `/readyz` and `/healthz` on its metrics port, over the pod network | proving that frames arrive. A listener can be ready and receive nothing if the fabric join failed: watch its receive counters (Chapter 23, *Operating it*) |
 | A load-balancer Service | the ingress of Section 19.6 | preserving the sender's address by default: set the policy that keeps traffic on the receiving node if your balancer passes the address through |
 
-Multicast *sources* in a cluster (proxies, repair endpoints, a manifest
+Multicast *sources* in a cluster (proxies, retry endpoints, a manifest
 sender) each need a fixed fabric address of their own, which host
 networking ties to a node and a second interface ties to a release.
 Many deployments keep sources on plain instances and run only the

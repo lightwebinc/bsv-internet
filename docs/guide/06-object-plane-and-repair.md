@@ -36,7 +36,7 @@ application community an object is published to.
 
 ![The group index split into a plane and a shard index](figures/ch06-planes.svg)
 
-*Figure 6.1. The last 16 bits of a group address. The first hex digit
+*Figure 6-1. The last 16 bits of a group address. The first hex digit
 selects the plane.*
 
 A **plane** is a range of group indexes with its own shard key and its
@@ -47,7 +47,7 @@ and the rest is the shard index inside it.
 | Domain | Index range | Plane | Shard key |
 |---|---|---|---|
 | `0x0` | `0x0000` to `0x0FFF` | transaction plane | transaction ID |
-| `0x1` | from `0x1000` | BEEF object plane | topic ID |
+| `0x1` | from `0x1000` | BEEF object plane | TopicID |
 | `0x2` to `0xE` | `0x2000` to `0xEFFF` | reserved for later planes | |
 | `0xF` | | never a plane: `0xF800` to `0xFFFF` are the control groups of chapter 5, and `0xF000` to `0xF7FF` stays unused | |
 
@@ -97,7 +97,7 @@ joins a topic late catches up by other means and then stays current here.
 
 ![The 92-byte header of a BEEF object frame](figures/brc-149-object-frame.svg)
 
-*Figure 6.2. The BEEF object frame. The layout is the transaction frame's
+*Figure 6-2. The BEEF object frame. The layout is the transaction frame's
 of chapter 4 with three fields given new meaning.*
 
 | Offset | Size | Field | Value and meaning |
@@ -116,7 +116,7 @@ of chapter 4 with three fields given new meaning.*
 Compare this with figure 4.1. The byte at offset 7, reserved in a
 transaction frame, is DeliverCount. The 32 bytes at offset 8 hold a hash
 of the payload where a transaction frame holds the transaction ID. The 32
-bytes at offset 56 hold the topic ID where a transaction frame holds the
+bytes at offset 56 hold the TopicID where a transaction frame holds the
 subtree ID. Everything a station needs in order to forward, number,
 repair and fragment a frame sits at the same offsets as before, so the
 machinery of chapter 4 works on this plane unchanged.
@@ -164,7 +164,7 @@ stream it is wrapped in a small record that carries its length.
 
 ![The submission record](figures/brc-149-submission-record.svg)
 
-*Figure 6.3. The submission record. Rows after a variable-length field
+*Figure 6-3. The submission record. Rows after a variable-length field
 are labeled +n.*
 
 | Field | Size | Value and meaning |
@@ -212,7 +212,7 @@ receives the object once, under the first of them in record order.
 
 ![The delivery record](figures/brc-149-delivery-record.svg)
 
-*Figure 6.4. The delivery record.*
+*Figure 6-4. The delivery record.*
 
 A delivery edge that sends objects to a subscriber on a stream writes one
 delivery record per object: the TopicID that matched the subscriber's
@@ -347,7 +347,7 @@ on that topic's group.
 
 ![The path of one BEEF object](figures/ch06-object-path.svg)
 
-*Figure 6.5. One object, sent once, delivered to the subscribers that
+*Figure 6-5. One object, sent once, delivered to the subscribers that
 chose its topic.*
 
 Selection happens in three steps, each at the station best placed for it.
@@ -395,7 +395,7 @@ frame version recorded as `0x09`.
 
 ![Objects sorted to groups by topic, and one object fragmented](figures/ch06-fragments.svg)
 
-*Figure 6.6. Three topics on three groups. Object B is cut into three
+*Figure 6-6. Three topics on three groups. Object B is cut into three
 fragments that stay on its topic's group.*
 
 Bytes 0 to 91 of a fragment have the layout of figure 6.2, so every
@@ -461,7 +461,7 @@ sender is not involved.
 | Role | What it does |
 |---|---|
 | Ingress proxy | numbers every frame of every flow (HashKey, SeqNum), as chapter 4 described |
-| Repair cache | joins the groups like any receiver, keeps each frame for a limited time, announces itself with a beacon, and answers requests |
+| Retry endpoint (`retry-endpoint`), "the cache" for short | joins the groups like any receiver, keeps each frame for a limited time, announces itself with a beacon, and answers requests |
 | Listener | watches the numbers of each flow, notices a missing one, and asks a cache for it |
 
 Every receiver on these planes takes part in repair. A frame is counted
@@ -491,7 +491,7 @@ frames that never existed.
 
 ![The 56-byte ADVERT beacon](figures/brc-126-advert.svg)
 
-*Figure 6.7. ADVERT, the beacon a repair cache sends.*
+*Figure 6-7. ADVERT, the beacon a retry endpoint sends.*
 
 A cache announces itself with an **ADVERT** sent to the beacon group,
 control index `0xFFFD` (chapter 5), at one or more scopes.
@@ -513,7 +513,7 @@ control index `0xFFFD` (chapter 5), at one or more scopes.
 
 ![The flag bits of an ADVERT](figures/brc-126-advert-flags.svg)
 
-*Figure 6.8. ADVERT flags.*
+*Figure 6-8. ADVERT flags.*
 
 | Bit | Name | Meaning |
 |---|---|---|
@@ -541,11 +541,16 @@ Message type `20`, scope `05` (site: the beacon was sent to
 `00`, preference `80` (128), interval `003c` (60 seconds), flags `0010`
 (repairs go to the group), instance `6a1b2c3d`.
 
+A listener refuses a beacon or a repair message whose protocol version
+is not `0x02BF` (`shard-listener` from v1.40.0). Beacons and repair
+messages are unsigned; Chapter 22, *Threats*, Section 22.6, says in one
+place what that leaves open and what bounds it.
+
 ### The request
 
 ![The 64-byte NACK](figures/brc-126-nack.svg)
 
-*Figure 6.9. NACK, the repair request.*
+*Figure 6-9. NACK, the repair request.*
 
 | Offset | Size | Field | Value and meaning |
 |---|---|---|---|
@@ -569,7 +574,7 @@ of them.
 
 ![The 16-byte answer to a NACK](figures/brc-126-response.svg)
 
-*Figure 6.10. MISS, ACK and THROTTLED share one 16-byte layout.*
+*Figure 6-10. MISS, ACK and THROTTLED share one 16-byte layout.*
 
 | Type | Name | Flags | SeqNum | Means | The listener then |
 |---|---|---|---|---|---|
@@ -619,7 +624,7 @@ flow.
 
 ![Loss and repair of one frame](figures/ch06-repair-ladder.svg)
 
-*Figure 6.11. Frame 43 is lost on the way to one listener and repaired
+*Figure 6-11. Frame 43 is lost on the way to one listener and repaired
 from a cache.*
 
 The repair copy is the original frame, byte for byte, with its original
@@ -630,7 +635,7 @@ duplicate.
 
 ![The states of a gap](figures/ch06-gap-states.svg)
 
-*Figure 6.12. The life of one gap.*
+*Figure 6-12. The life of one gap.*
 
 | Event | What the listener does |
 |---|---|
@@ -652,7 +657,7 @@ seconds.
 
 ![Loss on one branch of a multicast tree](figures/ch06-loss-local.svg)
 
-*Figure 6.13. A frame lost on one link is missing only below that link.*
+*Figure 6-13. A frame lost on one link is missing only below that link.*
 
 A multicast frame is copied at each router toward the receivers that
 joined. A frame dropped on one link is missing for the receivers below

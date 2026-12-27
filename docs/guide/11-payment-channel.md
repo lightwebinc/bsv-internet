@@ -68,7 +68,7 @@ There are two disciplines.
 
 ![State machine of a prepaid channel](figures/ch11-lifecycle.svg)
 
-*Figure 11.1. The life of a prepaid channel, from the contract to the
+*Figure 11-1. The life of a prepaid channel, from the contract to the
 close.*
 
 Read the top row first. It is the order that makes the deposit safe.
@@ -99,7 +99,7 @@ A payee counter-signs at most one refund per funding outpoint, ever.
 
 ![Key map of the contract](figures/d-contract.svg)
 
-*Figure 11.2. The contract. It is canonical JSON, so the figure lists
+*Figure 11-2. The contract. It is canonical JSON, so the figure lists
 members by name with their rules.*
 
 The contract is the one document both parties hold before anything is
@@ -214,7 +214,7 @@ settled_delta(n) = settled_cum(n) - settled_cum(n-1)
 
 ![Four periods with both meters and the settled count](figures/ch11-two-meters.svg)
 
-*Figure 11.3. Two meters over four periods. The settled count is the
+*Figure 11-3. Two meters over four periods. The settled count is the
 lower of the two cumulatives and never falls.*
 
 Walk the figure.
@@ -271,7 +271,7 @@ the payee's own meter and the commitments it holds.
 
 ![Ladder of one period of a prepaid channel](figures/ch11-period-ladder.svg)
 
-*Figure 11.4. One period: two reports, one reconciliation, one
+*Figure 11-4. One period: two reports, one reconciliation, one
 commitment, one answer.*
 
 1. At the end of the period, each party sends `METER_SUMMARY`: its own
@@ -346,7 +346,7 @@ them.
 
 ![From usage leaves to the usage root in a settlement](figures/ch11-tree.svg)
 
-*Figure 11.5. From usage records to one hash on chain. The amber path is
+*Figure 11-5. From usage records to one hash on chain. The amber path is
 what is shown to disclose one leaf.*
 
 | Step | Rule |
@@ -389,7 +389,7 @@ A settlement puts 104 bytes of record on chain.
 
 ![Anatomy of the 104-byte payload](figures/d-payload.svg)
 
-*Figure 11.6. The commitment payload, 104 bytes.*
+*Figure 11-6. The commitment payload, 104 bytes.*
 
 | Offset | Size | Field | Meaning |
 |---|---|---|---|
@@ -405,7 +405,7 @@ the output that pays.
 
 ![Anatomy of the 142-byte token lock](figures/d-token.svg)
 
-*Figure 11.7. The token: the 142-byte lock of output 0 of every
+*Figure 11-7. The token: the 142-byte lock of output 0 of every
 settlement.*
 
 | Bytes | Meaning |
@@ -515,7 +515,7 @@ transaction pays the difference.
 
 ![Net settlement of one period between stations A and B](figures/ch11-net-settlement.svg)
 
-*Figure 11.8. Net settlement of one period.*
+*Figure 11-8. Net settlement of one period.*
 
 | Rule | Value |
 |---|---|
@@ -606,7 +606,7 @@ and is flagged; it does not thereby keep its gate open.
 
 ![The four gate states and what a station does in each](figures/ch11-gate.svg)
 
-*Figure 11.9. The gate. This is what a gateway or a transit station
+*Figure 11-9. The gate. This is what a gateway or a transit station
 reads before it forwards.*
 
 | Gate state | When | What the station does |

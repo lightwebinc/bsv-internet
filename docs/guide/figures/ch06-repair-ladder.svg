@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">Loss and repair of one frame</title>
-  <desc id="d">A proxy sends frames 42, 43 and 44 to a multicast group. Frame 43 reaches the repair cache but is lost on the branch to one listener. When frame 44 arrives the listener sees the gap, waits a short random time, sends a unicast NACK naming the flow and sequence number 43, receives an ACK and then the retransmitted frame on the group.</desc>
+  <desc id="d">A proxy sends frames 42, 43 and 44 to a multicast group. Frame 43 reaches the retry endpoint but is lost on the branch to one listener. When frame 44 arrives the listener sees the gap, waits a short random time, sends a unicast NACK naming the flow and sequence number 43, receives an ACK and then the retransmitted frame on the group.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -34,7 +34,7 @@
   <text class="h" x="130" y="75" text-anchor="middle">Ingress proxy</text>
   <path class="dash" d="M130 86 V386"/>
   <rect class="node" x="300" y="52" width="200" height="34" rx="10"/>
-  <text class="h" x="400" y="75" text-anchor="middle">Repair cache</text>
+  <text class="h" x="400" y="75" text-anchor="middle">Retry endpoint</text>
   <path class="dash" d="M400 86 V386"/>
   <rect class="node" x="620" y="52" width="200" height="34" rx="10"/>
   <text class="h" x="720" y="75" text-anchor="middle">Listener</text>

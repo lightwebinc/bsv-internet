@@ -39,7 +39,7 @@ topic.
 
 ![The records of a network and who signs each](figures/ch12-records.svg)
 
-*Figure 12.1. The records of a virtual network and who signs them.*
+*Figure 12-1. The records of a virtual network and who signs them.*
 
 | Record | Signed by | Says |
 |---|---|---|
@@ -111,7 +111,7 @@ headers.
 
 ![Key map of the network record](figures/f-network.svg)
 
-*Figure 12.2. The network record, kind 4, signed by the owner.*
+*Figure 12-2. The network record, kind 4, signed by the owner.*
 
 | Key | Field | Form |
 |---|---|---|
@@ -157,7 +157,7 @@ packets are at most 1,280 bytes.
 
 ![Key map of the member grant](figures/f-grant.svg)
 
-*Figure 12.3. The member grant, kind 2, signed by the owner.*
+*Figure 12-3. The member grant, kind 2, signed by the owner.*
 
 | Key | Field | Form |
 |---|---|---|
@@ -185,7 +185,7 @@ specific.
 
 ![Key maps of the prefix, locator, authority and terms maps](figures/f-prefix-locator.svg)
 
-*Figure 12.4. The small maps nested in records: a prefix, a locator, an
+*Figure 12-4. The small maps nested in records: a prefix, a locator, an
 authority and terms.*
 
 A prefix is a nested map of family (1 IPv4, 2 IPv6), address, length and,
@@ -295,7 +295,7 @@ refused.
 
 ![Key map of the route record](figures/f-route.svg)
 
-*Figure 12.5. The route record, kind 3, signed by its gateway.*
+*Figure 12-5. The route record, kind 3, signed by its gateway.*
 
 | Key | Field | Form |
 |---|---|---|
@@ -365,7 +365,7 @@ names the endpoint at which a payment channel (chapter 11) is opened.
 
 ![Key map of the transit record](figures/f-transit.svg)
 
-*Figure 12.6. The transit record, kind 6, signed by its station.*
+*Figure 12-6. The transit record, kind 6, signed by its station.*
 
 A transit station belongs to no network it carries for. It has a topic
 of its own, the **transit topic**, and publishes a transit record on it:
@@ -392,7 +392,7 @@ it is.
 
 ![Signed records become a forwarding table and a source filter](figures/ch12-records-to-table.svg)
 
-*Figure 12.7. From records to forwarding state at one gateway. No
+*Figure 12-7. From records to forwarding state at one gateway. No
 routing protocol runs between gateways.*
 
 One check serves every holder of a record: the overlay host before it
@@ -476,7 +476,7 @@ gateway cannot move itself into another site.
 
 ![A gateway learning records from several hosts and the control topic](figures/ch12-lookup.svg)
 
-*Figure 12.8. Learning records from hosts that are not trusted.*
+*Figure 12-8. Learning records from hosts that are not trusted.*
 
 Records are published on the network's control topic and stored by
 **overlay hosts**, which answer six lookup questions:
@@ -554,7 +554,7 @@ Two networks stay apart unless both owners say otherwise.
 
 ![Key map of the peering record](figures/f-peering.svg)
 
-*Figure 12.9. The peering record, kind 5, signed by the owner.*
+*Figure 12-9. The peering record, kind 5, signed by the owner.*
 
 | Key | Field | Form |
 |---|---|---|
@@ -575,7 +575,7 @@ export list lets the peer reach nothing.
 
 ![A packet crossing a border gateway between two networks](figures/ch12-peering.svg)
 
-*Figure 12.10. Peering between networks X and Y through one border
+*Figure 12-10. Peering between networks X and Y through one border
 gateway.*
 
 **Worked example.** The pair of the bvpc vectors:
@@ -654,7 +654,7 @@ already have.
 
 ![Grants exported as assertions to a validator cache and a site router](figures/ch12-stock-routers.svg)
 
-*Figure 12.11. Grants enforced by an ordinary router.*
+*Figure 12-11. Grants enforced by an ordinary router.*
 
 | Part | What it does |
 |---|---|
@@ -704,7 +704,7 @@ record**, and only a gateway the owner has marked may publish one.
 
 ![A marked border between members and the Internet](figures/ch12-internet-border.svg)
 
-*Figure 12.12. A border to the Internet.*
+*Figure 12-12. A border to the Internet.*
 
 | Rule | Effect |
 |---|---|

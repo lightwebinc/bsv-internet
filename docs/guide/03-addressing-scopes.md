@@ -122,6 +122,10 @@ index        = 0x1000 + 0xA9F = 0x1A9F
 site group   = FF05::B:1A9F
 ```
 
+This example uses 12 shard bits to show a full index. The site that the
+later chapters build runs 4 shard bits, where the same topic lands on
+`FF05::B:100A` (`0xA9F13453 >> 28 = 0xA`).
+
 **Worked example: a transaction** whose ID begins `3C5A 91E0`, on a
 transaction plane with `shard_bits` 8:
 

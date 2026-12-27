@@ -36,11 +36,11 @@
   <path class="dash" d="M24 236 H936"/>
   <rect class="proof" x="110" y="56" width="190" height="150" rx="10"/>
   <text class="h" x="124" y="80">1  Mint</text>
-  <text class="s" x="124" y="99">one transaction: the sheet</text>
-  <text class="s" x="124" y="116">outputs 0..n are stamps,</text>
-  <text class="s" x="124" y="133">each locked to a key the</text>
-  <text class="s" x="124" y="150">minter derives; plus change</text>
-  <text class="s" x="124" y="167">up to 1,023 stamps</text>
+  <text class="s" x="124" y="99">one transaction, the sheet.</text>
+  <text class="s" x="124" y="116">Up to 1,023 of its outputs</text>
+  <text class="s" x="124" y="133">are stamps, each locked to a</text>
+  <text class="s" x="124" y="150">key the minter derives. It</text>
+  <text class="s" x="124" y="167">may hold change beside them</text>
   <rect class="proof" x="340" y="56" width="170" height="150" rx="10"/>
   <text class="h" x="354" y="80">2  A block mines it</text>
   <text class="s" x="354" y="99">the sheet gets a Merkle</text>

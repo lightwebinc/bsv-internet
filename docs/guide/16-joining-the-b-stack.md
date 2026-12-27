@@ -29,7 +29,7 @@ default in public code, named with the setting that changes it.
 
 ![Applications reach overlay hosts over HTTP; the bridge joins each host to the planes](figures/fig-16-integration.svg)
 
-*Figure 16.1. The b-stack around the planes. Amber is checked from block
+*Figure 16-1. The b-stack around the planes. Amber is checked from block
 headers. Green is sealed.*
 
 The b-stack is a set of applications that keep their state as signed
@@ -133,7 +133,7 @@ programs and usually a third:
 
 ![The engine, the bridge and the header daemon with every socket they open](figures/fig-16-host.svg)
 
-*Figure 16.2. One overlay host. The bridge listens for lanes and dials
+*Figure 16-2. One overlay host. The bridge listens for lanes and dials
 out to publish.*
 
 ### Sockets
@@ -182,7 +182,7 @@ long as it uses the topic.
 
 ![An application asks the engine; the bridge announces; the edge joins; objects arrive](figures/fig-16-topic-ladder.svg)
 
-*Figure 16.3. From one request on loopback to one join on the fabric.*
+*Figure 16-3. From one request on loopback to one join on the fabric.*
 
 Steps 4 to 6 are Chapter 7, *Topic interest*, unchanged. The point for a
 network engineer is the chain of cause: **a join on the fabric exists
@@ -296,7 +296,7 @@ chain with the most work.
 
 ![Several sources propose headers; bheaderd checks each and serves roots on loopback](figures/fig-16-headers.svg)
 
-*Figure 16.4. Sources propose; the daemon decides; local programs read.*
+*Figure 16-4. Sources propose; the daemon decides; local programs read.*
 
 | Side | Transport | Default | Notes |
 |---|---|---|---|
@@ -338,7 +338,7 @@ attach.
 
 ![A site gateway between a site and its links, with records, headers, meter and an optional validator cache](figures/fig-16-bgateway.svg)
 
-*Figure 16.5. A site gateway on the network side.*
+*Figure 16-5. A site gateway on the network side.*
 
 ### bgateway
 
@@ -418,7 +418,7 @@ token.
 
 ![A gateway publishes pieces and entries once; providers take the blob topic, hosts the records topic](figures/fig-16-bstore.svg)
 
-*Figure 16.6. bstore. Two topics carry one bucket, and they go to
+*Figure 16-6. bstore. Two topics carry one bucket, and they go to
 different places.*
 
 ### Two topics, on purpose
@@ -491,7 +491,7 @@ once, proves it, and answers with an ordinary DNS server.
 
 ![A publisher signs a zone; operators' renderers verify it and write files for a DNS server](figures/fig-16-bdns.svg)
 
-*Figure 16.7. bdns. The new part ends at a zone file; port 53 is
+*Figure 16-7. bdns. The new part ends at a zone file; port 53 is
 unchanged.*
 
 ### What attaches where
@@ -547,7 +547,7 @@ before it answers a browser.
 
 ![A browser reaches a TLS front; bweb reads through a verifying gateway that asks hosts and providers](figures/fig-16-bweb.svg)
 
-*Figure 16.8. A web node. Only the front server faces the Internet.*
+*Figure 16-8. A web node. Only the front server faces the Internet.*
 
 ### Sockets
 
@@ -677,11 +677,11 @@ There is no default port: the listener is told one.
 
 ![The medium reference design with overlay hosts, storage, web, names and a gateway on the delivery segment](figures/fig-16-site.svg)
 
-*Figure 16.9. The medium design of Chapter 13 with the b-stack attached.
+*Figure 16-9. The medium design of Chapter 13 with the b-stack attached.
 Nothing new is on the fabric VLAN.*
 
 The design rule is in the picture: **the fabric VLAN gains nothing.**
-Proxies, listeners, repair endpoints and the manifest sender are as
+Proxies, listeners, retry endpoints and the manifest sender are as
 Chapter 14 placed them. Every b-stack machine sits on the delivery
 segment, speaks unicast only, and reaches the fabric through a listener
 (inbound lanes) and a proxy (outbound publish).
@@ -858,7 +858,7 @@ ladder from that.
 
 ### Answers
 
-1. None. Only proxies, listeners, repair endpoints and the manifest
+1. None. Only proxies, listeners, retry endpoints and the manifest
    sender are on the fabric. Every b-stack machine is unicast behind a
    listener (lanes in) and a proxy (publish out).
 2. Whether a listener or edge is configured to dial that address on the
