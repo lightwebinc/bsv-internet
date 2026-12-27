@@ -170,12 +170,10 @@ func main() {
 	// Repair messages.
 	adv := make([]byte, discovery.ADVERTSize)
 	discovery.EncodeADVERT(&discovery.ADVERT{
-		Scope: 0x05, NACKAddr: net.ParseIP("2001:db8:0:1::20"), NACKPort: 0,
+		Scope: 0x05, NACKAddr: net.ParseIP("2001:db8:0:1::20"), NACKPort: 9300,
 		Tier: 0, Preference: 128, BeaconInterval: 60,
 		Flags: discovery.FlagMulticastRetransmit, InstanceID: 0x6a1b2c3d,
 	}, adv)
-	// The port is left to chapter 15; fill it so the example decodes.
-	binary.BigEndian.PutUint16(adv[24:26], 9300)
 	dump("6.6 ADVERT", adv, 0)
 	ad, err := discovery.DecodeADVERT(adv)
 	must(err)
@@ -253,8 +251,8 @@ func main() {
 	var set interest.SetDigest
 	set.Toggle(t1)
 	ack := &interest.Ack{
-		Header:   interest.Header{Version: interest.Version0, Result: interest.ResultOK, SenderID: sid, Token: token, Seq: seq},
-		LastSeq:  seq, SetCount: 1, ScopeGen: sc.Gen(), SetDigest: set,
+		Header:  interest.Header{Version: interest.Version0, Result: interest.ResultOK, SenderID: sid, Token: token, Seq: seq},
+		LastSeq: seq, SetCount: 1, ScopeGen: sc.Gen(), SetDigest: set,
 		LifetimeMin: 30, LifetimeDefault: 300, LifetimeMax: 3600,
 		Statuses: []interest.RecordStatus{{Index: 1, Status: interest.StatusNotServed}},
 		Ext:      interest.AppendTLV(nil, interest.ExtScope, sc.Value()),
@@ -292,8 +290,7 @@ func main() {
 	dump("7.7 RESYNC", b, 0)
 
 	// A record with a delivery address (kind 1 unicast, records on a stream).
-	dv := &interest.Delivery{Kind: interest.DeliverUnicast, Encoding: interest.EncodeRecords, Addr: netip.MustParseAddr("2001:db8:0:2::25"), Port: 0}
-	dv.Port = 9000 // any nonzero port; chapter 15 owns the real numbers
+	dv := &interest.Delivery{Kind: interest.DeliverUnicast, Encoding: interest.EncodeRecords, Addr: netip.MustParseAddr("2001:db8:0:2::25"), Port: 9000}
 	val, err := dv.AppendValue(nil)
 	must(err)
 	ext := interest.AppendTLV(nil, interest.ExtDelivery, val)
