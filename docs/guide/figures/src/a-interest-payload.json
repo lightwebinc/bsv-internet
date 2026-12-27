@@ -1,0 +1,50 @@
+{
+ "title": "Interest payload",
+ "spec": "Internet Postage",
+ "desc": "The 122-byte interest payload: magic tir and version 1, the topic, the minter's identity key, the door's key, the sheet key id and NotAfter.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 3,
+   "kind": "fixed",
+   "note": "tir"
+  },
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Topic",
+   "size": 32,
+   "kind": "id",
+   "note": "the TopicID the stamp buys"
+  },
+  {
+   "name": "Identity",
+   "size": 33,
+   "kind": "id",
+   "note": "the minter's key"
+  },
+  {
+   "name": "Door",
+   "size": 33,
+   "kind": "id",
+   "note": "the door's key"
+  },
+  {
+   "name": "SheetKeyID",
+   "size": 16,
+   "kind": "id",
+   "note": "one per sheet"
+  },
+  {
+   "name": "NotAfter",
+   "size": 4,
+   "kind": "route",
+   "note": "unix s"
+  }
+ ],
+ "total": 122
+}

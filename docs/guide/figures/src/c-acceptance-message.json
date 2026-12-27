@@ -1,0 +1,26 @@
+{
+ "title": "What the acceptance signs",
+ "spec": "Certified Addresses",
+ "desc": "The 40-byte message the registration key signs to accept an outpoint: caa and 0x01, the registration's txid as hashed, and the output index little-endian.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 4,
+   "kind": "fixed",
+   "note": "caa 0x01"
+  },
+  {
+   "name": "Txid",
+   "size": 32,
+   "kind": "id",
+   "note": "of the registering transaction, as hashed"
+  },
+  {
+   "name": "Index",
+   "size": 4,
+   "kind": "id",
+   "note": "LE"
+  }
+ ],
+ "total": 40
+}

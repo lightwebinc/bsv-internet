@@ -1,0 +1,44 @@
+{
+ "title": "Stamp locking script",
+ "spec": "Internet Postage",
+ "desc": "The 40-byte locking script of a stamp: a push of the 33-byte derived key, OP_CHECKSIG, a push of the 3-byte profile tag, OP_DROP.",
+ "fields": [
+  {
+   "name": "0x21",
+   "size": 1,
+   "kind": "fixed",
+   "short": "21"
+  },
+  {
+   "name": "Key",
+   "size": 33,
+   "kind": "id",
+   "note": "derived from the minter's identity"
+  },
+  {
+   "name": "OP_CHECKSIG",
+   "size": 1,
+   "kind": "fixed",
+   "short": "ac"
+  },
+  {
+   "name": "0x03",
+   "size": 1,
+   "kind": "fixed",
+   "short": "03"
+  },
+  {
+   "name": "Tag",
+   "size": 3,
+   "kind": "route",
+   "note": "746902"
+  },
+  {
+   "name": "OP_DROP",
+   "size": 1,
+   "kind": "fixed",
+   "short": "75"
+  }
+ ],
+ "total": 40
+}

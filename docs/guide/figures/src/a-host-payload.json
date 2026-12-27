@@ -1,0 +1,44 @@
+{
+ "title": "Host payload",
+ "spec": "Internet Postage",
+ "desc": "The 89-byte host payload: magic tih and version 1, the topic, the host's identity key, the sheet key id and NotAfter.",
+ "fields": [
+  {
+   "name": "Magic",
+   "size": 3,
+   "kind": "fixed",
+   "note": "tih"
+  },
+  {
+   "name": "Ver",
+   "size": 1,
+   "kind": "fixed",
+   "short": "Ver"
+  },
+  {
+   "name": "Topic",
+   "size": 32,
+   "kind": "id",
+   "note": "the TopicID the host wants"
+  },
+  {
+   "name": "Identity",
+   "size": 33,
+   "kind": "id",
+   "note": "the host's key"
+  },
+  {
+   "name": "SheetKeyID",
+   "size": 16,
+   "kind": "id",
+   "note": "one per sheet"
+  },
+  {
+   "name": "NotAfter",
+   "size": 4,
+   "kind": "route",
+   "note": "unix s"
+  }
+ ],
+ "total": 89
+}

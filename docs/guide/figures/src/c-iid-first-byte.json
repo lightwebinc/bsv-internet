@@ -1,0 +1,33 @@
+{
+ "title": "First byte of the interface identifier",
+ "spec": "Certified Addresses",
+ "desc": "The first byte of a certified address's interface identifier, most significant bit first: three bits of sec, three bits of Hash1, then the u and g bits, both zero.",
+ "fields": [
+  {
+   "name": "sec",
+   "size": 3,
+   "kind": "route",
+   "note": "work claimed"
+  },
+  {
+   "name": "Hash1 bits",
+   "size": 3,
+   "kind": "proof",
+   "note": "compared"
+  },
+  {
+   "name": "u",
+   "size": 1,
+   "kind": "fixed",
+   "short": "u = 0"
+  },
+  {
+   "name": "g",
+   "size": 1,
+   "kind": "fixed",
+   "short": "g = 0"
+  }
+ ],
+ "unit": "bits",
+ "total": 8
+}
