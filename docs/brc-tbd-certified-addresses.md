@@ -1,4 +1,4 @@
-# BRC draft: Certified Addresses on BSV
+# BRC-TBD: Certified Addresses on BSV
 
 Lightweb Inc.
 
@@ -38,9 +38,13 @@ its own proof, checkable from block headers alone.
 | A copy of the registration in a stranger's transaction | refused: the certificate carries the key's acceptance of its outpoint (section 3.2) |
 | Giving an address up | spending the registration output |
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
-## 1. Terms
+## Specification
+
+### 1. Terms
 
 | Term | Meaning |
 |---|---|
@@ -56,7 +60,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
 | Header source | the checker's own view of the chain's headers, by height |
 | Withdrawn | the registration output is spent |
 
-## 2. Overview
+### 2. Overview
 
 ```text
 registrant: identity key -> registration key (BRC-42)
@@ -69,9 +73,9 @@ checker:    certificate + identity key + own block headers
             -> interface identifier of the address
 ```
 
-## 3. Formats
+### 3. Formats
 
-### 3.1 The registration output
+#### 3.1 The registration output
 
 A signed PushDrop in the lock-before form: the registration key
 (compressed) and `OP_CHECKSIG`, five fields as minimal pushes, then
@@ -92,7 +96,7 @@ A signed PushDrop in the lock-before form: the registration key
 | An output that claims the tag (as its first field after the key with any field count, or as its first push in the lock-after form) but is written any other way makes the transaction refused, not passed over | no second reading of one output |
 | `OP_RETURN` followed by the tag bytes is not a claim | data outputs are left alone |
 
-### 3.2 The acceptance
+#### 3.2 The acceptance
 
 The field signature covers the fields, not the transaction, so anyone may
 copy a registration's lock into a transaction of their own. A copy must
@@ -108,7 +112,7 @@ certify nothing, so a certificate also carries the acceptance.
 A registrant accepts the outpoint of the registration it made and no
 other. It MAY register the same lock twice and accept both.
 
-### 3.3 The modifiers
+#### 3.3 The modifiers
 
 | Part | Rule |
 |---|---|
@@ -118,7 +122,7 @@ other. It MAY register the same lock twice and accept both.
 | Proof | leaf index (below the count), tree size, audit path leaf first; checked as RFC 9162 section 2.1.3.2 |
 | Rotation | the next modifier gives a new address under the same registration |
 
-### 3.4 The certificate
+#### 3.4 The certificate
 
 One binary encoding. VarInts are Bitcoin's, minimal. Nothing may follow
 the last field.
@@ -152,7 +156,7 @@ it allocates for any field:
 | Modifier index, count, path length | index below count; count 1 to 32; path length 0 to 5 |
 | Acceptance | 8 to 72 bytes, strict DER, low S |
 
-### 3.5 The address
+#### 3.5 The address
 
 ```text
 Hash1        = leftmost 64 bits of
@@ -165,10 +169,10 @@ address      = prefix | interface id
 | Part | Rule |
 |---|---|
 | sec | floor(log2(difficulty) / 16), 0 to 7, from the header's bits, computed exactly. Below difficulty 1 is 0; exactly 2^16 is 1 |
-| Zone | an address with a zone is refused |
+| Zone | a checker MUST refuse an address with a zone |
 | Bits not covered | sec, u and g are not part of Hash1's comparison (as in RFC 3972), so one certificate fits up to 32 addresses that differ only there. The work rule reads sec from the address it is given, so claiming a higher sec asks for more work, never less |
 
-### 3.6 The derived prefix
+#### 3.6 The derived prefix
 
 A network's inner prefix MAY be computed from its topic's TopicID.
 
@@ -193,7 +197,7 @@ vector file also derives under a set made for the test alone (version 9,
 root `2001:20::/28`, 20 bits), to show that the rule does not depend on
 the root; that set is not assigned and MUST NOT be used on a network.
 
-## 4. Checks, in order
+### 4. Checks, in order
 
 A checker is given an address, an identity key and a certificate. It MUST
 run these steps in this order and stop at the first failure. Each failure
@@ -234,9 +238,9 @@ refused as parameters: the caller's mistake, not the certificate's.
 | Mainnet (the paper's) | the header's hash has at least 16 x (sec + 2) leading zero bits, counted as a difficulty target compares the hash | everywhere, by default |
 | Test | at least a stated number of leading zero bits | only by explicit parameter, on a test chain whose headers carry almost no work. An address under it costs a transaction and nothing more |
 
-### 4.1 A worked example
+#### 4.1 A worked example
 
-The first accepted case of the vector file (section 8), on a test chain
+The first accepted case of the vector file (Test Vectors), on a test chain
 under the test work rule of 8 leading zero bits. Hex throughout.
 
 | Item | Value |
@@ -266,7 +270,7 @@ under the test work rule of 8 leading zero bits. Hex throughout.
 | 9 | the address carries sec 0; the header's hash has 8 leading zero bits, which meets the test rule (the mainnet rule would ask 32 and refuse it as work) |
 | 10 | Hash1 = first 8 bytes of `SHA-256(modifier \| header \| prefix \| 00 \| tx)` = `6d4b61e83fedbafb`. With its three leftmost bits set to sec 0 and u and g cleared, the first byte `6d` becomes `0c`: `0c4b61e83fedbafb`, the address's interface identifier |
 
-## 5. Assigned numbers
+### 5. Assigned numbers
 
 All provisional until the first registration on the real chain.
 
@@ -280,7 +284,7 @@ All provisional until the first registration on the real chain.
 | Reserved | `ca` `0x63`, `ca` `0x61` | never tag types: they begin `cac` and `caa` |
 | Prefix derivation | version 1: `fd00::/8`, 40 bits | section 3.6 |
 
-## 6. Use in networks
+### 6. Use in networks
 
 | Point | Rule |
 |---|---|
@@ -290,13 +294,14 @@ All provisional until the first registration on the real chain.
 | When a host's own certified address is used | when the host is itself a station, or the network's policy asks for per-host proof. Hosts behind a gateway otherwise use ordinary addresses in the gateway's granted /64 |
 | Translation | stateless prefix translation (RFC 6296) between prefixes of /48 or shorter leaves the interface identifier alone. A checker verifies against the registered prefix, so a translated address is mapped back before it is checked |
 
-## 7. Security considerations
+### 7. Security considerations
 
 | Threat | Answer |
 |---|---|
 | Claiming another key's address | the interface identifier is a hash over the registrant's own mined transaction, and the registration is signed by a key only the identity derives |
 | Copying a registration's lock into another transaction, then presenting an address its key's holder never made | refused at step 5: no acceptance for that outpoint |
 | Grinding a new header over the real Merkle root to get another address for the same modifier | refused at step 7. The paper checks only the header's work |
+| Brute force: registering until an address of one's own key equals another key's | 59 bits of the interface identifier are compared (64, less sec, u and g). A try is one choice of modifier, header, prefix, collision count and transaction. The header is the chain's own at the transaction's height (step 7), so the registrant does not choose it; the transaction holds exactly one registration (step 4), which commits at most 32 modifiers; the collision count has 3 values. One mined registering transaction therefore gives at most 96 tries, and a given identifier is expected after about 2^59 / 96, some 6 x 10^15, mined registering transactions. Against any one of N addresses the count falls by N. The bound is counted in mined transactions, each of which pays its fee; it does not rest on the work rule, which a miner meets for a whole block at once |
 | A header with little work | the work rule: each step of sec asks 16 more leading zero bits of the header |
 | Claiming more work than the block had | the rule reads sec from the address: the header fails it |
 | A reorganization | the address depends on the header. If the transaction is mined again in another block, the old certificate fails step 7 and the registrant issues new ones. A checker MAY ask for confirmations before it trusts a new registration |
@@ -308,20 +313,7 @@ All provisional until the first registration on the real chain.
 | Linking a station's addresses | all addresses of one registration share a transaction and a key. A station that wants unlinked addresses registers again under another identity |
 | What it does not prove | the /64. A certificate proves the interface identifier under a key, never the right to a prefix; that is a grant or an assignment |
 
-## 8. Implementations and vectors
-
-| Item | Where |
-|---|---|
-| Implementation | [bcommon](https://github.com/lightwebinc/bcommon), package `bca` |
-| Vectors | bcommon `testdata/vectors/bca-v1.json`: 75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4) from a generator that shares no code with the package. The mainnet work rule is shown on a synthetic difficulty-1 header; no real-chain data is used |
-
-A second reader, written from this text and sharing no code with the
-package, reads every case of that file and agrees with it
-([vectors.md](vectors.md)). No second implementation that writes
-registrations exists yet. The format freezes only with vectors that a
-second, independent implementation reproduces.
-
-## 9. Left open on purpose
+### 8. Left open on purpose
 
 | Question | Why open |
 |---|---|
@@ -330,9 +322,30 @@ second, independent implementation reproduces.
 | More than 32 modifiers, or modifiers added later | a second registration does both today |
 | Another hash or curve | a new tag version; nothing else moves |
 
+## Implementations
+
+Go: [bcommon](https://github.com/lightwebinc/bcommon), package `bca`. No
+second implementation that writes registrations exists yet. The format
+freezes only with vectors that a second, independent implementation
+reproduces.
+
+## Test Vectors
+
+bcommon `testdata/vectors/bca-v1.json` holds 75 vectors in six groups
+(`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4)
+from a generator that shares no code with the package. The two `work`
+cases of the mainnet rule use Bitcoin's genesis block header (difficulty
+1, so 32 leading zero bits), a public header of another party; every
+transaction, key, registration and other header in the file is made for
+the vectors on a test chain.
+
+A second reader, written from this text and sharing no code with the
+package, reads every case of that file and agrees with it
+([vectors.md](vectors.md)).
+
 ## References
 
-- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 9162
+- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 8174, RFC 9162
 - [BRC-42](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md),
   [BRC-74](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
 - "IPv6 Bitcoin-Certified Addresses", IEEE FNWF 2023, arXiv 2311.15842

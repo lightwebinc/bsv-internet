@@ -362,18 +362,25 @@ This is the Merkle tree of Certificate Transparency, with one extra
 level that joins the two directions. The prefixes `0x00`, `0x01` and
 `0x02` keep a leaf from being passed off as an interior node.
 
-**Worked example.** No leaf or tree vector is published yet, so the
-generator builds three illustrative leaves and the tree from the rules
-above:
+**Worked example.** The vector file `d-usage-gateway.json` holds three
+`gateway-v1` leaves of one period, the payer's own count. In tree order
+they are the leaves for `ipv6_unicast`, `ipv6_multicast` and
+`2001:db8:b::/48`:
 
 ```text
-leaf nodes     5777fbff...   f22e9c8c...   003ed9ed...
-interior (0,1) 8fe2d762...
-egress root    46a3b619...
-usage root     15604934...   (one metered direction)
+leaf nodes     bb6310c8...   6b9df06b...   ed57f3af...
+interior (0,1) b126561f...
+egress root    996a3dd4...
+usage root     cea69e39...   (one metered direction)
 disclosure of leaf 2: its node, index 2 of 3,
                       audit path [interior (0,1)] gives the root
 ```
+
+The same file holds the payee's count, the three reconciled leaves and
+the usage summary both sides commit to; `d-usage-flow5.json` does the
+same for five `flow5-v1` leaves, with a disclosure proof. The
+specification lists every member of both schemas (section 3.7), of the
+proof (3.8) and of the two summaries (3.9).
 
 > **Privacy and provenance.** A party that wants to prove one usage
 > record to an auditor shows that leaf, its position and its audit path.
@@ -632,12 +639,18 @@ fault in one's own plant must not cut a paying neighbor off.
 channel, per payer and per subject. A gateway or station that reads it
 takes the most restrictive state across the payers of a subject.
 
-At a paying transit station (chapter 10) one check reads the gate: the
-gate admits the neighbor a frame came from and the neighbor it goes to,
-and the meter has room. Its refusals land in three counters,
-`transit_refused_unfunded`, `transit_refused_slow` and
-`transit_refused_unmetered`. A frame that cannot be metered is not
-carried.
+At a paying transit station (chapter 10) the gate is asked twice for
+each frame: for the neighbor it came from, before anything else is
+looked at, and for the neighbor it goes to. Then the meter must be able
+to count it. The refusals land in three counters:
+
+| Counter | Condition |
+|---|---|
+| `transit_refused_unfunded` | either neighbor's channel is dropped in the gate's feed, or the feed does not list it |
+| `transit_refused_slow` | either neighbor's channel is throttled, or the station holds no fresh feed, and that neighbor's allowance is used up |
+| `transit_refused_unmetered` | both neighbors pass and the meter cannot count the frame's two links |
+
+A frame that cannot be metered is not carried.
 
 The open questions are stated in the specification, and an operator
 should know them:

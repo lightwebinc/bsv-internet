@@ -260,7 +260,7 @@ recorded as a dispute with proofs from both meters, and nothing stops
 by itself. If a flag were a gate, either side could stop the other's
 service by reporting a wrong number.
 
-Open, from Payment Channel sections 10 and 12:
+Open, from Payment Channel sections 10 and 11:
 
 | Open case | State |
 |---|---|

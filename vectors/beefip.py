@@ -8,10 +8,15 @@ the canonical JSON and the transactions are written here by hand.
 
 Not for production use: nothing here runs in constant time.
 """
+import calendar
+import datetime
 import hashlib
 import hmac
+import ipaddress
 import json
+import re
 import struct
+import time
 
 # --------------------------------------------------------------- secp256k1
 
@@ -443,6 +448,11 @@ def read_packets(b):
     return v
 
 
+def hop_body(hop_limit, origin, destination, previous, stream, kind, obj):
+    """Section 3.10."""
+    return bytes([1, hop_limit]) + origin + destination + previous + struct.pack(">Q", stream) + bytes([kind]) + obj
+
+
 def read_hop(b):
     """Section 3.10."""
     if len(b) < 111 or b[0] != 1:
@@ -786,6 +796,328 @@ def read_contract(b):
     if not c["effective_from"] < c["expires_at"]:
         raise Refused("field", "effective_from is not before expires_at")
     return c
+
+
+# ------------------------------------------- document D: leaves, trees, summaries
+
+EMPTY_ROOT = sha256(b"")
+COARSE = ("ipv6_multicast", "ipv6_unicast", "ipv4_multicast", "ipv4_unicast", "unparsed")
+FLOW5 = {"key": ("dport", "dst", "link", "proto", "sport", "src"),
+         "units": ("bytes_ab", "bytes_ba", "packets_ab", "packets_ba"),
+         "other": ("first_seen", "last_seen")}
+GATEWAY_V1 = {"key": ("dst_class", "policy", "publisher", "topic"),
+              "units": ("batches", "bytes", "packets"),
+              "other": ("period_end", "period_start")}
+LEAF_SCHEMAS = {"flow5-v1": FLOW5, "gateway-v1": GATEWAY_V1}
+
+
+def _uint(v, bits=64):
+    if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < 1 << bits:
+        raise Refused("leaf", "not an unsigned integer of %d bits" % bits)
+    return v
+
+
+def _hex(v, n):
+    if not isinstance(v, str) or len(v) != 2 * n or v != v.lower():
+        raise Refused("leaf", "not %d bytes of lowercase hex" % n)
+    try:
+        return bytes.fromhex(v)
+    except ValueError:
+        raise Refused("leaf", "not hex")
+
+
+def _time(v):
+    if not isinstance(v, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", v):
+        raise Refused("leaf", "time is not RFC 3339 UTC with whole seconds")
+    try:
+        datetime.datetime.strptime(v, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        raise Refused("leaf", "time")
+    return v
+
+
+def _addr_text(a):
+    return "::ffff:" + str(a.ipv4_mapped) if a.version == 6 and a.ipv4_mapped else a.compressed
+
+
+def _addr6(v):
+    try:
+        if not isinstance(v, str) or not 1 <= len(v) <= 64 or "%" in v:
+            raise ValueError
+        a = ipaddress.IPv6Address(v)
+    except ValueError:
+        raise Refused("leaf", "address is not IPv6")
+    if _addr_text(a) != v:
+        raise Refused("leaf", "address is not in RFC 5952 form")
+
+
+def _dst_class(v):
+    if v in COARSE:
+        return
+    try:
+        if not isinstance(v, str) or not 1 <= len(v.encode()) <= 64:
+            raise ValueError
+        n = ipaddress.ip_network(v, strict=True)
+    except ValueError:
+        raise Refused("leaf", "dst_class is neither a class nor a masked prefix")
+    if "%s/%d" % (_addr_text(n.network_address), n.prefixlen) != v:
+        raise Refused("leaf", "dst_class is not in canonical form")
+
+
+def read_leaf(b, schema):
+    """Section 3.7. Returns the leaf as a dict."""
+    if len(b) > 2048:
+        raise Refused("bounds", "leaf over 2,048 bytes")
+    l = uncanon(b)
+    if not isinstance(l, dict) or any(isinstance(v, (dict, list)) for v in l.values()):
+        raise Refused("leaf", "not a flat object")
+    if l.get("schema") != schema or schema not in LEAF_SCHEMAS:
+        raise Refused("schema", "not the contract's leaf schema")
+    f = LEAF_SCHEMAS[schema]
+    want = set(f["key"]) | set(f["units"]) | {u + "_cumulative" for u in f["units"]} | set(f["other"]) | {"schema"}
+    if set(l) != want:
+        raise Refused("leaf", "members")
+    for u in f["units"]:
+        if _uint(l[u]) > _uint(l[u + "_cumulative"]):
+            raise Refused("units", "a delta above its cumulative")
+    if schema == "flow5-v1":
+        _uint(l["dport"], 16), _uint(l["sport"], 16), _uint(l["proto"], 8)
+        _addr6(l["src"]), _addr6(l["dst"])
+        s = l["link"]
+        if not isinstance(s, str) or not 1 <= len(s) <= 128 or any(not 0x21 <= ord(c) <= 0x7e for c in s):
+            raise Refused("leaf", "link")
+        if _uint(l["first_seen"]) > _uint(l["last_seen"]):
+            raise Refused("leaf", "first_seen after last_seen")
+        for u in ("bytes", "packets"):
+            if l[u + "_ab_cumulative"] + l[u + "_ba_cumulative"] >= 1 << 64:
+                raise Refused("units", "the two ways together overflow")
+    else:
+        parse_pub(_hex(l["publisher"], 33))
+        _hex(l["policy"], 32)
+        t = l["topic"]
+        if not isinstance(t, str) or not 1 <= len(t.encode()) <= 64 or \
+                any(ord(c) < 0x20 or 0x7f <= ord(c) < 0xa0 for c in t):
+            raise Refused("leaf", "topic")
+        _dst_class(l["dst_class"])
+        if not _time(l["period_start"]) < _time(l["period_end"]):
+            raise Refused("leaf", "period_end is not after period_start")
+    return l
+
+
+def leaf_key(l):
+    return canon({k: l[k] for k in LEAF_SCHEMAS[l["schema"]]["key"]})
+
+
+def leaf_subject(l):
+    return l["link"] if l["schema"] == "flow5-v1" else l["publisher"]
+
+
+def leaf_primary(l):
+    """The primary unit's (delta, cumulative)."""
+    if l["schema"] == "flow5-v1":
+        return l["bytes_ab"] + l["bytes_ba"], l["bytes_ab_cumulative"] + l["bytes_ba_cumulative"]
+    return l["bytes"], l["bytes_cumulative"]
+
+
+def leaf_dims(l):
+    """The leaf's cumulative per dimension."""
+    if l["schema"] == "flow5-v1":
+        return {"egress.bytes": l["bytes_ab_cumulative"] + l["bytes_ba_cumulative"],
+                "egress.packets": l["packets_ab_cumulative"] + l["packets_ba_cumulative"]}
+    return {"egress." + u: l[u + "_cumulative"] for u in ("batches", "bytes", "packets")}
+
+
+def usage_tree(leaves, schema):
+    """Section 3.8: the leaves in tree order, and the direction's root."""
+    if len(leaves) > 65536:
+        raise Refused("tree", "over 65,536 leaves")
+    keyed = sorted((sha256(leaf_key(read_leaf(b, schema))), b) for b in leaves)
+    for i in range(1, len(keyed)):
+        if keyed[i][0] == keyed[i - 1][0]:
+            raise Refused("tree", "two leaves with one key")
+    ordered = [b for _, b in keyed]
+    return ordered, tree_root([sha256(b) for b in ordered])
+
+
+def audit_path(hashes, index):
+    """RFC 6962 section 2.1.1 over leaf hashes (each is a tree leaf's data)."""
+    if len(hashes) <= 1:
+        return []
+    k = 1
+    while k * 2 < len(hashes):
+        k *= 2
+    if index < k:
+        return audit_path(hashes[:k], index) + [tree_root(hashes[k:])]
+    return audit_path(hashes[k:], index - k) + [tree_root(hashes[:k])]
+
+
+def usage_root(roots):
+    """roots: direction name to 32-byte root, one or two of egress, ingress."""
+    if not roots or set(roots) - {"egress", "ingress"}:
+        raise Refused("tree", "directions")
+    return sha256(b"\x02" + b"".join(roots[d] for d in ("egress", "ingress") if d in roots))
+
+
+def _dim_name(name, direction=None):
+    p = name.split(".") if isinstance(name, str) else []
+    if len(name.encode()) > 64 or len(p) not in (2, 3) or p[0] not in ("egress", "ingress") or \
+            p[1] not in ("bytes", "packets", "txs", "batches") or (direction and p[0] != direction):
+        raise Refused("summary", "dimension name")
+    if len(p) == 3 and (p[2] == "all" or not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", p[2])):
+        raise Refused("summary", "dimension class")
+
+
+def _directions(d, members, max_count):
+    if not isinstance(d, dict) or not 1 <= len(d) <= 2 or set(d) - {"egress", "ingress"}:
+        raise Refused("summary", "directions")
+    for name, v in d.items():
+        if not isinstance(v, dict) or set(v) != members:
+            raise Refused("summary", "direction members")
+        if _uint(v["units_delta"]) > _uint(v["units_cumulative"]):
+            raise Refused("summary", "units_delta above units_cumulative")
+        if _uint(v["leaf_count"]) > max_count:
+            raise Refused("summary", "leaf_count")
+        _hex(v["leaf_root"], 32)
+
+
+def read_summary(b):
+    """Section 3.9: the committed usage summary."""
+    if len(b) > 64 << 10:
+        raise Refused("bounds", "summary over 64 KiB")
+    s = uncanon(b)
+    if not isinstance(s, dict) or set(s) != {"channel_id", "directions", "leaf_schema", "period_end", "period_start",
+                                              "rate_schedule_ref", "segment_base", "seq"}:
+        raise Refused("summary", "members")
+    _hex(s["channel_id"], 32), _hex(s["rate_schedule_ref"], 32)
+    if s["leaf_schema"] not in LEAF_SCHEMAS:
+        raise Refused("schema", "leaf_schema")
+    if _time(s["period_end"]) < _time(s["period_start"]):
+        raise Refused("summary", "period_end before period_start")
+    if not 1 <= _uint(s["seq"], 32):
+        raise Refused("summary", "seq 0")
+    _directions(s["directions"], {"dims", "leaf_count", "leaf_root", "units_cumulative", "units_delta"}, 65536)
+    for name, v in s["directions"].items():
+        if not isinstance(v["dims"], dict) or len(v["dims"]) > 256:
+            raise Refused("summary", "dims")
+        for dim, n in v["dims"].items():
+            _dim_name(dim, name), _uint(n)
+        if (v["leaf_count"] == 0) != (v["leaf_root"] == EMPTY_ROOT.hex()):
+            raise Refused("summary", "leaf_count against leaf_root")
+    sb = s["segment_base"]
+    if not isinstance(sb, dict) or set(sb) != {"sat", "units"} or not isinstance(sb["units"], dict) or len(sb["units"]) > 512:
+        raise Refused("summary", "segment_base")
+    _uint(sb["sat"])
+    for dim, n in sb["units"].items():
+        _dim_name(dim), _uint(n)
+    s["hash"] = sha256(b)
+    s["usage_root"] = usage_root({d: bytes.fromhex(v["leaf_root"]) for d, v in s["directions"].items()})
+    return s
+
+
+def read_meter_summary(b, contract=None):
+    """Section 3.9: METER_SUMMARY. With the contract, the leaves are checked too."""
+    if len(b) > (1 << 20) - (16 << 10):
+        raise Refused("bounds", "meter summary over the bound")
+    m = uncanon(b)
+    must = {"channel_id", "directions", "leaf_schema", "leaves", "period_end", "period_start", "seq"}
+    if not isinstance(m, dict) or not must <= set(m) or set(m) - must - {"off_channel"}:
+        raise Refused("summary", "members")
+    _hex(m["channel_id"], 32)
+    if m["leaf_schema"] not in LEAF_SCHEMAS:
+        raise Refused("schema", "leaf_schema")
+    if not 1 <= _uint(m["seq"]):
+        raise Refused("summary", "seq 0")
+    if not _time(m["period_start"]) < _time(m["period_end"]):
+        raise Refused("summary", "period_end is not after period_start")
+    if not isinstance(m["leaves"], list) or len(m["leaves"]) > 1024:
+        raise Refused("summary", "leaves")
+    off = m.get("off_channel")
+    if off is not None:
+        if not isinstance(off, list) or not 1 <= len(off) <= 1024:
+            raise Refused("summary", "off_channel")
+        last = None
+        for o in off:
+            if not isinstance(o, dict) or set(o) != {"period", "subject"} or not isinstance(o["subject"], str):
+                raise Refused("summary", "off_channel mark")
+            if not 1 <= len(o["subject"].encode()) <= 256:
+                raise Refused("summary", "off_channel subject")
+            if not (1 <= _uint(o["period"]) <= m["seq"] and o["period"] + 64 > m["seq"]):
+                raise Refused("summary", "off_channel period")
+            k = (o["period"], o["subject"].encode())
+            if last is not None and last >= k:
+                raise Refused("summary", "off_channel is not sorted and unique")
+            last = k
+    _directions(m["directions"], {"leaf_count", "leaf_root", "units_cumulative", "units_delta"}, 1024)
+    if contract is None:
+        return m
+    a = contract["arrangement"]
+    if m["channel_id"] != contract["channel_id"] or m["leaf_schema"] != a["leaf_schema"] or \
+            sorted(m["directions"]) != a["metered_directions"]:
+        raise Refused("summary", "not the contract's channel, schema or directions")
+    start = calendar.timegm(time.strptime(contract["effective_from"], "%Y-%m-%dT%H:%M:%SZ")) + \
+        (m["seq"] - 1) * contract["settlement"]["interval_sec"]
+    fmt = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    if (m["period_start"], m["period_end"]) != (fmt(start), fmt(start + contract["settlement"]["interval_sec"])):
+        raise Refused("summary", "not period seq's bounds")
+    raw = [canon(l) for l in m["leaves"]]
+    for l in m["leaves"]:
+        read_leaf(canon(l), m["leaf_schema"])
+        if leaf_subject(l) not in a["subjects"]:
+            raise Refused("summary", "a leaf of another subject")
+        if "period_start" in l and (l["period_start"], l["period_end"]) != (m["period_start"], m["period_end"]):
+            raise Refused("summary", "a leaf of another period")
+    # both public schemas meter egress only; a reader sorts the leaves itself
+    _, root = usage_tree(raw, m["leaf_schema"])
+    e = m["directions"].get("egress")
+    if e is None or len(m["directions"]) != 1 or (e["leaf_count"], e["leaf_root"]) != (len(raw), root.hex()):
+        raise Refused("summary", "the declared root or count is not the leaves'")
+    return m
+
+
+def settle_leaf(payer, payee, settled, period=None):
+    """Section 4.3: the reconciled leaf of a key both sides report. settled
+    maps each unit to its last settled cumulative (absent: 0)."""
+    f = LEAF_SCHEMAS[payer["schema"]]
+    if leaf_key(payer) != leaf_key(payee):
+        raise ValueError("two keys")
+    out = dict(payer)
+    for u in f["units"]:
+        before = settled.get(u, 0)
+        cum = max(before, min(payer[u + "_cumulative"], payee[u + "_cumulative"]))
+        out[u], out[u + "_cumulative"] = cum - before, cum
+    if payer["schema"] == "flow5-v1":
+        out["first_seen"] = min(payer["first_seen"], payee["first_seen"])
+        out["last_seen"] = max(payer["last_seen"], payee["last_seen"])
+    else:
+        out["period_start"], out["period_end"] = period
+    return out
+
+
+def read_usage_proof(b, root, schema):
+    """Section 3.8: a disclosure proof against a usage root."""
+    if len(b) > 2048 + 4096:
+        raise Refused("bounds", "proof over the bound")
+    p = uncanon(b)
+    if not isinstance(p, dict) or set(p) != {"count", "direction", "index", "leaf", "others", "path"}:
+        raise Refused("proof", "members")
+    if p["direction"] not in ("egress", "ingress") or not isinstance(p["path"], list) or len(p["path"]) > 16 or \
+            not isinstance(p["others"], dict) or len(p["others"]) > 1:
+        raise Refused("proof", "direction, path or others")
+    l = read_leaf(canon(p["leaf"]), schema)
+    if p["direction"] != "egress":
+        raise Refused("proof", "the leaf's direction")
+    try:
+        tree = audit_root(sha256(b"\x00" + sha256(canon(p["leaf"]))), _uint(p["index"]), _uint(p["count"]), [_hex(x, 32) for x in p["path"]])
+    except Refused as e:
+        raise Refused("proof", e.args[1])
+    roots = {p["direction"]: tree}
+    for d, x in p["others"].items():
+        if d == p["direction"] or d not in ("egress", "ingress"):
+            raise Refused("proof", "other direction")
+        roots[d] = _hex(x, 32)
+    if usage_root(roots) != root:
+        raise Refused("proof", "not the usage root")
+    return l
 
 
 # -------------------------------------------------------- transactions

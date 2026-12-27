@@ -1,0 +1,238 @@
+{
+  "document": "Payment Channel for Metered Service, sections 3.7 to 3.10, leaf schema gateway-v1",
+  "keys": {
+    "payer": {
+      "private": "9f03c6ca3b93d31708379da5c5a9d8a2ae3e6d12c56dd7a5e46629db3ecea9d4",
+      "public": "02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462"
+    },
+    "payee": {
+      "private": "963a6fd0db04b2871f384852c4de88df31e72241c01455be5db3216d73530c51",
+      "public": "03fcbce14e3111a6ea19b0498d6149e10f55c8ca558843569615a93ab7fe5bd920"
+    }
+  },
+  "contract": {
+    "document": "{\"arrangement\":{\"billed_directions\":[\"egress\"],\"discipline\":\"prepay\",\"leaf_schema\":\"gateway-v1\",\"metered_directions\":[\"egress\"],\"mode\":\"sovereign\",\"subjects\":[\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"]},\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"effective_from\":\"2027-01-01T00:00:00Z\",\"enforcement\":{\"delinquency_action\":\"suspend\",\"dispute_window_sec\":3600,\"lapse_action\":\"throttle\",\"stale_windows\":2},\"expires_at\":\"2027-02-01T00:00:00Z\",\"parties\":{\"payee\":{\"identity_key\":\"03fcbce14e3111a6ea19b0498d6149e10f55c8ca558843569615a93ab7fe5bd920\",\"role\":\"peer\"},\"payer\":{\"identity_key\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"role\":\"peer\"}},\"pricing\":{\"minimum_settlement_sat\":100,\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"rounding\":\"ceil\"},\"segments\":[],\"settlement\":{\"amount_threshold_sat\":0,\"confirmation_depth\":1,\"interval_jitter_pct\":0,\"interval_sec\":600,\"lookahead_periods\":1,\"max_unsettled_periods\":3,\"prepay_cap_sat\":1000,\"reconciliation_tolerance_bp\":100,\"units_threshold\":0},\"version\":4}",
+    "hash": "7b1da8714b6c7329bd7bd1175af9b09f84848d58ce632bd486399977d73e076b"
+  },
+  "period": {
+    "n": 2,
+    "start": "2027-01-01T00:10:00Z",
+    "end": "2027-01-01T00:20:00Z"
+  },
+  "leaves": [
+    {
+      "leaf": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "key": "{\"dst_class\":\"ipv6_unicast\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"topic\":\"tm_example_network\"}",
+      "key_hash": "14a417d78ff90583ad214a62ce0a15141dcdb7538977cf858144e9eb5d1cbbf9",
+      "leaf_hash": "fa96170daf38ba4f8e652c72f4b75d61fe984f1632c04dc92d85ea2e03c47bbd",
+      "subject": "02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462",
+      "primary_delta": 6000,
+      "primary_cumulative": 20000,
+      "dims": {
+        "egress.batches": 15,
+        "egress.bytes": 20000,
+        "egress.packets": 35
+      }
+    },
+    {
+      "leaf": "{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "key": "{\"dst_class\":\"ipv6_multicast\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"topic\":\"tm_example_network\"}",
+      "key_hash": "38397d59e42ea2332432c903431e6acb1bd7a14486a20f1a412269ff2bae1758",
+      "leaf_hash": "04b77e66300e17b10654911af456bc6ed8d611fc4e57cfa685bdb17d4946db7a",
+      "subject": "02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462",
+      "primary_delta": 2400,
+      "primary_cumulative": 8000,
+      "dims": {
+        "egress.batches": 6,
+        "egress.bytes": 8000,
+        "egress.packets": 14
+      }
+    },
+    {
+      "leaf": "{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "key": "{\"dst_class\":\"2001:db8:b::/48\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"topic\":\"tm_example_network\"}",
+      "key_hash": "eabba73ce56187575c991be513cfbe0e4c7388d264c74cd139ae8fa9fc00db39",
+      "leaf_hash": "2bd3ef390df53a5c4a4007bf9a5d5873c05181d6bd4d79a4c014c7ef4ab3fb0e",
+      "subject": "02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462",
+      "primary_delta": 1200,
+      "primary_cumulative": 4000,
+      "dims": {
+        "egress.batches": 3,
+        "egress.bytes": 4000,
+        "egress.packets": 7
+      }
+    }
+  ],
+  "tree": {
+    "direction": "egress",
+    "order": [
+      "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}"
+    ],
+    "leaf_hashes": [
+      "fa96170daf38ba4f8e652c72f4b75d61fe984f1632c04dc92d85ea2e03c47bbd",
+      "04b77e66300e17b10654911af456bc6ed8d611fc4e57cfa685bdb17d4946db7a",
+      "2bd3ef390df53a5c4a4007bf9a5d5873c05181d6bd4d79a4c014c7ef4ab3fb0e"
+    ],
+    "root": "996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb"
+  },
+  "meter_summary": {
+    "payer": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+    "payee": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"301663298c448b5d04c9a1b3447d567e937deb3180d65bcb203de660bdeb3034\",\"units_cumulative\":31990,\"units_delta\":9590}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2390,\"bytes_cumulative\":7990,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+    "payee_with_off_channel": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"off_channel\":[{\"period\":1,\"subject\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"},{\"period\":2,\"subject\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+    "payer_usage_root": "cea69e3943f24c9e6a30051cff02542d7d659efd9c351da58c2094354294140d"
+  },
+  "reconciled": {
+    "note": "period 2, nothing settled before: each unit settles at the lower cumulative, and its delta is the rise from the settled cumulative (here 0)",
+    "order": [
+      "{\"batches\":15,\"batches_cumulative\":15,\"bytes\":20000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":35,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "{\"batches\":6,\"batches_cumulative\":6,\"bytes\":7990,\"bytes_cumulative\":7990,\"dst_class\":\"ipv6_multicast\",\"packets\":14,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "{\"batches\":3,\"batches_cumulative\":3,\"bytes\":4000,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":7,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}"
+    ],
+    "leaf_hashes": [
+      "f217e25c1a3c9c5bf52e98df911d1a1942e68d2bc273ae995e2753247f8857e4",
+      "c8c510819a6e2669b8bd714905abea4e8fb3882be8013695ad73186d91341ab9",
+      "9679b10b649c84ef3fa71ba1cf7b20213fc5b935cc467efaaa71982ec06bdc60"
+    ],
+    "root": "e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a"
+  },
+  "summary": {
+    "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+    "hash": "ad086ed7c8e7489377c10575688bbd210f5116b8713cf917d95b650ce656da79",
+    "usage_root": "fc053f8fb1d28298e2d042cffcd81505b92cc3c3d91bb94185e27371230fa282",
+    "note": "the summary both sides compute for period 2 from the two METER_SUMMARY documents above, period 1 having settled nothing",
+    "payload": "4d4348037b1da8714b6c7329bd7bd1175af9b09f84848d58ce632bd486399977d73e076b00000002fc053f8fb1d28298e2d042cffcd81505b92cc3c3d91bb94185e27371230fa282ad086ed7c8e7489377c10575688bbd210f5116b8713cf917d95b650ce656da79"
+  },
+  "summary_empty": {
+    "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{},\"leaf_count\":0,\"leaf_root\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"units_cumulative\":0,\"units_delta\":0}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:10:00Z\",\"period_start\":\"2027-01-01T00:00:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":1}",
+    "hash": "a7f9227220651ad6fdbc15a8cc51444103889bb342fcb4631b175dbace7ef891",
+    "usage_root": "4750e69abcadca780560d18ef9d9cca4b6e1f5c9f170e02e3667bccd82ba5c16"
+  },
+  "leaf_refused": [
+    {
+      "name": "period_end not after period_start",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:10:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a time with a zone offset",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00+00:00\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a prefix with host bits",
+      "document": "{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::1/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "an unknown class",
+      "document": "{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"ipv6_anycast\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a publisher that is not a key",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "key"
+    },
+    {
+      "name": "a policy in upper case",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7CC8A3983DF76BC040DCFBB7BDF1CA5D581F376B2ECDA62140075198E34A53B0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a topic with a control character",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_a\\u0009b\"}",
+      "refused_as": "leaf"
+    },
+    {
+      "name": "a delta above its cumulative",
+      "document": "{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":36,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}",
+      "refused_as": "units"
+    }
+  ],
+  "summary_refused": [
+    {
+      "name": "seq 0",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":0}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "units_delta above units_cumulative",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31991}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "leaves counted with the empty root",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "no leaves with a root that is not the empty one",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":0,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "a dimension of another direction",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"ingress.bytes\":1},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "a dimension with class all",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.bytes.all\":1},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "a third direction",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990},\"ingress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990},\"transit\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "period_end before period_start",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"period_end\":\"2027-01-01T00:00:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "an unknown member",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"dims\":{\"egress.batches\":24,\"egress.bytes\":31990,\"egress.packets\":56},\"leaf_count\":3,\"leaf_root\":\"e073b23bbc3e33a91ac62c7b690bd7b6e340d5da5f6e0a36936d477375c1432a\",\"units_cumulative\":31990,\"units_delta\":31990}},\"leaf_schema\":\"gateway-v1\",\"note\":\"x\",\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"rate_schedule_ref\":\"9f163ef5671417c26f61286f9cd6098b8f634ca8cd1b6782b2d55f4a76e55f16\",\"segment_base\":{\"sat\":0,\"units\":{}},\"seq\":2}",
+      "refused_as": "summary"
+    }
+  ],
+  "meter_summary_refused": [
+    {
+      "name": "seq 0",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":0}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "bounds of another period",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":3}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "a root that is not the leaves'",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "a leaf of another subject",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":1,\"leaf_root\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"units_cumulative\":0,\"units_delta\":0}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"03fcbce14e3111a6ea19b0498d6149e10f55c8ca558843569615a93ab7fe5bd920\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "off_channel out of order",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"off_channel\":[{\"period\":2,\"subject\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"},{\"period\":1,\"subject\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "off_channel for a later period",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"off_channel\":[{\"period\":3,\"subject\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\"}],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+      "refused_as": "summary"
+    },
+    {
+      "name": "off_channel empty",
+      "document": "{\"channel_id\":\"21c889aeb8f86755cc3cab0b5aaab8a58f27da60ac8b840ac556afa2ab731ac6\",\"directions\":{\"egress\":{\"leaf_count\":3,\"leaf_root\":\"996a3dd4cbc6dd5fb69f93bea36e5be65edd5407491628820e0fdce85b033edb\",\"units_cumulative\":32000,\"units_delta\":9600}},\"leaf_schema\":\"gateway-v1\",\"leaves\":[{\"batches\":5,\"batches_cumulative\":15,\"bytes\":6000,\"bytes_cumulative\":20000,\"dst_class\":\"ipv6_unicast\",\"packets\":10,\"packets_cumulative\":35,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":2,\"batches_cumulative\":6,\"bytes\":2400,\"bytes_cumulative\":8000,\"dst_class\":\"ipv6_multicast\",\"packets\":4,\"packets_cumulative\":14,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"},{\"batches\":1,\"batches_cumulative\":3,\"bytes\":1200,\"bytes_cumulative\":4000,\"dst_class\":\"2001:db8:b::/48\",\"packets\":2,\"packets_cumulative\":7,\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"policy\":\"7cc8a3983df76bc040dcfbb7bdf1ca5d581f376b2ecda62140075198e34a53b0\",\"publisher\":\"02306bedf271980dc5a2e6115fb9c7385f0e9271f44d5b2426e3c41ea282ea4462\",\"schema\":\"gateway-v1\",\"topic\":\"tm_example_network\"}],\"off_channel\":[],\"period_end\":\"2027-01-01T00:20:00Z\",\"period_start\":\"2027-01-01T00:10:00Z\",\"seq\":2}",
+      "refused_as": "summary"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# BRC draft: Internet Postage
+# BRC-TBD: Internet Postage
 
 Lightweb Inc.
 
@@ -30,6 +30,10 @@ topic whose name is derived from a sheet. It also specifies how these travel
 in BRC-223 wire version 1, in the code points that version reserves for
 admission by proof.
 
+## Copyright
+
+This BRC is licensed under the Apache License 2.0.
+
 ## Motivation
 
 A party that answers requests from strangers needs a cost on each request
@@ -43,7 +47,9 @@ The mechanism was in use in several applications before it was written down,
 and the copies had begun to differ. One definition, one check order and one
 set of vectors keep every implementation in agreement.
 
-## Terms
+## Specification
+
+### Terms
 
 | Term | Meaning |
 |---|---|
@@ -57,9 +63,9 @@ set of vectors keep every implementation in agreement.
 | Stamp proof | the carrier, its sheet and the sheet's Merkle path, as one Atomic BEEF |
 | Identity | the minter's identity key, a compressed secp256k1 public key (33 bytes) |
 
-The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
-
-## Specification
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
 ### 1. Keys
 
@@ -86,8 +92,15 @@ A stamp's locking script is, in canonical encoding only:
   MAY set a floor.
 
 A sheet MAY hold other outputs, such as change, beside its stamps. A sheet
-holds at most 1,023 stamps, its change outputs aside, so that one transaction
-of at most 1,024 inputs (the stamps and one fee input) can sweep them all.
+MUST NOT hold more than 1,023 stamps, its change outputs aside, so that one
+transaction of at most 1,024 inputs (the stamps and one fee input) can sweep
+them all.
+
+A stamp is known by its script, not by its place. A door MUST NOT require a
+stamp to sit at any output index: a carrier names the stamp by the outpoint
+it spends, and a sheet object is searched output by output for scripts of
+the profile. The reference minter writes a sheet's stamps first, from output
+0, and its change after them; a reader MUST NOT rely on that order.
 
 ### 3. The carrier
 
@@ -122,7 +135,20 @@ The record's locking script is, in canonical encoding only:
   value is not required to be low.
 - Every push is minimal.
 
-A carrier is about 300 bytes.
+A carrier's size follows from its payload. With one 71-byte or 72-byte
+signature in the input and one of 70 to 72 bytes in the record, a carrier
+is:
+
+| Profile (section 7) | Payload | Carrier |
+|---|---|---|
+| Interest | 122 bytes | 363 to 366 bytes |
+| Host | 89 bytes | 330 to 333 bytes |
+| Ownership | 73 bytes | 313 to 316 bytes |
+
+A signature whose R or S is short makes a carrier a byte or two smaller. A
+stamp proof adds the sheet and its Merkle path: the proofs in this
+document's vectors are 631 to 714 bytes on a sheet of two or three stamps
+in a block of four transactions.
 
 ### 4. The stamp proof
 
@@ -131,8 +157,8 @@ txid) around BEEF of either version (BRC-62 or BRC-96), holding
 the carrier as its subject, the sheet, and **the sheet's own Merkle path**
 (BRC-74): exactly two transactions and one Merkle path. The carrier carries
 no Merkle path: a carrier is never mined, so a path on it is forged. Both
-transactions are given whole: a transaction given by its txid only
-(BRC-96) is refused. A door SHOULD bound a proof's size; 1 MiB is the
+transactions MUST be given whole: a door MUST refuse a transaction given by
+its txid only (BRC-96). A door SHOULD bound a proof's size; 1 MiB is the
 reference bound.
 
 A **sheet object** is Atomic BEEF holding the sheet alone with its own Merkle
@@ -148,8 +174,8 @@ too old (REFUSED-STALE).
 
 ### 5. The check
 
-A door runs these checks in this order and stops at the first failure,
-reporting its code. Steps 1 to 7 are arithmetic. Step 8 asks the header
+A door MUST run these checks in this order and MUST stop at the first
+failure, reporting its code. Steps 1 to 7 are arithmetic. Step 8 asks the header
 source one question, so whatever can be got wrong cheaply is refused before
 it costs a lookup.
 
@@ -162,12 +188,12 @@ it costs a lookup.
 | 5 | The identity the payload names parses as a key; the record's key is the one that identity derives, and the signature over the payload verifies under it | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-SIG |
 | 6 | The spent output is a stamp with the profile's tag, and its key is the one the same identity derives under the stamp derivation; where the door's policy requires a stamp made out to it, under the door as counterparty | REFUSED-DECODE, REFUSED-KEY-DERIVE, REFUSED-UNBOUND |
 | 7 | The door's policy, by arithmetic: the face value is at least its floor; the sheet is not below the height from which the door's record of stamps used was cleared; the same carrier was not used here before | REFUSED-VALUE, REFUSED-STALE, REFUSED-REPLAY |
-| 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height. The path check MUST refuse the known forgeries of a Merkle path (a 64-byte transaction; a path of the wrong height) | REFUSED-SIG, REFUSED-BUMP |
+| 8 | The carrier's input satisfies the stamp's script, and the sheet's Merkle path leads to a root the door's header source holds at that height (8a to 8d below) | REFUSED-SIG, REFUSED-BUMP |
 | 9 | The door's policy: the sheet's age below the tip and its confirmations | REFUSED-STALE |
 | 10 | The door's policy, where it has a view of spends: the stamp is unspent | REFUSED-RETRACTED |
 
-Step 1 has an order of its own, so that two doors report the same code for
-a proof with more than one fault:
+Step 1 has an order of its own, and a door MUST keep it, so that two doors
+report the same code for a proof with more than one fault:
 
 | # | Check within step 1 | Code on failure |
 |---|---|---|
@@ -182,8 +208,24 @@ a proof with more than one fault:
 A sheet object runs 1a, then 1e, then "exactly one transaction and one
 Merkle path" (REFUSED-DECODE).
 
-A **different** carrier on a stamp the door has already recorded is refused
-only after step 8, with REFUSED-FORK: before its signature over the stamp is
+Step 8 is four checks, in this order. The first two are arithmetic, the
+third is the one question the header source is asked, and the script runs
+last:
+
+| # | Check within step 8 | Code on failure |
+|---|---|---|
+| 8a | the sheet is not exactly 64 bytes long: a 64-byte transaction reads as an inner node of a Merkle tree | REFUSED-BUMP |
+| 8b | the sheet's txid is a leaf of the path: it stands at level 0 of the path (BRC-74), marked as a transaction id, and the root is computed upward from it, one sibling for each level the path declares. A path that reaches the txid at another level, or that lacks a sibling, is refused | REFUSED-BUMP |
+| 8c | the root computed in 8b is the Merkle root of the block that the door's header source holds **at the block height the path itself states** (BRC-74 carries the height). The door does not learn the height from anywhere else: a path that states another block's height names another block's root and is refused, as is a path to a block the header source does not hold, or holds no longer | REFUSED-BUMP |
+| 8d | the carrier's input, run against the stamp's locking script with the stamp's value, succeeds | REFUSED-SIG |
+
+A door MUST run 8a and 8b before 8c. A door does not know, and does not
+need to know, how many transactions the block held: 8a and 8b together
+refuse a path that passes an inner node off as a transaction, which is the
+forgery a transaction count would otherwise guard against.
+
+A **different** carrier on a stamp the door has already recorded MUST be
+refused only after step 8, with REFUSED-FORK: before its signature over the stamp is
 checked, it may be any observer's copy of a record with a signature of its
 own. REFUSED-FORK means the minter signed two carriers on one stamp.
 
@@ -212,8 +254,8 @@ may differ and a minter cannot dispute them.
 
 A door whose header sources report more than one tip refuses on age or
 confirmations only when every tip agrees the limit is broken. When the tips
-disagree it gives no verdict (ERROR): a lagging source must not refuse, and
-a lying one must not admit.
+disagree it MUST give no verdict (ERROR): a lagging source must not refuse,
+and a lying one must not admit.
 
 ### 7. Profiles
 
@@ -317,8 +359,8 @@ The ownership payload:
 | 40 | 33 | Identity: the owner |
 
 An **ownership proof** is a stamp proof whose carrier holds an ownership
-record and spends any stamp (tag `ti\x02`) of the sheet the payload names. It
-is checked in this order:
+record and spends any stamp (tag `ti\x02`) of the sheet the payload names. A
+checker MUST run these checks in this order and stop at the first failure:
 
 | # | Check | Code on failure |
 |---|---|---|
@@ -529,7 +571,7 @@ this version; an implementation MUST NOT claim them under this BRC:
 A later version adds a form as a new profile or a new proof kind. The stamp
 of section 2 and the check order of section 5 do not change.
 
-## Rationale
+### Rationale
 
 | Choice | Why |
 |---|---|
@@ -542,7 +584,7 @@ of section 2 and the check order of section 5 do not change.
 | Evidence per host and topic | a second host's evidence is as good as the first's; no host claims a topic |
 | A payload of its own for ownership | a subscriber signs an interest payload naming a topic every time it buys one; reused as ownership, a copied record would make the subscriber look like the owner of someone else's topic |
 
-## Security considerations
+### Security considerations
 
 - A stamp shows that a key committed coin at a height. It does not show who
   the key belongs to, or that the coin is still unspent, unless the door
@@ -563,7 +605,16 @@ of section 2 and the check order of section 5 do not change.
   evidence it holds and drops those no longer on the chain. Topics already
   bought stay held until their period ends.
 
-## Test vectors
+## Implementations
+
+Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
+profiles, the provable topic name), `carrier` and `mint` (building carriers
+and sheets), `door` (a hop's side: sheets, carriers,
+terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
+per topic); `github.com/lightwebinc/shard-common` package `interest` (the
+BRC-223 messages and extensions).
+
+## Test Vectors
 
 Three files in the reference implementation's `testdata/vectors`, written
 by a generator that shares no code with the reference verifier. Every
@@ -579,21 +630,12 @@ report:
 | `topic-v1.json` (14 names, 21 cases) | provable topic names that pass and fail, and the ownership check of 7.3 |
 
 A second generator and reader, written from this text and sharing no code
-with the reference implementation, is in this repository
-([vectors.md](vectors.md)): it reads all three files above with the same
+with the reference implementation, is described in
+[vectors.md](vectors.md): it reads all three files above with the same
 verdicts, and its own file `a-postage.json` (a stamp, a carrier, a stamp
 proof and a sheet object for the interest and host profiles, an ownership
 proof, and 24 refusals) is read by the reference implementation with the
 same verdicts.
-
-## Reference implementation
-
-Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
-profiles, the provable topic name), `carrier` and `mint` (building carriers
-and sheets), `door` (a hop's side: sheets, carriers,
-terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
-per topic); `github.com/lightwebinc/shard-common` package `interest` (the
-BRC-223 messages and extensions).
 
 ## References
 
@@ -604,4 +646,4 @@ BRC-223 messages and extensions).
 - BRC-77: message signatures
 - BRC-100: wallet interface
 - BRC-223: topic interest
-- RFC 2119
+- RFC 2119, RFC 8174

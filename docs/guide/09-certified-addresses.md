@@ -593,10 +593,13 @@ Forging one address therefore takes on the order of 2^59 / 96 mined
 registrations. The cost is counted in mined transactions, and step 9
 ensures the blocks that mine them carry real work.
 
-This arithmetic is this guide's reading of the rules, not a figure from
-the specification. It shows where the strength comes from: the chain's
-own header at step 7, and the commitment of the modifiers inside the
-mined transaction.
+The specification states the same bound in its security section. It
+shows where the strength comes from: the chain's own header at step 7,
+and the commitment of the modifiers inside the mined transaction. Two
+limits of the bound: it is counted in mined transactions, each paying its
+fee, not in block work (a miner meets the work rule once for a whole
+block); and an attacker content with any one of N addresses needs N times
+fewer.
 
 **What a stranger can ask of a checker.** A checker facing strangers is
 itself a target. The work one certificate can cause is bounded: at most

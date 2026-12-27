@@ -1,4 +1,4 @@
-# BRC draft: Virtual Networks
+# BRC-TBD: Virtual Networks
 
 Lightweb Inc.
 
@@ -48,9 +48,13 @@ This BRC is licensed under the Apache License 2.0.
 
 There is no registry, resolver or coordinator.
 
-The key words MUST, MUST NOT, SHOULD and MAY are to be read as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
 
-## 1. Terms
+## Specification
+
+### 1. Terms
 
 Terms of document E are used as they are. Added here:
 
@@ -73,14 +77,14 @@ Terms of document E are used as they are. Added here:
 | Binding | the owner's statement that a gateway key may use an AS number and prefixes until a time |
 | Internet border | a gateway the owner marks to carry traffic between members and addresses outside the network |
 
-## 2. Encoding
+### 2. Encoding
 
 Every record is a deterministic CBOR map with unsigned integer keys
 (RFC 8949 section 4.2.1).
 
 | Rule | Effect |
 |---|---|
-| One encoding | anything that is not the exact deterministic encoding is refused |
+| One encoding | a reader MUST refuse anything that is not the exact deterministic encoding |
 | Bounds first | a record's size is checked before decoding |
 | Unknown keys | a key above the last defined and below 64 is kept, ignored and written back; 64 or above refuses the record |
 | Lists | ascending by element encoding, no element twice. Each element is encoded on its own and the encodings are compared as byte strings, byte by byte, a prefix before what it is a prefix of (not shorter first) |
@@ -89,9 +93,9 @@ Every record is a deterministic CBOR map with unsigned integer keys
 | Numbered fields | one byte; 0 and 255 refused, 1 to 127 assigned, 128 to 191 first come, 192 to 254 private |
 | Sizes | a body at most 65,536 bytes, an envelope at most 65,792 |
 
-## 3. Formats
+### 3. Formats
 
-### 3.1 The envelope
+#### 3.1 The envelope
 
 | Key | Field | Form |
 |---|---|---|
@@ -105,7 +109,7 @@ The signature is over SHA-256 of the magic, the kind as two bytes
 big-endian, and the body, by the signer's child key for protocol
 `[1, "ip gateway"]`, key id `grants`, counterparty anyone (BRC-42, BRC-43).
 
-### 3.2 Member grant (kind 2, `gwg` `0x01`, signed by the owner)
+#### 3.2 Member grant (kind 2, `gwg` `0x01`, signed by the owner)
 
 | Key | Field | Form |
 |---|---|---|
@@ -122,7 +126,7 @@ big-endian, and the body, by the signer's child key for protocol
 | 10 | site | optional, 1 to 32 bytes |
 | 11 | Internet mark | optional, 1: the member's gateway is an Internet border (section 11) |
 
-### 3.3 Route record (kind 3, `gwo` `0x01`, signed by its gateway)
+#### 3.3 Route record (kind 3, `gwo` `0x01`, signed by its gateway)
 
 | Key | Field | Form |
 |---|---|---|
@@ -140,7 +144,7 @@ big-endian, and the body, by the signer's child key for protocol
 | 11 | expiry | Unix seconds |
 | 12 | sequence | 1 or more |
 
-### 3.4 Network record (kind 4, `gwn` `0x01`, signed by the owner)
+#### 3.4 Network record (kind 4, `gwn` `0x01`, signed by the owner)
 
 | Key | Field | Form |
 |---|---|---|
@@ -156,7 +160,7 @@ big-endian, and the body, by the signer's child key for protocol
 | 9 | sequence | 1 or more |
 | 10 | space | optional, 1 to 64 prefixes: the address space the owner declares; never `::/0`. Grant routes MUST lie inside it |
 
-### 3.5 Peering record (kind 5, `gwp` `0x01`, signed by the owner)
+#### 3.5 Peering record (kind 5, `gwp` `0x01`, signed by the owner)
 
 | Key | Field | Form |
 |---|---|---|
@@ -169,7 +173,7 @@ big-endian, and the body, by the signer's child key for protocol
 | 6 | sequence | 1 or more |
 | 7 | export | optional, 1 to 64 prefixes of this network. Absent opens nothing; present and empty is refused |
 
-### 3.6 Prefix and locator
+#### 3.6 Prefix and locator
 
 | Prefix key | Field | Form |
 |---|---|---|
@@ -208,7 +212,7 @@ providers. A gateway MUST handle via locators, or refuse records with
 them, before it reads them. A gateway uses a via locator only when its
 network's configuration names the station and its transit topic.
 
-### 3.7 The carrier
+#### 3.7 The carrier
 
 A record travels as the one output of a carrier in document A's default
 form: it cannot be mined, and it spends one stamp of its signer
@@ -224,7 +228,7 @@ most 131,328 bytes.
 | Stamp tag | `gw` `0x05` |
 | Carry name of the control topic | a fixed prefix and the first 56 hex characters of the TopicID: 64 bytes |
 
-### 3.8 Names and replacement
+#### 3.8 Names and replacement
 
 | Record | Name |
 |---|---|
@@ -242,7 +246,7 @@ most 131,328 bytes.
 | higher sequence, not expired | in force |
 | higher sequence, already expired | withdrawal: sequence and hash kept, nothing in force |
 
-### 3.9 Example
+#### 3.9 Example
 
 A grant for a gateway in documentation space:
 
@@ -256,7 +260,7 @@ AS number = 64500
 site      = "site-a"
 ```
 
-### 3.10 Transit record (kind 6, `gws` `0x01`, signed by its station)
+#### 3.10 Transit record (kind 6, `gws` `0x01`, signed by its station)
 
 | Key | Field | Form |
 |---|---|---|
@@ -274,10 +278,61 @@ site      = "site-a"
 
 The hop carrier that crosses a station is document E's payload type 5.
 
-## 4. Checks, in order
+#### 3.11 The lookup service
+
+An overlay host that carries a network answers six questions about its
+records (lookup service `ls_bvpc`). A question is a JSON object of at most 1,024 bytes with no member
+but those below; `q` and `network` are always present. A host MUST refuse
+a question with an unknown member, a member its `q` does not take, hex
+that is not lowercase or of the stated length, or a network it does not
+carry.
+
+| `q` | Also takes | Returns |
+|---|---|---|
+| `network` | nothing | the one network record in force for `network`, or nothing |
+| `records` | `after`, `host`, `cursor`, `limit` | every record in force for `network`: the network record, grants, peering records and route records |
+| `gateway` | `gateway` (66 hex characters), `after`, `host`, `cursor`, `limit` | the grant to that key and the route records it signed, in force |
+| `changes` | `after`, `host`, `cursor`, `limit` | every record of `network` the host marked after `after`, in force or withdrawn: the one question that tells an asker that a route it holds is gone |
+| `peering` | `peer` (64 hex characters, not `network`) | the one peering record the owner of `network` signed about `peer`, in force or withdrawn |
+| `transit` | `station` (66 hex characters) | the one transit record of that station, where `network` is the transit operator's topic, in force or withdrawn |
+
+`network` is a TopicID as 64 lowercase hex characters. `limit` is 0 to
+1,024 records; absent or 0 means 256. An expired record is never
+returned. A record that has withdrawn its name is returned only by
+`changes`, `peering` and `transit`.
+
+An answer is a list of records. Each is its stamp proof (section 3.7) and
+a context, a JSON object the host writes beside it:
+
+| Member | Meaning |
+|---|---|
+| `mark` | the host's own count at which it last changed this record; it means nothing at another host |
+| `host` | an identifier of the state the mark was counted in |
+| `waiting` | present and true on a route record the host keeps and whose authority it does not hold: a hint only |
+| `withdrawn` | present and true on a record that has withdrawn its name |
+| `more`, `next` | on the last record only: the answer was cut at a bound, and the cursor to ask again with |
+| `top` | on the last record only: the host's mark when the read began |
+
+Records come in this order: the owner's records and transit records, then
+route records whose authority the host holds, then waiting route records,
+then withdrawn route records; within each, in mark order. One answer
+holds at most `limit` records and at most 4 MiB of proofs, and always at
+least one record when any answers. To page, an asker repeats the question
+with `cursor` set to `next` and `host` to the context's `host`. A host
+given a `host` that is not its own has lost the state the mark was
+counted in and answers from the beginning. A paged read answers nothing
+marked after `top`, so `changes` after `top` misses nothing.
+
+An asker MUST treat an answer as unchecked: it runs the checks of
+section 4 on every proof itself, asks more than one host, and keeps the
+highest sequence of each name. The context is the host's word and decides
+nothing.
+
+### 4. Checks, in order
 
 One check serves every holder: the overlay host before it admits a record,
-the client on every carrier a host answers, and the gateway.
+the client on every carrier a host answers, and the gateway. Each MUST run
+it in this order and MUST refuse the record at the first failure.
 
 | Step | Check | Refused as |
 |---|---|---|
@@ -298,7 +353,7 @@ A route whose grant is not held at all is not kept: the host answers "not
 yet" before looking at the stamp, so a key the owner never granted leaves
 nothing on a host.
 
-### 4.1 Evidence kinds 2 and 3
+#### 4.1 Evidence kinds 2 and 3
 
 A grant by kind 2 or 3 says a registry vouches for the member. It gives
 authority only to a holder with an evidence checker; with none, or on any
@@ -333,7 +388,7 @@ network's policy lists it (`kind_not_accepted` otherwise). A prefix that
 is not Valid is refused as `origin_invalid`; a checker with no source of
 ROA payloads refuses as `no_vrp_source`.
 
-## 5. Members
+### 5. Members
 
 | Point | Rule |
 |---|---|
@@ -344,14 +399,14 @@ ROA payloads refuses as `no_vrp_source`.
 | Without a group | every key with a live grant is a member |
 | Removing a member | the owner withdraws the grant, then changes the group's epoch; a gateway cuts the key off at whichever it learns first |
 
-## 6. Locators and probes
+### 6. Locators and probes
 
 Every gateway of another site that holds a route links; gateways of one
 site do not. The lower identity key opens. Locator choice, signs of life,
 probes and the dead-peer rule are document E section 4.1. On a quiet link
 a probe costs one stamp an interval at each end.
 
-## 7. Sealing to the topic
+### 7. Sealing to the topic
 
 Document E sections 3.4 to 3.9. Suite 1 serves links and hop links; suite
 2 serves the topic, with a fresh random secret per sender and period
@@ -360,7 +415,7 @@ taken at time T opens nothing of a period that ended more than two periods
 before T. Not claimed: secrecy toward members, or of who sends how much
 and when.
 
-## 8. A site's gateways and the shared gateway
+### 8. A site's gateways and the shared gateway
 
 | Point | Rule |
 |---|---|
@@ -376,18 +431,20 @@ own table, device, records, verifier, record of stamps used and counters,
 with per-network bounds on queues, concurrent checks and stamps per
 second. A tenant that fails stops alone.
 
-## 9. Peering
+### 9. Peering
 
 | Point | Rule |
 |---|---|
 | Agreement | each owner signs a peering record naming the other network, an import list, an export list and border gateways. Peering holds only while both are in force and name a common border |
-| Export list | closed by default |
+| Export list | closed by default: a record with no export list opens nothing. A reader does not require an exported prefix to lie inside a grant in force: a prefix no member is granted is opened and nothing answers there. The first implementation's signing tool says so and signs the record |
 | The border gateway | one gateway with a network block for each network and a border grant (role 2) in each. It publishes a route record by peering (authority kind 4) for the peer's prefixes in each network |
 | Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated |
 | Not transitive | a border never passes a destination the far network imports from a third |
 | Topic traffic | never crosses |
 
-A packet crossing from X to Y, after the batch is checked and opened:
+A packet crossing from X to Y, after the batch is checked and opened. A
+border MUST run these checks in this order and MUST drop the packet at the
+first failure:
 
 | Step | Check | Counted |
 |---|---|---|
@@ -404,7 +461,7 @@ A packet crossing from X to Y, after the batch is checked and opened:
 The border re-signs: the packet leaves in a new batch on the border's own
 stamp in Y.
 
-## 10. Stock routers
+### 10. Stock routers
 
 | Part | What it does |
 |---|---|
@@ -416,7 +473,7 @@ AS numbers are private, chosen by the site, one per gateway, entered in
 the grant by the owner. A withdrawn grant leaves the router's table at the
 next export and cache notification.
 
-### 10.1 Assigned space and an upstream
+#### 10.1 Assigned space and an upstream
 
 A gateway whose host also speaks BGP to an ordinary upstream may announce
 assigned space. Neither the gateway nor the records speak BGP: a stock
@@ -438,7 +495,7 @@ BGP becomes a record. In a test rig with documentation space
 exported, and it left the upstream promptly once its certificate was
 revoked or its grant withdrawn.
 
-## 11. The Internet border: a default route record
+### 11. The Internet border: a default route record
 
 Members reach addresses outside the network through a default route
 record.
@@ -457,7 +514,7 @@ record.
 | A marked border signs for outside sources only toward a unicast address inside the declared space, and writes members' packets for outside addresses to its site |
 | A revoked border loses the mark once the revocation reaches the gateway's records; a border whose grant is by evidence kind 2 or 3 also loses it when its evidence fails |
 
-## 12. Security considerations
+### 12. Security considerations
 
 | Threat | Answer |
 |---|---|
@@ -479,7 +536,7 @@ record.
 Not offered: secrecy of the records. Member keys, prefixes, sites and
 locators are readable by anyone who reads the control topic.
 
-## 13. Assigned numbers
+### 13. Assigned numbers
 
 | Item | Value |
 |---|---|
@@ -493,7 +550,7 @@ locators are readable by anyone who reads the control topic.
 | Record stamp | key id `stamp`, tag `gw` `0x05`; record output key id `record` |
 | Lookup questions | `network`, `records`, `gateway`, `changes`, `peering`, `transit` |
 
-## 14. What freezes at first publish
+### 14. What freezes at first publish
 
 Nothing is frozen. Every number of section 13, the record layouts of
 section 3, the check order of section 4 and the carrier profile freeze
@@ -508,16 +565,7 @@ independent generator.
 | Route tags, origin AS, terms, transport | policy, a BGP mapping, a channel, datagrams |
 | Network record prefix derivation | another root |
 
-## 15. Implementations and vectors
-
-| Item | Where |
-|---|---|
-| Records, checks, lookup service and command line | [bvpc](https://github.com/lightwebinc/bvpc) |
-| Record vectors | bvpc `vrec/testdata`, from a generator that shares no code with the package |
-| Evidence kinds 2 and 3 | bvpc `evidence` tests; RSCs checked by two independent RPKI validators |
-| Stock routers and assigned space | bvpc namespace rigs (`test/routers`, `test/border`) |
-
-## 16. Known limits
+### 15. Known limits
 
 | Limit |
 |---|
@@ -526,9 +574,25 @@ independent generator.
 | Shared gateway bounds are not yet measured against a tenant past its bounds |
 | Routers that do not re-run policy need a soft clear after each export |
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes |
+| An exported prefix that lies inside no grant in force is accepted (section 9). Whether a signer, or a reader, should refuse it is open: refusing would tie a peering record's life to the grants under it |
+
+## Implementations
+
+| Item | Where |
+|---|---|
+| Records, checks, lookup service and command line | [bvpc](https://github.com/lightwebinc/bvpc) |
+| Stock routers and assigned space | bvpc namespace rigs (`test/routers`, `test/border`) |
+
+## Test Vectors
+
+| Item | Where |
+|---|---|
+| Record vectors | bvpc `vrec/testdata`, from a generator that shares no code with the package |
+| Evidence kinds 2 and 3 | bvpc `evidence` tests; RSCs checked by two independent RPKI validators |
+| A second reader | written from this text, sharing no code with bvpc: it reads the record vectors and writes signed static files of its own ([vectors.md](vectors.md)) |
 
 ## References
 
-- RFC 2119, RFC 6811, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
+- RFC 2119, RFC 6811, RFC 8174, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
 - BRC-42, BRC-43, BRC-223
 - Documents A, C, D and E of this repository

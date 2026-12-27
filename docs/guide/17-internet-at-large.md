@@ -440,7 +440,7 @@ Three points for a designer.
 - BRC-124 and BRC-130 (frames and fragments), BRC-126 (repair), BRC-129
   (groups), BRC-223 (topic interest and delivery addresses), in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)
-- RFC 4607 (source-specific multicast), RFC 3810 (MLDv2), RFC 7761 (PIM
+- RFC 4607 (source-specific multicast), RFC 9777 (MLDv2), RFC 7761 (PIM
   sparse mode), RFC 8815 (any-source multicast between domains), RFC
   8313 (multicast across peering points), RFC 7450 (AMT)
 - RFC 2784 and RFC 7676 (GRE), RFC 4303 (ESP), RFC 8200 (IPv6), RFC

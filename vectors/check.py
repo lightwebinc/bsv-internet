@@ -150,6 +150,35 @@ def own_postage():
         got = code(B.check_stamp_proof, X(c["proof"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
         note("E offer carrier refused", got == c["code"], "%s: want %s, got %s" % (c["name"], c["code"], got))
 
+    d = json.load(open(os.path.join(HERE, "e-hop-carrier.json")))
+    heads = {b["height"]: X(b["root"]) for b in d["chain"]["blocks"]}
+    for name, c in d["bodies"].items():
+        h = B.read_hop(X(c["bytes"]))
+        note("E hop body", (h["hop_limit"], h["origin"].hex(), h["destination"].hex(), h["previous"].hex(), h["stream"],
+                            h["kind"], h["object"].hex()) == (c["hop_limit"], c["origin"], c["destination"], c["previous"],
+                                                              c["stream"], c["frame_kind"], c["object"]), name)
+    one, two = B.read_hop(X(d["sent_on"]["by_station"])), B.read_hop(X(d["sent_on"]["by_station_two"]))
+    note("E hop body", (one["hop_limit"], two["hop_limit"], two["previous"].hex()) == (3, 2, d["keys"]["station"]["public"])
+         and one["object"] == two["object"] == X(d["bodies"]["carrier"]["object"]))
+    for c in d["body_refused"]:
+        note("E hop body refused", refuses(B.read_hop, X(c["body"])) == c["refused_as"], c["name"])
+    k = d["hop_link"]
+    r = B.check_stamp_proof(X(k["proof"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+    rec = B.read_batch_record(r["payload"])
+    gw_b, st = X(d["keys"]["gateway_b"]["public"]), X(d["keys"]["station"]["public"])
+    key = B.suite1_key_receiver(int(d["keys"]["station_one_time"]["private"], 16), rec[7], gw_b, st, X(d["transit_topic"]["network"]))
+    plain = B.gcm_open(key, B.seal_nonce(rec[3]), B.seal_aad(rec[1], rec[2], rec[5], rec[6], rec[7]), rec[8])
+    note("E hop carrier", r["payload"].hex() == k["record"] and (rec[5], rec[6], rec[1]) == (5, 1, gw_b) and
+         B.sha256(d["transit_topic"]["name"].encode()) == rec[2] and key.hex() == k["key"] and
+         plain.hex() == k["body"] == d["bodies"]["carrier"]["bytes"])
+    held = B.check_sheet_object(X(k["sheet_object"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+    note("E hop carrier", B.check_carrier_on_sheet(X(k["carrier"]), held, B.GATEWAY, {}, d["chain"]["tip"])["vout"] == 1)
+    # the origin's own carrier inside it, as a station checks it on the sheet the origin showed
+    inner = B.read_hop(plain)
+    held = B.check_sheet_object(X(d["bodies"]["sheet"]["object"]), B.GATEWAY, {}, heads.get, d["chain"]["tip"])
+    got = B.check_carrier_on_sheet(inner["object"], held, B.GATEWAY, {}, d["chain"]["tip"])
+    note("E hop carrier", B.read_batch_record(got["payload"])[1] == inner["origin"], "the publisher is the origin")
+
 
 def first(root):
     import first_postage
@@ -233,10 +262,77 @@ def first(root):
          B.gcm_open(k1, B.seal_nonce(0x0102030405060708), aad, X(kv["sealed_long"])).hex() == kv["plain"])
     note("E suite 2 (first implementation's)", len(X(kv["handover"])) == 57 and X(kv["handover"])[21:53].hex() == kv["h2"])
 
+def own_usage():
+    """Document D sections 3.7 to 3.9 and 4.3."""
+    def leaves_and_tree(d, schema):
+        for c in d["leaves"]:
+            raw = c["leaf"].encode()
+            l = B.read_leaf(raw, schema)
+            note("D leaf", (B.leaf_key(l).decode(), B.sha256(B.leaf_key(l)).hex(), B.sha256(raw).hex(), B.leaf_subject(l),
+                            B.leaf_primary(l), B.leaf_dims(l)) ==
+                 (c["key"], c["key_hash"], c["leaf_hash"], c["subject"], (c["primary_delta"], c["primary_cumulative"]), c["dims"]))
+        order, root = B.usage_tree([c["leaf"].encode() for c in d["leaves"]], schema)
+        note("D tree", [b.decode() for b in order] == d["tree"]["order"] and root.hex() == d["tree"]["root"] and
+             [B.sha256(b).hex() for b in order] == d["tree"]["leaf_hashes"])
+        return root
+    d = json.load(open(os.path.join(HERE, "d-usage-flow5.json")))
+    root = leaves_and_tree(d, "flow5-v1")
+    note("D tree", B.usage_tree([], "flow5-v1")[1].hex() == d["empty_tree_root"])
+    u = d["usage_root"]
+    note("D usage root", B.usage_root({"egress": root}).hex() == u["egress_only"] and
+         B.usage_root({"egress": root, "ingress": X(d["empty_tree_root"])}).hex() == u["egress_and_empty_ingress"])
+    for k in ("proof", "proof_two_directions"):
+        note("D proof", refuses(B.read_usage_proof, d[k]["document"].encode(), X(d[k]["usage_root"]), "flow5-v1") is None, k)
+    for c in d["leaf_refused"]:
+        schema = "gateway-v1" if c["name"].startswith("another schema") else "flow5-v1"
+        note("D leaf refused", refuses(B.read_leaf, c["document"].encode(), schema) == c["refused_as"], c["name"])
+    for c in d["tree_refused"]:
+        note("D tree refused", refuses(B.usage_tree, [x.encode() for x in c["leaves"]], "flow5-v1") == c["refused_as"], c["name"])
+    for c in d["proof_refused"]:
+        r = u["egress_and_empty_ingress"] if c["name"] == "the other direction left out" else u["egress_only"]
+        note("D proof refused", refuses(B.read_usage_proof, c["document"].encode(), X(r), "flow5-v1") == c["refused_as"], c["name"])
+
+    d = json.load(open(os.path.join(HERE, "d-usage-gateway.json")))
+    contract = B.read_contract(d["contract"]["document"].encode())
+    note("D contract", B.sha256(d["contract"]["document"].encode()).hex() == d["contract"]["hash"], "usage contract")
+    root = leaves_and_tree(d, "gateway-v1")
+    ms = d["meter_summary"]
+    payer = B.read_meter_summary(ms["payer"].encode(), contract)
+    payee = B.read_meter_summary(ms["payee"].encode(), contract)
+    B.read_meter_summary(ms["payee_with_off_channel"].encode(), contract)
+    note("D meter summary", payer["directions"]["egress"]["leaf_root"] == root.hex() and
+         B.usage_root({"egress": root}).hex() == ms["payer_usage_root"])
+    theirs = {B.leaf_key(l): l for l in payee["leaves"]}
+    period = (d["period"]["start"], d["period"]["end"])
+    rec = [B.canon(B.settle_leaf(l, theirs[B.leaf_key(l)], {}, period)) for l in payer["leaves"]]
+    order, r_root = B.usage_tree(rec, "gateway-v1")
+    note("D reconciled", [b.decode() for b in order] == d["reconciled"]["order"] and r_root.hex() == d["reconciled"]["root"])
+    s = B.read_summary(d["summary"]["document"].encode())
+    e = s["directions"]["egress"]
+    ls = [B.uncanon(b) for b in order]
+    dims = {}
+    for l in ls:
+        for k, v in B.leaf_dims(l).items():
+            dims[k] = dims.get(k, 0) + v
+    note("D summary", (e["leaf_root"], e["leaf_count"], e["units_delta"], e["units_cumulative"], e["dims"]) ==
+         (r_root.hex(), len(ls), sum(B.leaf_primary(l)[0] for l in ls), sum(B.leaf_primary(l)[1] for l in ls), dims))
+    note("D summary", s["hash"].hex() == d["summary"]["hash"] and s["usage_root"].hex() == d["summary"]["usage_root"] and
+         B.mch_payload(X(d["contract"]["hash"]), s["seq"], s["usage_root"], s["hash"]).hex() == d["summary"]["payload"] and
+         s["channel_id"] == contract["channel_id"] and s["rate_schedule_ref"] == contract["pricing"]["rate_schedule_ref"])
+    s = B.read_summary(d["summary_empty"]["document"].encode())
+    note("D summary", s["hash"].hex() == d["summary_empty"]["hash"] and s["usage_root"].hex() == d["summary_empty"]["usage_root"], "empty")
+    for c in d["leaf_refused"]:
+        note("D leaf refused", refuses(B.read_leaf, c["document"].encode(), "gateway-v1") == c["refused_as"], c["name"])
+    for c in d["summary_refused"]:
+        note("D summary refused", refuses(B.read_summary, c["document"].encode()) == c["refused_as"], c["name"])
+    for c in d["meter_summary_refused"]:
+        note("D meter summary refused", refuses(B.read_meter_summary, c["document"].encode(), contract) == c["refused_as"], c["name"])
+
 
 if __name__ == "__main__":
     own()
     own_postage()
+    own_usage()
     if "--first" in sys.argv:
         first(sys.argv[sys.argv.index("--first") + 1])
     bad = 0

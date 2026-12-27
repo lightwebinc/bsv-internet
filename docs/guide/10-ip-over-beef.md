@@ -423,6 +423,16 @@ the object, the kind byte, then the object.*
 A frame of an unknown kind is skipped and counted. A length outside 1 to
 1 MiB plus 64 KiB plus 1 ends the stream.
 
+Kinds 4 and 5 matter only at a link end set to deliver packets from
+certified addresses alone. Such an end looks at no certificate before
+the peer's first offer on the stream has verified, checks at most 16 on a
+stream, and runs the whole check of chapter 9 against the peer's identity
+key. Each one that passes adds an address to the stream's set, and a
+packet whose source is not in the set is dropped alone
+(`forged_source`). A certificate that came too early is asked for again
+with one kind 5 frame. The site gateway of this chapter does not use
+them: it skips kind 4 and judges a source by grants.
+
 Note what kind 1 saves. A carrier is checked against its sheet, and the
 sheet is a mined transaction with a Merkle path. A gateway sends a sheet
 once, before the first carrier that spends one of its stamps, and
@@ -724,14 +734,16 @@ it under its own counter.
 
 *Figure 10-10. Step 7 in full: where a packet goes.*
 
-| The destination | Goes |
-|---|---|
-| a group | to the topic |
-| inside a live route of this gateway, or of a gateway of its site | nowhere: the site carries its own |
-| inside a live route of another site, with a gateway of it up | to that gateway, sealed, on its link |
-| inside a live route with no gateway up, or a route that has ended | nowhere (`out_no_path`) |
-| inside no route, but inside a member's grant | nowhere |
-| inside no route and no grant | to the topic |
+| The destination | Goes | Counted as |
+|---|---|---|
+| a group | to the topic | sent, or `out_no_route` at a gateway with no topic to send on |
+| inside a live route of this gateway, or of a gateway of its site | nowhere: the site carries its own | `out_local` |
+| inside a live route of another site, with a gateway of it up | to that gateway, sealed, on its link | sent |
+| inside a live route with no gateway up, or a route that has ended | nowhere | `out_no_path` |
+| inside no route, but inside a grant of this gateway's | nowhere: the site carries its own | `out_local` |
+| inside no route, but inside another member's grant, or inside the declared space with no grant | nowhere | `out_no_path` |
+| outside the network, with an Internet border's default route live | to that border, sealed, on its link | sent, or `out_no_path` |
+| anything else | to the topic | sent, or `out_no_route` at a gateway with no topic to send on |
 
 The longest prefix with a live route decides, as in any router. A route
 lives no longer than the table it came in, its own expiry, or the grant
@@ -833,17 +845,27 @@ field.
 What a station checks, after the hop link's own carrier has passed as
 any link batch does:
 
-| Check | Refused as |
-|---|---|
-| the body parses | `transit_refused_malformed` |
-| the station is not the origin, the destination or the previous key | `transit_refused_loop` |
-| the hop limit is above 1 | `transit_refused_hops` |
-| a sheet checks from headers | `transit_refused_origin` |
-| a carrier's publisher is the origin; its signature and stamp verify on a sheet that neighbor showed | `transit_refused_origin`, `transit_refused_sheet`, `transit_refused_duplicate`, `transit_refused_double_use` |
-| a neighbor is up toward the destination, and it is not where the frame came from | `transit_refused_no_path`, `transit_refused_loop` |
-| at a paying station: the channel gate admits both neighbors, and the meter has room (chapter 11) | `transit_refused_unfunded`, `transit_refused_slow`, `transit_refused_unmetered` |
-| the carrier's network is allowed for both neighbors | `transit_refused_network` |
-| the queues have room | `transit_queue_full` |
+| Step | Check | Refused as |
+|---|---|---|
+| 1 | at a paying station: the channel gate admits the neighbor the frame came from (chapter 11) | `transit_refused_unfunded`, `transit_refused_slow` |
+| 2 | the queue from that neighbor has room | `transit_queue_full` |
+| 3 | the body parses | `transit_refused_malformed` |
+| 4 | the station is not the origin, the destination or the previous key | `transit_refused_loop` |
+| 5 | the hop limit is above 1 | `transit_refused_hops` |
+| 6 | a neighbor is up toward the destination, and it is not where the frame came from | `transit_refused_no_path`, `transit_refused_loop` |
+| 7 | at a paying station: the gate admits that next neighbor | `transit_refused_unfunded`, `transit_refused_slow` |
+| 8 | a sheet checks from headers, and is held | `transit_refused_origin` |
+| 9 | a carrier's publisher is the origin | `transit_refused_origin` |
+| 10 | at a paying station: the carrier's network is allowed for both neighbors | `transit_refused_network` |
+| 11 | the carrier's signature and stamp verify on a sheet that neighbor showed | `transit_refused_sheet`, `transit_refused_origin`, `transit_refused_duplicate`, `transit_refused_double_use` |
+| 12 | at a paying station: the meter can count the frame's two links | `transit_refused_unmetered` |
+| 13 | the queue to the next neighbor has room | `transit_queue_full` |
+
+The order matters to an operator. The gate is asked about the sending
+neighbor before the frame is even parsed, so an unfunded neighbor costs
+the station almost nothing; and it is asked about the next neighbor
+before the origin's stamp is used, so a frame refused there can be sent
+again.
 
 The destination gateway checks the hop carrier too (`transit_malformed`,
 `transit_not_ours`, `transit_loop`, `transit_origin`, `transit_stranger`,
