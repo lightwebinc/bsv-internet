@@ -276,14 +276,14 @@ is where they sit.
 |---|---|---|
 | Ingress proxy | submit, fabric | as near the senders as the submit VLAN allows; at least two, each with its own fabric source address |
 | Listener | fabric, delivery | one per delivery point; in pairs, on different switches |
-| Retry endpoint | fabric | **upstream of anything that can drop.** A retry endpoint can only repair what it received itself. One that sits beside the proxy holds every frame; one that sits behind the same congested port as the listeners has the same gaps they have. Its beacons and multicast repairs do not cross routers (hop limit 1), so in a routed fabric put endpoints in each receiver segment and let them pass misses to endpoints beside the sources (Chapter 14, Section 14.6) |
-| Manifest sender | fabric | on the segment of those that read manifests: it sends a small periodic frame with a hop limit of 1 |
+| Retry endpoint | fabric | **upstream of anything that can drop.** A retry endpoint can only repair what it received itself. One that sits beside the proxy holds every frame; one that sits behind the same congested port as the listeners has the same gaps they have. Its beacons and multicast repairs are sent with a hop limit of 1 unless it is raised (`-egress-hoplimit`), so by default they do not cross routers. In a routed fabric put endpoints in each receiver segment and let them pass misses to endpoints beside the sources (Chapter 14, Section 14.6) |
+| Manifest sender | fabric | anywhere on the fabric its readers can join it from. It sends a small periodic frame with a hop limit of 1 by default, which reaches its own segment only; raise it (`-egress-hoplimit`) when readers sit behind routers |
 | Edge | fabric, delivery | a listener that also terminates topic interest from consumers (Chapter 7, *Topic interest*) |
 | Gateway | gateway, and often delivery | at the boundary of the sites it serves (Chapter 16, *Joining the b-stack*) |
 
 A small site runs proxy, listener and retry endpoint together on one
 host. That is a supported arrangement, with two cautions: the host's own
-frames must reach its own retry cache without leaving the host, and its
+frames must reach its own retry endpoint without leaving the host, and its
 listener must not join for its own proxy's source. Chapter 15 shows the
 settings.
 

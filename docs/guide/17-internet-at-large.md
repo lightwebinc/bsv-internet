@@ -316,6 +316,11 @@ Repair in this system is asked for by unicast and answered from a retry endpoint
 | in the same island as the receiver, **behind** the lossy link | loss between the cache and the receiver | loss on the tunnel: the cache missed the frame too |
 | in the island on the **far** side of the tunnel | loss on the tunnel, for every receiver behind it | nothing, but it is farther away: listeners try a nearer tier first |
 
+A retry endpoint's beacons leave its segment only when its hop limit
+is raised (`-egress-hoplimit`, Chapter 15), and they never need to
+cross a tunnel: listeners find the far tier by configuration or through
+their own island's endpoint.
+
 So each island runs its own repair tier, and the tier nearest a lossy
 crossing keeps a cache on the upstream side of it, reached by unicast.
 A gap is filled from the nearest cache that has the frame. A NACK does
