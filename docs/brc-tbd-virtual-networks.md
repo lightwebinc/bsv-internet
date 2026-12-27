@@ -109,7 +109,7 @@ big-endian, and the body, by the signer's child key for protocol
 |---|---|---|
 | 1 | network | 32 bytes, the data topic's TopicID |
 | 2 | member | 33-byte key |
-| 3 | prefixes | 1 to 64, each with a maximum length |
+| 3 | prefixes | 1 to 64, each with a maximum length. Never a default route (`::/0`, `0.0.0.0/0`), and never shorter than /16 for IPv6 or /8 for IPv4: a writer MUST NOT sign such a grant and a reader MUST refuse it. A wider allocation is granted as its parts |
 | 4 | role | 1 gateway, 2 border gateway |
 | 5 | evidence kind | 1 the owner's grant; 2 a binding and its RSC; 3 origin validation |
 | 6 | evidence | 0 to 4,096 bytes; empty for kind 1 |
@@ -499,7 +499,6 @@ independent generator.
 | Topic traffic does not cross a border; nothing is translated |
 | Shared gateway bounds are not yet measured against a tenant past its bounds |
 | Routers that do not re-run policy need a soft clear after each export |
-| No floor yet on how short a granted prefix may be |
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes |
 
 ## References
