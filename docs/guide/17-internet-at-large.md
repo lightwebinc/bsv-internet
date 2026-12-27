@@ -434,7 +434,8 @@ Three points for a designer.
 
 ## Specifications
 
-- [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E) and
+- [BEEF over IP](../brc-tbd-beef-over-ip.md) (document T: how a carrier crosses IP),
+  [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E) and
   [Internet Postage](../brc-tbd-internet-postage.md) (document A), for
   Sections 17.8 and 17.10
 - BRC-124 and BRC-130 (frames and fragments), BRC-126 (repair), BRC-129

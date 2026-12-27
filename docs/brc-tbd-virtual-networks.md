@@ -403,7 +403,8 @@ ROA payloads refuses as `no_vrp_source`.
 
 Every gateway of another site that holds a route links; gateways of one
 site do not. The lower identity key opens. Locator choice, signs of life,
-probes and the dead-peer rule are document E section 4.1. On a quiet link
+probes and the dead-peer rule are document T section 3 and document E
+section 4.1. On a quiet link
 a probe costs one stamp an interval at each end.
 
 ### 7. Sealing to the topic

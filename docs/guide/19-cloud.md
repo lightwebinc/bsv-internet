@@ -222,7 +222,7 @@ follows.
 | Unicast delivery stream (pattern A) | inbound to the consumer, or outbound from it, as the edge's service defines | one rule for the stream | return traffic |
 | Topic interest | consumer or relay to the edge | allow outbound | return traffic |
 | Submission to an ingress | senders to the proxies or their balancer | allow inbound from the senders' prefixes | return traffic for the TCP lanes |
-| Gateway link (pattern B) | TCP between locators; the gateway with the lower key opens (document E, section 4.1) | allow inbound to the locator, and outbound to the others | both directions |
+| Gateway link (pattern B) | TCP between locators; the gateway with the lower key opens (document T, section 3; document E, section 4.1) | allow inbound to the locator, and outbound to the others | both directions |
 | Block header source, overlay hosts | outbound from gateways and tools | allow outbound | return traffic |
 | Probes and metrics | inside the virtual network | from the monitoring subnet only | return traffic |
 
@@ -553,6 +553,8 @@ receive side in the cluster.
 
 - [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E): the link
   (section 4.1), the size limit (section 6.4)
+- [BEEF over IP](../brc-tbd-beef-over-ip.md) (document T): link frames and
+  the link (sections 2 and 3)
 - [Virtual Networks](../brc-tbd-virtual-networks.md) (document F):
   locators, a site's gateways
 - BRC-129 (group addressing), BRC-124 and BRC-130 (frames and

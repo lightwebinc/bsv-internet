@@ -937,7 +937,7 @@ Fixed part: 87 bytes.
 
 ![A link frame: a 4-byte big-endian length that counts the kind byte and the object, the kind byte, then the object](figures/e-link-frame.svg)
 
-Taught in [Chapter 10, *IP over BEEF*](10-ip-over-beef.md), section 10.8 (Figure 10-6). Defined by document E 3.7.
+Taught in [Chapter 10, *IP over BEEF*](10-ip-over-beef.md), section 10.8 (Figure 10-6). Defined by document T section 2; kinds 4 and 5 by document E 3.7.
 
 | Offset | Size (bytes) | Field | Note |
 |---|---|---|---|

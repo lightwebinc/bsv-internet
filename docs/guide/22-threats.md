@@ -73,7 +73,7 @@ An attacker copies something valid and shows it again.
 
 | What is shown again | What happens | Where |
 |---|---|---|
-| A batch in its carrier | one use of a stamp per gateway and network, kept on disk. The same carrier again is dropped quietly (`duplicates`); a different carrier on the same stamp is counted (`double_use`) | Section 10.10; IP over BEEF section 8 |
+| A batch in its carrier | one use of a stamp per gateway and network, kept on disk. The same carrier again is dropped quietly (`duplicates`); a different carrier on the same stamp is counted (`double_use`) | Section 10.10; BEEF over IP section 5 |
 | A key offer | an offer names its receiver and its end; the first on a stream must be fresh; a link carries traffic only once an offer made on this stream is answered | Section 10.7 |
 | A handover or a probe | each is a batch on its own stamp, sealed under the link's key: a copy is a duplicate, and on another stream it does not open | IP over BEEF section 11 |
 | A sealed body under another record | the associated data binds publisher, network, payload type, suite and key reference | Section 10.6 |

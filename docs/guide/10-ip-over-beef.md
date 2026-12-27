@@ -402,7 +402,8 @@ use the same one. The rules for whoever is shown an offer:
 
 ## 10.8 The link
 
-A link is a TCP stream between two gateways of one network. The stream
+A link is a TCP stream between two gateways of one network; its frames
+and bounds are document T ([BEEF over IP](../brc-tbd-beef-over-ip.md)), sections 2 and 3. The stream
 is trusted for nothing. Everything is checked from the carrier, its sheet
 and block headers, so an attacker who takes over the stream can drop
 frames and learn nothing more.
