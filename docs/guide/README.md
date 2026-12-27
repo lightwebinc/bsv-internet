@@ -88,16 +88,30 @@ carry the book's color code, the same in every figure:
 | Kind | Color | Means |
 |---|---|---|
 | `fixed` | gray | a fixed value or reserved |
-| `route` | blue, dark | read by the network to forward or order |
+| `route` | blue, dark | read by the network to forward or order, including message type and flag bytes that select a layout |
 | `id` | blue | names an object or a party |
 | `len` | violet | a length or a count |
-| `proof` | amber | a signature, a proof, a stamp: provenance |
+| `check` | red, dull | an integrity check such as a CRC: catches damage, proves nothing about who sent it |
+| `proof` | amber | a signature, a stamp, a Merkle path, proof of work: provenance |
 | `sealed` | green | encrypted: privacy |
 | `data` | dashed gray | payload |
 
 Amber and green mean the same thing in topology figures: an amber line or
 box is something a station can prove; a green one is something a station
 in the middle cannot read.
+
+Other keys of a figure source: `"unit": "bits"` for a flag byte (the
+ruler counts down from the most significant bit), `"per"` (units per
+row), `"base"` (first offset), and `"short"` on a field for a cell
+narrower than three bytes. Rows after a variable-length field are labeled
+`+n`.
+
+**Worked-example bytes are built, never typed.** Each chapter lane keeps a
+small generator under `tools/examples-chNN-MM/` that builds every hex dump
+with a public encoder or from the specification's layout, and decodes it
+back. Examples share one cast: sender `2001:db8:0:1::10`, receiver site
+`2001:db8:0:2::/64`, 4 shard bits. Port numbers belong to chapter 15 and
+appendix B; other chapters name the service, not the port.
 
 **Topology and flow figures** are written by hand as SVG, 960 wide, in the
 style of the repository's other figures:
