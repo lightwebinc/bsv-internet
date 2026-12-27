@@ -29,6 +29,12 @@ like a LAN and is not one. Instances do not share a wire. The provider
 forwards each packet by looking up its destination address in a table
 it controls.
 
+Every statement in this chapter about how cloud networks, filters, load
+balancers and cluster network plugins behave is a general pattern. None
+was tested on a provider for this guide. Treat each as a thing to check
+against your provider's own documentation, and against a packet capture,
+before a design depends on it.
+
 | Property of the virtual network | Effect on this system |
 |---|---|
 | Forwards unicast between known addresses | gateways, edges, repair exchanges, tunnels and delivery streams all work unchanged |

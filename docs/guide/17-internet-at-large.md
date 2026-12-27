@@ -66,7 +66,7 @@ It is true, and the reasons matter, because they say what to avoid.
 
 | Period | What was tried | What went wrong |
 |---|---|---|
-| Early 1990s | The **MBone**: an experimental multicast network laid over the Internet with tunnels between research sites | flood-and-prune routing did not scale; it stayed a research network |
+| Early 1990s | The **MBone**: an experimental multicast network laid over the Internet with tunnels between research sites | it stayed a research network. The reason usually given is that its flood-and-prune routing and hand-built tunnels suited a few hundred sites, not a provider's production network |
 | Late 1990s | **Any-source multicast** between providers: PIM sparse mode with a rendezvous point in each domain, joined by a source discovery protocol (MSDP) and BGP extensions | any host could send to any group, so state and traffic could be forced on others; source discovery flooded; faults crossed domains and were hard to find; nobody could bill for it |
 | 2000s | **Source-specific multicast** (SSM, RFC 4607): a receiver joins one named source and group, (S,G) | technically sound, and it removed the rendezvous point and source discovery. By then providers had stopped offering multicast to customers |
 | 2010s | **Automatic Multicast Tunneling** (AMT, RFC 7450): a receiver on a unicast-only network reaches a relay at the edge of a multicast network | works; little deployed |
@@ -127,7 +127,7 @@ addresses.
 |---|---|---|---|
 | **GRE** | RFC 2784, RFC 7676 for IPv6 | an outer IP header and 4 bytes (4 more each for a key or a sequence number) | a plain link. No secrecy, no proof of the far end beyond its address |
 | **IPsec ESP**, tunnel mode | RFC 4303 | an outer IP header, 8 bytes of ESP header, an initialization value, padding and an integrity value | secrecy and integrity between the two routers. Multicast inside needs a routed (interface-style) tunnel, or GRE inside ESP |
-| **WireGuard** | its own published protocol | an outer IP header, UDP, 16 bytes of header and a 16-byte tag | secrecy and integrity between two keys; UDP outside, so it passes most middleboxes. Its allowed-address list must admit the group range and the sources |
+| **WireGuard** | its own published protocol | an outer IP header, UDP, 16 bytes of data message header (type, receiver index, counter) and a 16-byte tag | secrecy and integrity between two keys; UDP outside, so it passes most middleboxes. Its allowed-address list must admit the group range and the sources |
 
 ### What a tunnel leaves of the path
 
@@ -161,7 +161,7 @@ WireGuard         IPv4    1440           1300           1288
 ```
 
 The ESP row assumes an 8-byte initialization value and a 16-byte
-integrity value, and gives the largest inner packet that needs no extra
+integrity value, as AES-GCM uses (RFC 4106), and gives the largest inner packet that needs no extra
 padding. Other ciphers change it by a few bytes; run the numbers for the
 one in use.
 
