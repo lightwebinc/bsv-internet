@@ -353,13 +353,14 @@ failure. The cheapest come first and the signature last. Its answer is
 | 9 | `cumulative_sat` is above the leg's settled base | `output0_not_positive` |
 | 10 | output 0 is at most the deposit less `settle_fee_sat` | `above_deposit` |
 | 11 | `payer_sig` is strict DER with low S | `sig_encoding` |
-| 12 | `usage_summary_hash` is the hash of a reconciled summary the payee holds for that seq, or of the empty opening summary | `summary_mismatch` |
-| 13 | `cumulative_sat` is at least the floor of that summary; a close is over the payee's latest reconciled summary | `below_floor`, `close_not_final` |
+| 12 | `usage_summary_hash` is the hash of a reconciled summary the payee holds for that seq, or of the empty opening summary; a close is over the payee's latest reconciled summary | `summary_mismatch`, `close_not_final` |
+| 13 | `cumulative_sat` is at least the floor of that summary; a close also covers the late returns | `below_floor`, `close_not_final` |
 | 14 | `cumulative_sat` is at most the floor plus `prepay_cap_sat` (plus late returns, section 4.5) | `above_prepay_cap` |
-| 15 | the signature is the payer's fund key's, over the commitment transaction the payee rebuilds | `bad_signature` |
+| 15 | the payee can derive its key for this seq, and the signature is the payer's fund key's over the commitment transaction the payee rebuilds | `settlement_key_unavailable`, `bad_signature` |
 
-A refusal at step 3, 5 (`leg_frozen`), 6 or 13 (`close_not_final`) is a
-matter of timing and MUST NOT be counted against the channel. Any other
+A refusal as `channel_closed`, `ban_budget_exhausted`, `leg_frozen`,
+`leg_refund_window`, `close_not_final` or `settlement_key_unavailable` is
+a matter of state or timing and MUST NOT be counted against the channel. Any other
 is counted against the channel only when the envelope verified under the
 payer's identity, and otherwise against the connection.
 
