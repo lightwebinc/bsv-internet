@@ -5,8 +5,7 @@
 One definition for each term the guide uses, with the chapter or section
 that defines it. Where a chapter and a specification differ, the
 specification's meaning is given. A word with two meanings has two
-entries, told apart in parentheses. The terms of Part V (chapters 21 to
-23) are not here yet; they join this list when that part is merged.
+entries, told apart in parentheses.
 
 
 ## A
@@ -25,13 +24,14 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Anchor transaction frame** | a frame (`0x06`) for the first transaction of a chain that others build on; sent to every receiver on the block group and never fragmented | 5 |
 | **ANNOUNCE** | message `0x50`; records that add, refresh or withdraw topics | 7.4 |
 | **Announcer** | a program that wants topics and sends interest upward | 7.2 |
-| **Anycast** | one unicast address announced from several places; routing delivers each packet to the nearest | 17 |
 | **Any-source join, `(*,G)`** | a join that asks for a group from whoever sends to it | 14 |
 | **Any-source multicast** | multicast in which a receiver joins a group and takes traffic from every sender to it. Not used between domains | 17 |
+| **Anycast** | one unicast address announced from several places; routing delivers each packet to the nearest | 17 |
 | **Assertion file** | a file of prefix and AS number pairs in the format of RFC 8416, built from grants, that a validator cache serves to a site's routers | 20 |
 | **Associated data** | the fields fed to the cipher beside a sealed body, so the body opens only in the record it was sealed for: magic, publisher, network, payload type, suite, key reference | 10.6 |
 | **Atomic BEEF** | a BEEF object that names one transaction as its subject | 8 |
 | **Attachment (hand-off)** | the device or 802.1Q sub-interface where a gateway meets one virtual network's plain IPv6 | 16 |
+| **Attack surface** | every place where someone outside a party's control can send it something or observe it | 22 |
 | **Authority** | why a gateway may publish a route: kind 1 its grant, kind 4 a peering | 12.5 |
 | **Autonomous system (AS)** | a network under one operator with its own routing policy | 17 |
 
@@ -53,6 +53,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Border gateway** | a gateway that is a hop between networks in a role the owner granted: between two peered networks, or to the Internet | 10.11, 12.8, 12.10 |
 | **Border grant** | a grant with the border role, given to one gateway by each of two peered networks | 20 |
 | **Border policy** | what a network accepts and announces at its edges, for unicast routes, multicast and gateways | 18 |
+| **Bounded** | of an attack: it works only up to a limit the defender sets, or one that costs the attacker coin | 22 |
 | **Bundle** | one datagram (`0x08`, 66-byte header) that packs many small transactions of one shard group; unpacked at the edge and never fragmented | 5 |
 
 ## C
@@ -61,6 +62,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 |---|---|---|
 | **Canonical JSON** | the one byte form of a document that is hashed or signed: sorted keys, no whitespace, integers only | 11.3 |
 | **Canonical signature** | one push of a strict DER signature with a low S and the byte `0x41`, nothing after it | 8 |
+| **Capture** | a recording of packets taken from an interface | 23 |
 | **Carrier** | a small transaction that spends one stamp, is never mined by default, and holds one signed record; a gateway's carrier holds a batch record | 1, 8, 10.3 |
 | **Catch-up** | how an overlay host fills what it missed, from a peer host over HTTP, never from the plane | 16 |
 | **Certificate** | what a registrant hands a checker to prove one certified address | 9 |
@@ -89,6 +91,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 |---|---|---|
 | **DaemonSet** | a Kubernetes workload that runs one pod on every selected node | 19 |
 | **Data topic** | the network's own topic; its TopicID names the network | 12.1 |
+| **Decision tree** | a figure that leads from a symptom through yes or no questions to one resource | 23 |
 | **Declared space** | the address space the network record declares; the line between inside and outside | 12.3, 12.10, 20 |
 | **Default route record** | a route record holding `::/0`, which only a marked Internet border may publish | 12.10 |
 | **DeliverCount** | how many of a record's leading topics an edge may match on | 6.2, 6.3 |
@@ -118,6 +121,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Egress queue** | where a switch holds a frame copy waiting to leave a port | 13 |
 | **Election** | a subscriber's standing choice of topics and encodings | 6.5 |
 | **ERROR** | no verdict: a source the check needs did not answer; never a refusal, never a pass | 8 |
+| **Errors** | the third check of the method: a resource reported a fault | 23 |
 | **ESP** | the IPsec Encapsulating Security Payload (RFC 4303); in tunnel mode, an encrypted tunnel | 17 |
 | **Evidence (host)** | a host carrier passed upward to show that a host with coin committed wants a topic | 8 |
 | **Evidence kind** | what a grant rests on: 1 the owner's word, 2 a binding and its RSC, 3 origin validation | 12.4 |
@@ -137,7 +141,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Floor (channel)** | the rated amount of a usage summary | 11.5 |
 | **Floor (postage)** | the least face value a door takes | 8 |
 | **Flow** | every frame from one sender, to one group, in one subtree; named by a HashKey and numbered by SeqNum | 4 |
-| **Forward secrecy** | a key or disk taken later opens nothing sent earlier, because one-time private keys are held in memory only and destroyed on a schedule | 10.7 |
+| **Forward secrecy** | a key or disk taken later opens nothing sent earlier, because one-time private keys are held in memory only and destroyed on a schedule | 10.7, 21, 22 |
 | **Fragment** | a frame (`0x03`, 104-byte header) holding one piece of a payload too large for one packet | 4 |
 | **Frame** | a fixed header and a payload, sent as one UDP datagram to an IPv6 multicast group | 4 |
 | **Frame version** | byte 6 of every frame; it selects the layout of everything after it | 4 |
@@ -167,6 +171,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Header daemon** | the local program that checks block headers from several sources and serves block roots on loopback | 16 |
 | **Header lane** | a stream of bare 80-byte block headers from an edge to a host | 16 |
 | **Header source** | anything that proposes block headers to a station; it is checked, never trusted. A station's own checked view of the chain's headers, by height, is what every proof is tested against | 2, 8, 9, 16 |
+| **Header tip** | the newest block header a station holds. Its age says whether the header sources are alive | 23 |
 | **Headroom** | what a commitment pays above its floor, at most the contract's cap | 11.5 |
 | **Held** | a receiver keeps soft state for a topic for one sender | 7.7 |
 | **Hop carrier** | payload type 5: one frame of an end-to-end link, behind a 110-byte header, crossing a transit station | 10.12 |
@@ -181,16 +186,18 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 |---|---|---|
 | **Identity (identity key)** | a party's long-lived public key, 33 bytes compressed | 8, 9 |
 | **Import list** | prefixes of the peer that a network accepts | 12.8, 20 |
+| **In the clear** | readable by anyone on the path | 21 |
 | **Index** | bytes 14 and 15 of a group address: plane and shard | 3 |
-| **Inner, outer** | the packet's own addresses; the addresses gateways reach each other at | 10.2 |
 | **Inner packet** | the packet a tunnel carries, as the island's routers see it | 17 |
 | **Inner size limit** | the largest inner packet a network carries, 1280 by default, set in the network record | 10.13, 12.3 |
+| **Inner, outer** | the packet's own addresses; the addresses gateways reach each other at | 10.2 |
 | **Inside segment** | an interface or overlay a tenant makes in a cloud so that group traffic and MLD reports can pass | 19 |
 | **Interest** | a TopicID with a lifetime, held as soft state by the next hop up | 7.1 |
 | **Interest key** | the key a sender signs with in signed mode | 7.10 |
 | **Interest stamp** | a stamp made out to one door that buys one topic there for one period | 8 |
 | **Internet border** | a gateway the owner marks to carry traffic between members and addresses outside the network | 12.10 |
 | **Internet mark** | the field of a grant (key 11) by which the owner makes a member's gateway an Internet border | 3, 12.4, 12.10, 20 |
+| **Inventory** | the written list of every resource on a path, filled in for utilization, saturation and errors | 23 |
 | **Island** | a set of routers under one operator that forward this system's groups natively | 17 |
 
 ## K
@@ -206,6 +213,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | Term | Meaning | Defined in |
 |---|---|---|
 | **Label** | a topic name in a record beyond the deliverable ones; seen by receivers, never matched | 6.3 |
+| **Lag (revocation)** | the time between an owner withdrawing a grant and every station acting on it | 22 |
 | **Landing pattern** | one listener per node takes the trees and hands frames to ordinary pods by unicast | 19 |
 | **Lane** | one TCP stream carrying one class of object in one grammar | 3 |
 | **Lapse** | the end of an interest that was not refreshed within its lifetime | 7.5 |
@@ -216,6 +224,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Lifetime** | the seconds for which a receiver holds a topic without a refresh | 7.5 |
 | **Link** | a TCP stream of frames between two gateways of one network, sealed to one-time keys; the stream itself is trusted for nothing | 2, 10.8 |
 | **Link frame** | a 4-byte length, a kind byte and an object: a sheet, a carrier, a request for a sheet, or a certificate | 10.8 |
+| **Linkable** | two things an observer can tell came from the same party, such as batches on stamps of one sheet | 21 |
 | **Listener** | a host that joins groups, checks sequence numbers and asks for what is missing | 2 |
 | **Load balancer (layer 4)** | a service that spreads flows over several servers by addresses and ports | 19 |
 | **Locator** | the underlay address, port, priority, weight and transport at which a gateway accepts links, carried in its route record | 3, 10.2, 12.5, 16 |
@@ -262,13 +271,15 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Object** | one unit the system moves whole | 2 |
 | **Object lane** | a stream of delivery records from an edge to a host | 16 |
 | **Object plane** | the plane, domain `0x1`, that carries BEEF objects sorted by topic | 6.1 |
+| **Observer** | a party that sees traffic or records: a station on the path, a host, a member, the chain's readers | 21 |
+| **Open** | of a threat: nothing built prevents it, or the specification lists the question as open | 22 |
 | **Open stamp** | a stamp derived with counterparty anyone, which every station can check | 8 |
 | **Outer header** | the unicast header a tunnel puts in front of the inner packet | 17 |
-| **Overlay bridge** | the program that connects an overlay host to the plane: lanes in, publishing and interest out | 16 |
 | **Overlay (encapsulation)** | a network built by wrapping packets in other packets between tunnel ends | 19 |
+| **Overlay (this system)** | what stations build on the underlay: topics, virtual networks, links | 2 |
+| **Overlay bridge** | the program that connects an overlay host to the plane: lanes in, publishing and interest out | 16 |
 | **Overlay engine** | the program that verifies, stores and answers for application topics | 16 |
 | **Overlay host** | a machine that runs the overlay engine, usually with a bridge and a header daemon: it stores records and answers lookup questions, and can withhold but never forge | 12.7, 16 |
-| **Overlay (this system)** | what stations build on the underlay: topics, virtual networks, links | 2 |
 | **Owner (network)** | the identity the data topic's ownership proof names | 12.1 |
 | **Ownership proof** | a stamp proof showing that a provable topic belongs to a key | 8 |
 
@@ -277,6 +288,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | Term | Meaning | Defined in |
 |---|---|---|
 | **Packets body** | payload type 1: a CBOR array of packets followed by zero padding | 10.5 |
+| **Page** | an alarm that wakes a person, sent only when someone must act now and can | 23 |
 | **Payer, payee** | the party that funds and commits; the party that serves and settles | 11.1 |
 | **Payload type** | key 5 of the batch record: what the body is | 10.4 |
 | **Peering** | two networks exchanging traffic for each other's customers only | 17 |
@@ -295,12 +307,14 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Probe** | a sealed batch of payload type 4 that keeps a quiet link alive, or its answer | 10.8 |
 | **Profile** | what makes a stamp an application's: derivations, tag, payload layout | 8 |
 | **PROOF** | the BRC-223 wire version 1 message that carries one piece of a proof object | 8 |
+| **Provable** | checkable by anyone from block headers alone, with no server asked | 21 |
 | **Provable topic** | a topic named `tm_pt_<txid>_<n>` from a mined sheet, whose owner anyone can prove | 3 |
 | **Proven link** | a link on which the peer has answered an offer made on this stream; only then does it carry traffic | 10.8 |
 | **Provenance** | the sender's key, the source address and the network are provable | 1 |
 | **Provider** | a bstore station that keeps blobs, advertises them on chain and serves them over HTTPS | 16 |
 | **Proxied (NACK flag)** | marks a request a cache sends upstream on behalf of receivers below it | 6.7 |
 | **Proxy** | the ingress that numbers each frame and sends it to its group | 2 |
+| **Pseudonym** | a key that answers for an action without naming a person | 21 |
 | **Publish point** | where a relay accepts objects to send upward to the plane | 16 |
 
 ## R
@@ -315,6 +329,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Record of stamps used** | a checker's durable list of the stamps it has taken, so that one stamp is not taken twice: a door's, or a gateway's, one per network | 2, 8, 10.10 |
 | **Records topic** | the topic that carries a bucket's entries, `tm_bstore_<bucket>` | 16 |
 | **Refund (channel)** | the timelocked, counter-signed transaction that returns a deposit to the payer | 11.2 |
+| **Refused** | of an attack: a check fails, and the traffic is dropped and counted | 22 |
 | **Region** | a group of cloud zones close together | 19 |
 | **Regional provider** | a network that peers where it can and buys transit for the rest | 18 |
 | **Registration** | one mined output that commits a key to a /64 and a set of modifiers | 9 |
@@ -322,11 +337,14 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Relay** | a hop that holds the union of interest below it and announces it upward | 7.2, 7.9 |
 | **Renderer** | the bdns command that reads proven records and writes zone files for a stock name server | 16 |
 | **Rendezvous point** | the meeting router any-source multicast needs; not used with source-specific joins | 14 |
-| **Replay** | a sender says its whole wanted set again, then closes with a DIGEST | 7.5 |
+| **Replay (attack)** | showing something valid a second time | 22 |
+| **Replay (interest)** | a sender says its whole wanted set again, then closes with a DIGEST | 7.5 |
 | **Result** | the outcome of a whole message, in an ACK | 7.7 |
 | **RESYNC** | message `0x53`; a poke that asks a sender to send a DIGEST now | 7.4 |
 | **Retry endpoint** | a station that joins the groups like any receiver, keeps recent frames and answers NACKs (`retry-endpoint`); "the cache" for short | 2, 6.7, 14 |
 | **Reverse path rule** | a router accepts a source's frames only on the interface its unicast route to that source uses | 14 |
+| **Rogue source** | a host that sends to a group it has no business sending to | 22 |
+| **Rollback** | showing an older file or record in place of a newer one | 22 |
 | **Route origin validation** | checking that an AS is allowed to originate a prefix (RFC 6811) | 18 |
 | **Route record** | a gateway's signed statement of the prefixes that live behind it and its locators | 2, 3, 12.5 |
 | **RPKI Signed Checklist (RSC)** | a signed list of file digests from the holder of registry resources (RFC 9323) | 20 |
@@ -336,11 +354,13 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| **Saturation** | work waiting or dropped for lack of room | 13 |
-| **Scope boundary** | a router interface setting that keeps groups of a scope from crossing it | 14, 18 |
+| **`shard_bits`** | how many top bits of the shard key pick the group | 3 |
+| **Saturation** | work waiting or dropped for lack of room | 13, 23 |
 | **Scope (overlay)** | a set of keys bounded by signatures: a link, a site, a network, a topic | 3 |
 | **Scope (underlay)** | how far a multicast group reaches: link, site, organization, global | 3 |
+| **Scope boundary** | a router interface setting that keeps groups of a scope from crossing it | 14, 18 |
 | **ScopeGen** | a check value over the delivered scope; changes when the scope does | 7.8 |
+| **Sealed** | readable only by the holders of a key | 21 |
 | **Sealing suite** | key 6 of the batch record: 0 not sealed, 1 one-time keys, 2 a period key | 10.6 |
 | **sec** | three bits of a certified address stating how much work its block carried | 3, 9 |
 | **Second interface** | an extra pod interface attached directly to a node's network, beside the pod network | 19 |
@@ -353,12 +373,13 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Settlement-free peering** | peering in which neither side pays the other | 18 |
 | **Shard** | one multicast group of a plane | 2, 3 |
 | **Shard manifest** | a control message (`0x40`) by which the network states its groups, sources and shard bits, and announces a change before it happens | 5 |
-| **`shard_bits`** | how many top bits of the shard key pick the group | 3 |
 | **Shared (anycast) address** | one unicast address held by several proxies, for the submit side only | 14 |
 | **Shared submit address** | the anycast address senders use to reach the nearest ingress proxy | 17 |
 | **Sheet** | a mined transaction whose outputs include stamps | 1, 8 |
 | **Sheet object** | a sheet alone with its own Merkle path, handed to a door once | 8 |
+| **Signal** | one of the few counters per plane that say whether it works or is failing | 23 |
 | **Signed mode** | wire version 1, in which every ANNOUNCE and DIGEST carries a signature | 7.10 |
+| **Silence** | a group on which no frame arrives. No gap is counted, so it needs its own alarm | 23 |
 | **Site** | gateways whose grants name the same site value | 12.6 |
 | **Soft state** | state that ends by itself unless refreshed | 7.1 |
 | **Source and destination check** | a cloud setting that drops packets an instance forwards for other addresses | 19 |
@@ -366,6 +387,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Source list** | the source addresses a receiver joins a group for | 14 |
 | **Source-specific join, `(S,G)`** | a join that asks for a group from one named source | 3, 14 |
 | **Source-specific range** | the group range a router treats as source-specific; here `FF0X::B` must be added to it | 14, 15 |
+| **Spoofing** | sending with a source address that is not one's own | 22 |
 | **SPV** | checking that a transaction was mined from headers and a Merkle path | 1 |
 | **Stamp** | one output of a sheet, locked to a key its minter derives | 1, 8 |
 | **Stamp proof** | the carrier, its sheet and the sheet's Merkle path, as one Atomic BEEF | 8 |
@@ -386,9 +408,11 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 
 | Term | Meaning | Defined in |
 |---|---|---|
+| **Take-back** | a minter spending its own stamp after a door accepted it | 22 |
 | **Terminus** | the delivery edge at which interest ends | 7.2 |
 | **Terms** | a door's 59-byte statement of what it accepts and asks | 8 |
 | **THROTTLED** | the 16-byte answer `0x13` that asks the listener to wait and ask the same endpoint again | 6.7 |
+| **Ticket** | an alarm read in working hours | 23 |
 | **Tier (Internet)** | a network's place in the Internet's business relationships: who it pays for transit, and who pays it | 18 |
 | **Tier (repair)** | a retry endpoint's rank; a listener tries the lowest number first | 6.7, 14 |
 | **Token (commitment)** | the 142-byte lock of output 0 of a settlement, which pays the recipient and carries the payload | 11.7 |
@@ -397,6 +421,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Topic interest** | the messages by which a consumer tells its edge which topics it wants | 2 |
 | **Topic on demand (ask)** | a topic a host starts to carry because a local application asked, for a lifetime | 16 |
 | **TopicID** | SHA-256 of a topic's name, 32 bytes; the object plane's shard key | 3, 6.1 |
+| **Traffic analysis** | learning from the sizes and timing of traffic one cannot read | 21, 22 |
 | **Transaction frame** | the frame (`0x02`, 92-byte header) that carries one transaction to its shard group | 4 |
 | **Transit** | one network carrying another's traffic to and from the whole Internet, for pay | 17 |
 | **Transit record** | a station's signed record of where it is, whom it carries for and on what terms | 12.5 |
@@ -415,7 +440,8 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Upstream** | the next hop toward the terminus | 7.2 |
 | **Usage root** | the hash that joins the trees of a period's leaves, one tree per metered direction | 11.6 |
 | **Usage summary** | the reconciled totals and tree roots of a period | 11.5 |
-| **Utilization** | how busy a resource is | 13 |
+| **USE method** | for every resource on a path, check utilization, saturation and errors; saturation and errors first | 23 |
+| **Utilization** | how busy a resource is | 13, 23 |
 
 ## V
 
@@ -424,7 +450,7 @@ entries, told apart in parentheses. The terms of Part V (chapters 21 to
 | **Validator cache** | a stock server that hands a virtual network's grants to routers as origin assertions (RFC 8210) | 16 |
 | **Verification ladder** | the bottom-up order of checks: link, host join, switch, router tree, frames, daemon | 15 |
 | **Via locator** | a locator of a route record that names a transit station the gateway is reached through | 12.5, 20 |
-| **View of spends** | a source that says whether an output has been spent | 8, 9 |
+| **View of spends** | a source that says whether an output has been spent | 8, 9, 21, 22 |
 | **Virtual network** | a set of gateways carrying packets for one owner, named by a topic whose owner is proven on chain and defined by signed records | 2, 12.1 |
 | **Virtual private cloud** | a tenant's software-built network inside a cloud provider | 19 |
 | **VXLAN** | Virtual Extensible LAN (RFC 7348): an overlay that wraps Ethernet frames in UDP | 19 |
