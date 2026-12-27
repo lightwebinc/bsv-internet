@@ -72,7 +72,7 @@
   <polyline class="plane" points="620,182 718,182" marker-end="url(#b)" marker-start="url(#b)"/>
   <rect class="proof" x="420" y="234" width="200" height="64" rx="10"/>
   <text class="h" x="434" y="258">Overlay hosts</text>
-  <text class="s" x="434" y="277">records: ls_bvpc, two or more</text>
+  <text class="s" x="434" y="277">records: ls_bvpc, each host named</text>
   <polyline class="pline" points="300,262 418,262" marker-end="url(#p)"/>
   <text class="plk" x="310" y="254" text-anchor="start">HTTP lookup</text>
   <rect class="box" x="720" y="66" width="216" height="64" rx="10"/>
