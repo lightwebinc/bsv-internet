@@ -10,6 +10,13 @@ The source file is JSON:
 
 size is in bytes; "size": 0 marks a variable-length field, drawn as a
 ragged block on a row of its own, with "span" naming its length.
+Optional top-level keys: "unit": "bits" draws a bit-level figure (sizes
+are then in bits, for a flags byte); "per" sets the units per row
+(default 16, or 8 for bits); "base" is the offset of the first field
+(default 0), for a figure that shows the tail of a longer header.
+A row that follows a variable-length field has no fixed offset; its label
+is "+n", the count of fixed bytes since the first variable field. In a
+bit-level figure the ruler counts down from the most significant bit.
 kind is one of: fixed, route, id, len, proof, sealed, data.
 Offsets are computed, never typed, so a figure cannot disagree with its
 own sizes. "total" (optional) is checked against the sum of fixed sizes.
@@ -17,7 +24,7 @@ own sizes. "total" (optional) is checked against the sum of fixed sizes.
 import json, sys
 from xml.sax.saxutils import escape
 
-W, GUT, BYTE, ROWH, PER = 960, 64, 54, 46, 16
+W, GUT, ROWH = 960, 64, 46
 KIND = {
     "fixed":  ("#14171e", "#4a5366", "fixed value or reserved"),
     "route":  ("#0b1426", "#5b93f5", "read to forward"),
@@ -31,16 +38,24 @@ KIND = {
 def main(path):
     src = json.load(open(path))
     fields = src["fields"]
+    bits = src.get("unit", "bytes") == "bits"
+    PER = src.get("per", 8 if bits else 16)
+    if 864 % PER: sys.exit(f"{path}: per must divide 864")
+    BYTE = 864 // PER
+    U = "b" if bits else "B"
     fixed = sum(f["size"] for f in fields)
     if "total" in src and src["total"] != fixed:
         sys.exit(f"{path}: sizes sum to {fixed}, total says {src['total']}")
-    out, y, off, col, used = [], 78, 0, 0, []
+    out, y, off, col, used = [], 78, src.get("base", 0), 0, []
     def kind(f):
         k = f.get("kind", "fixed")
         if k not in KIND: sys.exit(f"{path}: unknown kind {k}")
         if k not in used: used.append(k)
         return k
+    var_at = [None]
     def rowlabel(yy, o):
+        if bits: return
+        if var_at[0] is not None: o = f"+{o - var_at[0]}"
         out.append(f'<text class="off" x="{GUT-10}" y="{yy+ROWH/2+4}" text-anchor="end">{o}</text>')
     for f in fields:
         k = kind(f); fill, stroke, _ = KIND[k]
@@ -48,9 +63,10 @@ def main(path):
             if col: y += ROWH; col = 0
             x0, x1 = GUT, GUT + PER*BYTE
             d = (f'M{x0} {y} H{x1} V{y+ROWH-6} l-18 6 l-18 -6 ' +
-                 ' '.join('l-18 6 l-18 -6' for _ in range((PER*BYTE)//36 - 1)) + ' Z')
+                 ' '.join('l-18 6 l-18 -6' for _ in range(864//36 - 1)) + ' Z')
             out.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="1.5" stroke-dasharray="5 4"/>')
             rowlabel(y, off)
+            if var_at[0] is None: var_at[0] = off
             out.append(f'<text class="h" x="{x0+14}" y="{y+20}">{escape(f["name"])}</text>')
             out.append(f'<text class="s" x="{x0+14}" y="{y+36}">{escape(f.get("span","variable"))}'
                        + (f' · {escape(f["note"])}' if f.get("note") else '') + '</text>')
@@ -67,17 +83,17 @@ def main(path):
         c, yy, n = big
         cx = GUT + c*BYTE + n*BYTE/2
         name, note = f["name"], f.get("note", "")
-        size = f'{f["size"]} B'
-        if n >= 3:
+        size = f'{f["size"]} {U}'
+        if n*BYTE >= 150:
             out.append(f'<text class="h" x="{cx}" y="{yy+20}" text-anchor="middle">{escape(name)}</text>')
-            out.append(f'<text class="s" x="{cx}" y="{yy+36}" text-anchor="middle">{escape(size + (" · " + note if note and n >= 6 else ""))}</text>')
+            out.append(f'<text class="s" x="{cx}" y="{yy+36}" text-anchor="middle">{escape(size + (" · " + note if note and n*BYTE >= 320 else ""))}</text>')
         else:
             out.append(f'<text class="t" x="{cx}" y="{yy+20}" text-anchor="middle">{escape(f.get("short", name))}</text>')
             out.append(f'<text class="s" x="{cx}" y="{yy+36}" text-anchor="middle">{f["size"]}</text>')
         off += f["size"]
     if col: y += ROWH
     # ruler
-    ruler = [f'<text class="off" x="{GUT+i*BYTE+BYTE/2}" y="68" text-anchor="middle">{i}</text>' for i in range(PER)]
+    ruler = [f'<text class="off" x="{GUT+i*BYTE+BYTE/2}" y="68" text-anchor="middle">{PER-1-i if bits else i}</text>' for i in range(PER)]
     # legend
     ly, lx, leg = y + 30, GUT, []
     for k in used:
@@ -100,7 +116,7 @@ def main(path):
   </style>
   <rect width="{W}" height="{H}" fill="#000000"/>
   <text class="hd" x="{GUT}" y="34">{escape(head)}</text>
-  <text class="lab" x="{W-32}" y="34" text-anchor="end">one row = {PER} bytes · offsets in bytes · {fixed} B fixed</text>
+  <text class="lab" x="{W-32}" y="34" text-anchor="end">one row = {PER} {"bits" if bits else "bytes"} · offsets in {"bits" if bits else "bytes"} · {fixed} {U} fixed</text>
   {''.join(ruler)}
   {chr(10).join("  " + o for o in out)}
   {''.join(leg)}
