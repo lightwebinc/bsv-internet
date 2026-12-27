@@ -216,6 +216,12 @@ a `general` message. The payer dials and MUST accept only the contract's
 payee identity key; the listener MUST treat the dialer's key as a claim
 until its first general message verifies, and send nothing before.
 
+A plain mode carries the same envelopes bare, with no BRC-103 session, for
+tests and for two stations that already share a trusted path. Each side
+then keeps a window of the last 1,024 nonces per channel and sender and
+refuses one seen again. A contract that names sovereign identities MUST
+NOT run in plain mode.
+
 #### 3.6 Messages
 
 | Message | From | Body |
@@ -542,6 +548,11 @@ rate(summary) = segment_base.sat
                 ceil((units_cum[d] - segment_base.units[d]) x sat[d] / per[d])
 ```
 
+Each product is formed at 128 bits before the division, and a rating whose
+result does not fit in 2^64 - 1 is refused, not wrapped. `ceil` is the only
+rounding. A schedule MUST NOT price both a field in aggregate and one of
+its classes; a reader refuses such a contract.
+
 #### 4.4 Settlement, re-anchor and close
 
 Triggers, in order: refund safety, deposit, elapsed periods, amount,
@@ -629,7 +640,8 @@ on a `NET_SETTLEMENT` it holds:
 | 5 | output 0's lock is, byte for byte, the token of the payee's own derived key and of the payload the payee builds from its own net period document | `NET_REFUSED` |
 | 6 | output 0 pays at least `net_sat` | `NET_REFUSED` |
 
-What passes is acknowledged with `NET_ACK` naming that transaction.
+What passes is acknowledged with `NET_ACK` naming that transaction. A payer
+ignores an acknowledgement that names another transaction.
 Paying more than `net_sat` is a gift: both ledgers follow the document.
 
 The payee's gate throttles `settle_blocks` blocks after an unpaid period's
@@ -638,7 +650,14 @@ checks the billed use against its own meter within the tolerance.
 
 A station with many neighbors keeps one channel and gate per neighbor;
 the relation to the neighbor (`customer`, `provider`, `peer`, as in RFC
-9234) chooses the discipline.
+9234) chooses the discipline. A station refuses a contract that does not
+fit the relation:
+
+| Refused as | When |
+|---|---|
+| `not_a_neighbor` | the payer is not a configured neighbor |
+| `rate_not_for_relation` | the contract's terms are not those set for that relation |
+| `neighbor_has_open_net_channel` | the neighbor already holds an open `net-settle` channel with this station |
 
 ### 6. Gates
 
@@ -658,6 +677,23 @@ windows, then throttles a funded subject; staleness alone never drops. The
 gate's state is published as a canonical JSON feed (version 1) that a
 gateway or transit station reads: per channel, per payer and per subject,
 the most restrictive across payers.
+
+| Feed member | Holds |
+|---|---|
+| `v` | 1 |
+| `generated_at` | RFC 3339 time the feed was written |
+| `credit_window_ms` | the credit window |
+| `throttle` | the rate a throttled subject gets: `bytes_per_second`, `packets_per_second` |
+| `channels` | per channel: `state`, `since`, `gate`, `payer`, `schema`, `subjects`, and for `net-settle` `settle_blocks` (default 6), `interval_sec`, `stale_windows` |
+| `payers` | per payer: `state`, `since`, `gate`, `channels` |
+| `publishers` | `gateway-v1` subjects, keyed by the 33-byte key in hex: `state`, `since` |
+| `subjects` | subjects of other schemas: `state`, `since` |
+
+States are `funded`, `lapsed`, `delinquent` and `closed`; actions are
+`funded`, `throttled` and `dropped`. Within one payer a subject named by
+several open channels takes the most permissive; across payers, the most
+restrictive. A closed channel stays listed for one hour, then leaves. A
+reader treats a channel the feed does not list as not funded.
 
 A transit station of document E reads the feed for the one channel each
 neighbor pays it on, and asks it twice for every frame it carries: for the
@@ -684,6 +720,13 @@ The meter is outside the channel.
 ```text
 link = "gw-" + hex(first 16 bytes of SHA-256("ip gateway site link v1" || TopicID || sender key || receiver key))
 ```
+
+A gateway's tap is read as a JSON document `{v, epoch, cursor, records}`;
+each record is `{seq, period_start, period_end, leaves}`. A reader bounds
+the document at 8 MiB, 256 records and 2,048 leaves a record, checking the
+byte bound before it parses. Cumulatives run from the meter's `epoch`; a
+new epoch is a reset (the meter restarted), and a record carries a leaf
+for every key active in its epoch.
 
 ### 8. Assigned numbers
 
@@ -738,6 +781,7 @@ after would orphan settlements on chain.
 | A payee whose headers lag | **open**: block deadlines are counted on the payee's own headers, so a stalled header source makes nothing late and nothing paid |
 | A close notice that is lost | **open**: the final period is set after two credit windows without an answer; whether a close needs an acknowledged notice is not settled |
 | More keys than a summary carries | **open**: use on a key past 1,024 is not metered on that side and settles nothing |
+| Parser bounds | every document, summary, tap and feed is bounded in bytes and in entries before it is decoded |
 | Address reuse and linking | every output pays a fresh BRC-42 key; identity keys never appear on chain |
 | What the chain shows | a contract hash, a seq, two roots, amounts and one-time keys; no units, rates or flows |
 

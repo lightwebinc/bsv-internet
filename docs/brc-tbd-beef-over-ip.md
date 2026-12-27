@@ -100,7 +100,7 @@ Locators and liveness:
 
 | Point | Rule |
 |---|---|
-| Which locator | for each new stream, the lowest priority that has a locator not in a wait; one drawn at random in proportion to weight |
+| Which locator | for each new stream, the lowest priority that has a locator not in a wait; one drawn at random in proportion to weight. A locator of weight 0 is drawn only when every locator of that priority has weight 0, and then all are equally likely |
 | A sign of life | a checked carrier only the peer could have made for this station on this stream |
 | The probe | an end that has sent nothing for one interval sends its profile's probe (document E section 3.9), and the other end answers when it has sent nothing for an interval either. An answer is never answered |
 | The interval | each end states its own in its opening; both use the longer. Default 30 s, bounds 5 s to 1 h |
