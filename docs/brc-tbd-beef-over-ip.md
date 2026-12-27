@@ -1,0 +1,203 @@
+# BRC-TBD: BEEF over IP
+
+Lightweb Inc.
+
+> **Status:** draft, unpublished. Document T of the BEEF over IP set (see
+> [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No
+> BRC number is assigned. Nothing here is frozen: every identifier is
+> provisional until its first publish (section 7).
+
+## Abstract
+
+This BRC defines how a carrier, a signed transaction that spends one stamp
+of a mined sheet (document A), travels between two stations over a plain
+IP network, whatever the carrier holds. It specifies two ways: a unicast
+link, a stream of framed objects between two stations, and a topic on the
+multicast network, where the carrier rides a BEEF object (BRC-149) to
+every station that asked for it (BRC-223). On both, the network in
+between is trusted for nothing: a receiver checks each carrier from its
+sheet and block headers alone, takes each stamp once, and asks for a
+sheet it does not hold. What the carrier's record means, and how a body
+is sealed, is the business of the profile that uses this transport; IP
+over BEEF (document E) is the first.
+
+## Copyright
+
+This BRC is licensed under the Apache License 2.0.
+
+## Motivation
+
+A carrier proves who answers for it from block headers alone, so it can
+cross any network: no server, session or address in between has to be
+trusted. What remains is to say how its bytes cross, so that two stations
+built apart can talk:
+
+| Question a station asks | Answered by | Section |
+|---|---|---|
+| How are objects cut on a stream? | link frames | 2 |
+| Who opens a link, and when is it up? | the unicast link | 3 |
+| How does one carrier reach many stations? | the topic | 4 |
+| What if the same carrier comes twice, or on two paths? | the record of stamps used | 5 |
+
+The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as
+described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear
+in capitals, as shown here.
+
+## Specification
+
+### 1. Terms
+
+| Term | Meaning |
+|---|---|
+| Station | a party that sends and checks carriers: a gateway (document E), a transit station, or any other profile's |
+| Sheet, stamp, carrier | as document A: a mined transaction whose outputs are stamps; one of those outputs; the transaction that spends one stamp and holds one signed record |
+| Profile | a document that says what a carrier's record holds and how a station opens a link with it (document E for IP packets) |
+| Link | a stream between two stations, carrying framed objects |
+| Topic | a one-to-many carrier on the multicast network (BRC-148, BRC-149), joined under BRC-223 |
+| Locator | an address and port at which a station takes links |
+| Record of stamps used | a station's durable list of the stamps it has taken, one per network or profile scope |
+| Duplicate | the same carrier again on a stamp used here |
+| Double use | another carrier on a stamp used here |
+
+### 2. Link frames
+
+A link is a stream of frames: a 4-byte big-endian length that counts the
+kind byte and the object; then the kind byte; then the object. The length
+is 1 to 1 MiB plus 64 KiB plus 1. A receiver MUST end the stream on a
+length outside that.
+
+| Kind | Object |
+|---|---|
+| 1 | a sheet: Atomic BEEF (BRC-95) of the sheet alone, with its Merkle path |
+| 2 | a carrier: the raw transaction |
+| 3 | "send me this sheet": its 32-byte txid |
+| 4, 5 | assigned to document E (certificates of inner addresses, and "show me your certificates again"); a station whose profile does not use them skips them |
+| 0, 6 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
+
+### 3. The unicast link
+
+The stream is trusted for nothing. Everything is checked from the carrier,
+its sheet and headers.
+
+| Rule | Why |
+|---|---|
+| Of two stations, the one with the lower identity key opens the stream | no negotiation |
+| The end that opens sends its profile's opening first (document E: a key offer, its section 4.1). The end that answers MUST spend nothing until that opening has verified, and ends a stream that brings none within 10 s | connecting costs a stranger's target no stamp |
+| A new stream starts clean | no key state on disk |
+| A sheet is sent before the first carrier on it; a carrier whose sheet is not held waits at most 30 s, among at most 64, while the sheet is asked for (kind 3) at most once a second | a stream may lose its start |
+| At most 64 sheets are held at each end, oldest dropped first | bounded state |
+| A write the peer does not take within 5 s ends the stream | the link is down, and what used it moves elsewhere |
+| An end with no stamp left stops | going on would only cost the other end stamps |
+
+Bounds at the answering end for streams it does not know yet: 16 awaited
+at once, each for at most 10 s, 2 from one source (an IPv4 address or an
+IPv6 /64); 4 openings verified at once, 64 more in line for at most 2 s; a
+verified stream takes the link from a running one at most once in 5 s.
+After three streams in a row that brought no opening back, the wait
+between tries doubles, up to 5 minutes.
+
+Locators and liveness:
+
+| Point | Rule |
+|---|---|
+| Which locator | for each new stream, the lowest priority that has a locator not in a wait; one drawn at random in proportion to weight |
+| A sign of life | a checked carrier only the peer could have made for this station on this stream |
+| The probe | an end that has sent nothing for one interval sends its profile's probe (document E section 3.9), and the other end answers when it has sent nothing for an interval either. An answer is never answered |
+| The interval | each end states its own in its opening; both use the longer. Default 30 s, bounds 5 s to 1 h |
+| A peer that states no interval | is not probed and is never judged dead for its silence |
+| Dead | no sign of life for two intervals at the end that opened, three at the end that answers: the stream ends |
+| A dead locator | is left at once for another, and tried again after a wait that doubles, up to 5 minutes |
+
+### 4. The topic
+
+| Point | Rule |
+|---|---|
+| Object | a BEEF object (BRC-149) whose subject is the carrier. The first carrier a station sends on a sheet in a run, and each carrier whose stamp's output index is a multiple of 16, carries the sheet with its Merkle path; the others name the sheet by txid |
+| Name on the plane | a carry name of at most 64 bytes. It only brings the object to the station; what a carrier belongs to is what its signed record names, judged before the stamp |
+| Interest | a station announces the carry names it wants under BRC-223 |
+| Sheets held | at most 4096, oldest dropped first |
+| A carrier whose sheet is not held and did not come with it | refused (`sheet_miss`) |
+
+Who may send on a topic, who is heard and how a body is sealed there are
+the profile's (document E section 4.2).
+
+### 5. The same carrier twice
+
+| What arrived | Station does | Counter |
+|---|---|---|
+| The same carrier on a stamp used here | drops it, quietly | duplicates |
+| Another carrier on a stamp used here: the minter signed two | drops it | double use |
+| A stamp on a sheet too old or too young | drops it | stale |
+
+One verifier and one record of stamps used MUST serve every link and the
+topic of one scope (for document E, one network), so a carrier that
+arrives on both is delivered once. A duplicate is normal where there is
+more than one path. A double use is a minter misbehaving. A stamp is
+recorded when it is taken and reaches the disk at a short interval; after
+a crash a carrier from the last interval may be delivered once more, and a
+profile says whether that is allowed (IP allows it).
+
+### 6. Assigned numbers
+
+All provisional until first publish.
+
+| Kind | Value | Use |
+|---|---|---|
+| Link frame kinds | 1 sheet, 2 carrier, 3 "send me this sheet"; 4 and 5 document E | section 2 |
+| Largest frame | 1 MiB plus 64 KiB plus 1, counting the kind byte | section 2 |
+| Ports | none claimed: a locator carries its port | - |
+
+### 7. What is frozen, and the seams
+
+Nothing is frozen. Each format freezes at its first publish, with vectors
+from a second, independent generator.
+
+| Format | Reserved seam | Leaves room for |
+|---|---|---|
+| Link frame | the kind byte, unknown kinds skipped | new objects on a link without a new framing |
+| Every numbered field | ranges from the first version | an outside registry |
+
+### 8. Security considerations
+
+| Threat | Answer |
+|---|---|
+| A carrier nobody answers for | no stamp, no delivery; the signature is never skipped |
+| A carrier shown again | one use of a stamp per scope, kept on disk; the same carrier again is dropped quietly, another carrier on the same stamp is counted as a double use |
+| A stranger holding a listener | nothing is spent on a stream until its opening verifies; bounds on streams awaited and openings checked |
+| A stream that loses its start | a carrier waits for its sheet, bounded in time and number, and the sheet is asked for |
+| A network in between that drops or delays | not prevented: a station leaves a dead locator for another |
+| A stamp swept after use | not noticed: a station with headers has no view of spends. A profile's age limit bounds the exposure |
+
+Not offered by this transport: secrecy (a profile seals its bodies);
+hiding how much flows and when.
+
+### 9. Interoperability notes
+
+| Point | Rule |
+|---|---|
+| The headers | each station's own, from a local header service (see the block header service draft) |
+| Interest in a topic | announced to the multicast network under BRC-223 |
+
+### 10. Open questions
+
+| Question | Why open |
+|---|---|
+| Datagrams for the link | one carrier per datagram is the natural form; not built |
+
+## Implementations
+
+Go: bgateway, the first implementation of the link and the topic carrier
+for document E; it is not public yet. The stamp and carrier checks are
+[bcommon](https://github.com/lightwebinc/bcommon) (`postage`, `verify`).
+
+## Test Vectors
+
+The carriers and sheets this transport moves have the vectors of
+documents A and E ([vectors.md](vectors.md)); a link frame adds only its
+length and kind byte.
+
+## References
+
+- RFC 2119, RFC 8174
+- BRC-95, BRC-148, BRC-149, BRC-223
+- Documents A and E of this repository
