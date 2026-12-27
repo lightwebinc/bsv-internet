@@ -347,6 +347,19 @@ plant, and its security is ordinary work.
 | The clocks | offers must be fresh, periods and expiries are times |
 | The firewall around repair and metrics | repair is unsigned; counters describe your receivers (Section 15.7) |
 
+## Privacy and provenance notes
+
+- Most refusals in this chapter are provable to a third party: a batch
+  with a source outside its signer's grant, or two carriers on one
+  stamp, is evidence anyone can check against block headers. A drop or
+  a delay is not (22.19).
+- A refusal counter kept per peer key is a record of that peer's
+  behavior. Treat it as you treat a log.
+- Nothing here names a person. Every answer ends at a key (Section
+  21.2).
+- Chapter 21 says what each observer sees; 22.18 is the same matter
+  viewed as an attack.
+
 ## Summary
 
 | # | Attack | Outcome | Counter or code |
