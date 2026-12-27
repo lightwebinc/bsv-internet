@@ -479,6 +479,11 @@ shard-manifest \
   -announce-interval 30s
 ```
 
+Reading manifests is off by default in the proxy and the listener
+(`-manifest-consumer-enabled`). When it is on, a layout is taken up only
+once two different senders announce it (`-pilot-quorum`, default 2), so
+run two manifest senders if anything is to act on them.
+
 `tools/examples-ch13-15/site-commands.sh` starts these four command
 lines together on stand-in interfaces and checks that each stays up.
 
@@ -503,7 +508,7 @@ be changed by the flag named.
 | Port | Transport | What | Set by |
 |---|---|---|---|
 | 9001 | UDP, multicast | frames on every shard and service group; shard manifests on the beacon group | proxy `-egress-port`, listener `-listen-port`, retry endpoint `-listen-port` and `-egress-port`, manifest `-port` |
-| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | listener `-beacon-port` |
+| 9300 | UDP, multicast | retry endpoint beacons, on the beacon group | fixed in the retry endpoint; a listener's `-beacon-port` must match it |
 | 9300 | UDP, unicast | NACKs to a retry endpoint, and its answers | retry endpoint `-nack-port`; announced in each beacon |
 
 ### Submitting to a proxy
