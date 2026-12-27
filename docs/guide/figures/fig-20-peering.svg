@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Two networks peering through a border gateway</title>
+  <desc id="d">Network X and network Y each sign a peering record naming the other, with an import list, an export list and the border gateway. The border gateway holds a border grant in both networks. A packet from X to Y is checked against both records, then leaves in a new batch signed by the border on its own stamp in Y.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.3; stroke-dasharray: 6 5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="440" fill="#000000"/>
+  <text class="hd" x="24" y="34">Peering: two signed records and a border that signs again</text>
+  <rect class="zone" x="24" y="60" width="330" height="262" rx="12"/>
+  <text class="lab" x="36" y="78">Network X  fda9:f134:533e::/48</text>
+  <rect class="proof" x="44" y="92" width="290" height="112" rx="10"/>
+  <text class="h" x="58" y="116">Peering record, signed by X's owner</text>
+  <text class="mono" x="58" y="135" xml:space="preserve">peer    Y</text>
+  <text class="mono" x="58" y="152" xml:space="preserve">import  fdc3:b8ac:e39f:1::/64</text>
+  <text class="mono" x="58" y="169" xml:space="preserve">export  fda9:f134:533e:a::/64</text>
+  <text class="mono" x="58" y="186" xml:space="preserve">border  gateway P</text>
+  <rect class="seal" x="44" y="226" width="130" height="76" rx="10"/>
+  <text class="h" x="58" y="250">Gateway A</text>
+  <text class="s" x="58" y="269">site-a</text>
+  <rect class="zone" x="606" y="60" width="330" height="262" rx="12"/>
+  <text class="lab" x="618" y="78">Network Y  fdc3:b8ac:e39f::/48</text>
+  <rect class="proof" x="626" y="92" width="290" height="112" rx="10"/>
+  <text class="h" x="640" y="116">Peering record, signed by Y's owner</text>
+  <text class="mono" x="640" y="135" xml:space="preserve">peer    X</text>
+  <text class="mono" x="640" y="152" xml:space="preserve">import  fda9:f134:533e:a::/64</text>
+  <text class="mono" x="640" y="169" xml:space="preserve">export  fdc3:b8ac:e39f:1::/64</text>
+  <text class="mono" x="640" y="186" xml:space="preserve">border  gateway P</text>
+  <rect class="seal" x="786" y="226" width="130" height="76" rx="10"/>
+  <text class="h" x="800" y="250">Gateway of Y</text>
+  <text class="s" x="800" y="269">site 1</text>
+  <rect class="proof" x="390" y="212" width="180" height="104" rx="10"/>
+  <text class="h" x="404" y="236">Gateway P</text>
+  <text class="s" x="404" y="255">border grant in X</text>
+  <text class="s" x="404" y="272">border grant in Y</text>
+  <text class="s" x="404" y="289">one table per network</text>
+  <path class="gline" d="M174 264 L390 264" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M570 264 L786 264" marker-end="url(#g)" marker-start="url(#g)"/>
+  <text class="gl" x="282" y="256" text-anchor="middle">batch signed by A</text>
+  <text class="gl" x="678" y="256" text-anchor="middle">new batch signed by P</text>
+  <text class="lab" x="24" y="352">At the border, after the batch from A is checked and opened, each packet must pass:</text>
+  <text class="lab" x="24" y="372">destination inside what X imports · both records live and naming P · source inside A's grant and inside what Y imports from X ·</text>
+  <text class="lab" x="24" y="390">destination inside what Y exports to X · not a third network's prefix (peering is not transitive).</text>
+  <text class="lab" x="24" y="418">Amber: signed records anyone can check from headers. Green: sealed batches. Topic traffic never crosses a border.</text>
+</svg>

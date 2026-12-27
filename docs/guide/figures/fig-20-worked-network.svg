@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">The worked network: three sites, two providers, a peer and a border</title>
+  <desc id="d">Network X has three sites, each with a gateway holding a grant for one /64 of the network's derived prefix. Sites A and B have locators on two providers, site C on one. Gateway B carries the Internet mark and a default route. Gateway P is a border between network X and a peer network Y; it holds a border grant in both.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.3; stroke-dasharray: 6 5; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="520" fill="#000000"/>
+  <text class="hd" x="24" y="34">The worked network of this chapter</text>
+  <rect class="box" x="300" y="60" width="360" height="54" rx="10"/>
+  <text class="h" x="480.0" y="84" text-anchor="middle">Provider 1 (AS 64496)</text>
+  <text class="s" x="480.0" y="103" text-anchor="middle">unicast only</text>
+  <rect class="box" x="250" y="372" width="360" height="54" rx="10"/>
+  <text class="h" x="430.0" y="396" text-anchor="middle">Provider 2 (AS 64497)</text>
+  <text class="s" x="430.0" y="415" text-anchor="middle">unicast only</text>
+  <rect class="zone" x="24" y="150" width="290" height="190" rx="12"/>
+  <text class="lab" x="36" y="168">site-a  fda9:f134:533e:a::/64</text>
+  <rect class="zone" x="335" y="150" width="290" height="190" rx="12"/>
+  <text class="lab" x="347" y="168">site-b  fda9:f134:533e:b::/64</text>
+  <rect class="zone" x="646" y="150" width="290" height="190" rx="12"/>
+  <text class="lab" x="658" y="168">site-c  fda9:f134:533e:c::/64</text>
+  <rect class="seal" x="40" y="182" width="258" height="80" rx="10"/>
+  <text class="h" x="54" y="206">Gateway A</text>
+  <text class="mono" x="54" y="225" xml:space="preserve">[2001:db8:1001::a], priority 1</text>
+  <text class="mono" x="54" y="242" xml:space="preserve">[2001:db8:2001::a], priority 2</text>
+  <text class="lab" x="40" y="290">office: hosts on plain IPv6</text>
+  <text class="lab" x="40" y="308">AS 64512 toward the site router</text>
+  <rect class="seal" x="351" y="182" width="258" height="80" rx="10"/>
+  <text class="h" x="365" y="206">Gateway B</text>
+  <text class="mono" x="365" y="225" xml:space="preserve">[2001:db8:1002::b], priority 1</text>
+  <text class="mono" x="365" y="242" xml:space="preserve">[2001:db8:2002::b], priority 2</text>
+  <text class="pl" x="351" y="290">cloud 1. Internet mark:</text>
+  <text class="pl" x="351" y="308">also publishes ::/0</text>
+  <rect class="seal" x="662" y="182" width="258" height="80" rx="10"/>
+  <text class="h" x="676" y="206">Gateway C</text>
+  <text class="mono" x="676" y="225" xml:space="preserve">[2001:db8:2003::c]</text>
+  <text class="s" x="676" y="242">one provider</text>
+  <text class="lab" x="662" y="290">cloud 2</text>
+  <path class="line" d="M230 150 L360 114"/>
+  <path class="line" d="M480 150 L480 114"/>
+  <path class="line" d="M260 340 L330 372"/>
+  <path class="line" d="M430 340 L430 372"/>
+  <path class="line" d="M680 340 L600 372"/>
+  <path class="gline" d="M298 222 L351 222" marker-end="url(#g)" marker-start="url(#g)"/>
+  <path class="gline" d="M609 222 L662 222" marker-end="url(#g)" marker-start="url(#g)"/>
+  <text class="gl" x="324" y="246" text-anchor="middle">link</text>
+  <text class="gl" x="636" y="246" text-anchor="middle">link</text>
+  <rect class="proof" x="24" y="446" width="300" height="56" rx="10"/>
+  <text class="h" x="38" y="470">Gateway P, site "meet"</text>
+  <text class="s" x="38" y="489">border grant in X and in Y</text>
+  <rect class="box" x="380" y="446" width="250" height="56" rx="10"/>
+  <text class="h" x="394" y="470">Peer network Y</text>
+  <text class="mono" x="394" y="489" xml:space="preserve">fdc3:b8ac:e39f::/48</text>
+  <path class="pline" d="M324 474 L380 474" marker-end="url(#p)" marker-start="url(#p)"/>
+  <rect class="box" x="686" y="446" width="250" height="56" rx="10"/>
+  <text class="h" x="700" y="470">The Internet</text>
+  <text class="s" x="700" y="489">reached through gateway B</text>
+  <path class="pline" d="M622 340 L770 446" marker-end="url(#p)"/>
+  <path class="gline" d="M120 340 L120 446" marker-end="url(#g)" marker-start="url(#g)"/>
+  <text class="lab" x="130" y="400">X exports</text>
+  <text class="lab" x="130" y="416">site-a only</text>
+</svg>
