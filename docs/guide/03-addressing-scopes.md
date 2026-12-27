@@ -100,12 +100,15 @@ shard index = uint32(key[0:4]) >> (32 - shard_bits)
 index       = plane base + shard index        (plane base = plane << 12)
 ```
 
-`shard_bits` is a setting of the plane, never more than 12 (up to 4,096
-groups), so a shard index always fits in the low 12 bits under the
-plane's base. The daemons take 1 to 12 on the transaction plane and 0 to
-12 on the BEEF plane. With `shard_bits` 0 a plane is a single group.
-Raising it by one splits every group in two, and each object lands in a
-predictable half.
+`shard_bits` is a setting of the plane. The transaction plane is limited
+to 12 (up to 4,096 groups), so its index never leaves the low 12 bits. An
+object plane may be given up to 15 (up to 32,768 groups), and then takes
+more than one `0x1000` block (BRC-148, wide planes). With `shard_bits` 0 a
+plane is a single group. Raising it by one splits every group in two, and
+each object lands in a predictable half.
+
+The reference daemons accept a narrower range than the specification
+allows: 1 to 12 on the transaction plane and 0 to 12 on the BEEF plane.
 
 **Worked example: a topic.** A network's data topic is named
 `tm_example_network`.
