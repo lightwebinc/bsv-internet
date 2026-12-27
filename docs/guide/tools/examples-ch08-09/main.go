@@ -165,11 +165,11 @@ func postageExamples(dir string) {
 		fmt.Printf("step %2d  %-22s %s\n", c.Step, c.Code, c.Name)
 	}
 
-	fmt.Println("\n## 8.C  A host carrier (host-v1.json, case \"pass\")")
+	fmt.Println("\n## 8.C  A host carrier (host-v1.json, case \"pass with an end\")")
 	var h pvec
 	load(dir, "host-v1.json", &h)
 	for _, c := range h.Cases {
-		if c.Name != "pass" {
+		if c.Name != "pass with an end" {
 			continue
 		}
 		proof := unhex(c.ProofHex)
