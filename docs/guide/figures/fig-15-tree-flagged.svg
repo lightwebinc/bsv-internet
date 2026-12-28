@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 531" width="960" height="531" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Symptom: a period was flagged</title>
+  <desc id="d">A decision tree for a flagged period on a payment channel: a one-time gap, a steady difference, a meter that reads nothing, and a dispute after several flags in a row.</desc>
+  <defs><marker id="m-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker><marker id="m-plane" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker><marker id="m-pline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker><marker id="m-gline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker><marker id="m-rline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+  <style>
+    .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+    .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+    .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+    .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+    .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+    .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+    .h { font-size: 14px; font-weight: 650; fill: #eef1f7; }
+    .s { font-size: 12px; fill: #b4bccb; }
+    .lab { font-size: 12px; fill: #b4bccb; }
+    .mono { font-size: 12px; fill: #b4bccb; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .pl { font-size: 12px; fill: #e0a53a; }
+    .gl { font-size: 12px; fill: #3fbf7f; }
+    .rl { font-size: 12px; fill: #c26b6b; }
+    .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+    .plane { stroke: #5b93f5; stroke-width: 2.2; fill: none; }
+    .pline { stroke: #e0a53a; stroke-width: 1.8; fill: none; }
+    .gline { stroke: #3fbf7f; stroke-width: 1.8; fill: none; }
+    .rline { stroke: #c26b6b; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+    .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 4 5; }
+  </style></defs>
+  <rect width="960" height="531" fill="#000000"/>
+  <text class="hd" x="32" y="36">Symptom: a period was flagged</text>
+  <rect class="bad" x="32" y="58" width="896" height="34" rx="8"/>
+  <text class="h" x="44" y="80">The two meters of a channel disagreed by more than the tolerance</text>
+  <path class="line" d="M232 92 L232 114" marker-end="url(#m-line)"/>
+  <rect class="node" x="32" y="114" width="400" height="49.0" rx="8"/>
+  <text class="h" x="44" y="135">Was it one period, with none flagged after it?</text>
+  <rect class="seal" x="488" y="114" width="440" height="49.0" rx="8"/>
+  <text class="s" x="500" y="134">A one-time gap at a boundary or a late record. The lower count</text>
+  <text class="s" x="500" y="149.5">settled. Record it; nothing to do.</text>
+  <path class="line" d="M432 138.5 L488 138.5" marker-end="url(#m-line)"/>
+  <text class="lab" x="460" y="132.5" text-anchor="middle">yes</text>
+  <text class="lab" x="240" y="178.0">no</text>
+  <path class="line" d="M232 163.0 L232 185.0" marker-end="url(#m-line)"/>
+  <rect class="node" x="32" y="185.0" width="400" height="64.5" rx="8"/>
+  <text class="h" x="44" y="206.0">Did one side read nothing at all?</text>
+  <rect class="bad" x="488" y="185.0" width="440" height="64.5" rx="8"/>
+  <text class="s" x="500" y="205.0">A meter feed is broken in someone's own plant. Fix that before</text>
+  <text class="s" x="500" y="220.5">arguing about counts: the other side's numbers are not evidence</text>
+  <text class="s" x="500" y="236.0">of anything yet.</text>
+  <path class="line" d="M432 217.25 L488 217.25" marker-end="url(#m-line)"/>
+  <text class="lab" x="460" y="211.25" text-anchor="middle">yes</text>
+  <text class="lab" x="240" y="264.5">no</text>
+  <path class="line" d="M232 249.5 L232 271.5" marker-end="url(#m-line)"/>
+  <rect class="node" x="32" y="271.5" width="400" height="80.0" rx="8"/>
+  <text class="h" x="44" y="292.5">Is every period flagged in the same direction?</text>
+  <rect class="box" x="488" y="271.5" width="440" height="80.0" rx="8"/>
+  <text class="s" x="500" y="291.5">The meters count different things, or one reads low. Compare per</text>
+  <text class="s" x="500" y="307.0">key. The lower count still settles, so a payee is underpaid by</text>
+  <text class="s" x="500" y="322.5">the gap; its gate reads its own meter and is not held open by the</text>
+  <text class="s" x="500" y="338.0">payer's report.</text>
+  <path class="line" d="M432 311.5 L488 311.5" marker-end="url(#m-line)"/>
+  <text class="lab" x="460" y="305.5" text-anchor="middle">yes</text>
+  <text class="lab" x="240" y="366.5">no</text>
+  <path class="line" d="M232 351.5 L232 373.5" marker-end="url(#m-line)"/>
+  <rect class="node" x="32" y="373.5" width="400" height="64.5" rx="8"/>
+  <text class="h" x="44" y="394.5">Several flagged periods in a row?</text>
+  <rect class="proof" x="488" y="373.5" width="440" height="64.5" rx="8"/>
+  <text class="s" x="500" y="393.5">Recorded as a dispute, with proofs from both meters. Nothing</text>
+  <text class="s" x="500" y="409.0">stops by itself. An operator decides: keep going, agree new</text>
+  <text class="s" x="500" y="424.5">terms, or close.</text>
+  <path class="line" d="M432 405.75 L488 405.75" marker-end="url(#m-line)"/>
+  <text class="lab" x="460" y="399.75" text-anchor="middle">yes</text>
+  <text class="lab" x="240" y="453.0">no</text>
+  <path class="line" d="M232 438.0 L232 460.0" marker-end="url(#m-line)"/>
+  <rect class="box" x="32" y="460.0" width="896" height="49.0" rx="8"/>
+  <text class="s" x="44" y="480.0">A flag is evidence and gates nothing. If traffic stopped, read the gate instead: it lapses when commitments stop covering what the</text>
+  <text class="s" x="44" y="495.5">payee's own meter counted (Chapter 7).</text>
+</svg>

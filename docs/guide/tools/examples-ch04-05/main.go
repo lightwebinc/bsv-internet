@@ -1,19 +1,30 @@
-// Builds the worked examples of guide chapters 4 and 5 with the reference
-// encoders (shard-common) and prints them as labelled hex dumps.
+// Builds the worked examples of guide chapters 4 and 5 from the public
+// vector files of the reference implementation (bcommon) and checks each
+// one with the reference verifier before it is printed.
+//
+//	go run . <path to bcommon>/testdata/vectors
 package main
 
 import (
+	"context"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
-	"net"
+	"net/netip"
+	"os"
+	"path/filepath"
 
-	"github.com/lightwebinc/shard-common/bundle"
-	"github.com/lightwebinc/shard-common/frame"
-	"github.com/lightwebinc/shard-common/objfmt"
-	"github.com/lightwebinc/shard-common/seqhash"
-	"github.com/lightwebinc/shard-common/shard"
+	"github.com/bsv-blockchain/go-sdk/block"
+	ec "github.com/bsv-blockchain/go-sdk/primitives/ec"
+	"github.com/bsv-blockchain/go-sdk/script"
+	"github.com/bsv-blockchain/go-sdk/transaction"
+	"github.com/bsv-blockchain/go-sdk/wallet"
+	"github.com/lightwebinc/bcommon/bca"
+	"github.com/lightwebinc/bcommon/door"
+	"github.com/lightwebinc/bcommon/goldentest"
+	"github.com/lightwebinc/bcommon/headerwork"
+	"github.com/lightwebinc/bcommon/postage"
 )
 
 func must(err error) {
@@ -21,310 +32,307 @@ func must(err error) {
 		panic(err)
 	}
 }
-func dump(title string, b []byte, max int) {
+func unhex(s string) []byte { b, err := hex.DecodeString(s); must(err); return b }
+func dump(title string, b []byte) {
 	fmt.Printf("\n### %s (%d bytes)\n", title, len(b))
-	n := len(b)
-	if max > 0 && n > max {
-		n = max
-	}
-	for i := 0; i < n; i += 16 {
-		e := i + 16
-		if e > n {
-			e = n
-		}
-		s := ""
-		for j := i; j < e; j++ {
-			if j > i && (j-i)%4 == 0 {
-				s += " "
-			}
-			s += hex.EncodeToString(b[j : j+1])
-		}
-		fmt.Printf("%04d  %s\n", i, s)
-	}
-	if n < len(b) {
-		fmt.Printf("....  (%d more bytes)\n", len(b)-n)
+	for i := 0; i < len(b); i += 16 {
+		j := min(i+16, len(b))
+		fmt.Printf("%04x  % x\n", i, b[i:j])
 	}
 }
-func pat(seed byte, n int) []byte {
-	b := make([]byte, n)
-	h := sha256.Sum256([]byte{seed})
-	for i := range b {
-		if i%32 == 0 && i > 0 {
-			h = sha256.Sum256(h[:])
-		}
-		b[i] = h[i%32]
-	}
-	return b
+func load(dir, name string, v any) {
+	raw, err := os.ReadFile(filepath.Join(dir, name))
+	must(err)
+	must(json.Unmarshal(raw, v))
 }
-func sha256d(b []byte) (o [32]byte) {
-	a := sha256.Sum256(b)
-	return sha256.Sum256(a[:])
-}
-func le32(v uint32) []byte { b := make([]byte, 4); binary.LittleEndian.PutUint32(b, v); return b }
-func le64(v uint64) []byte { b := make([]byte, 8); binary.LittleEndian.PutUint64(b, v); return b }
-func be64(v uint64) []byte { b := make([]byte, 8); binary.BigEndian.PutUint64(b, v); return b }
 
-// tx builds a one-input transaction with nOut pay-to-public-key-hash outputs.
-func tx(seed byte, nOut int, ef bool) []byte {
-	var b []byte
-	b = append(b, le32(1)...)
-	if ef {
-		b = append(b, 0, 0, 0, 0, 0, 0xEF)
+type blockRoot struct {
+	Height  uint32 `json:"height"`
+	RootHex string `json:"rootHex"`
+}
+type pcase struct {
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+	Step     int    `json:"step"`
+	ProofHex string `json:"proofHex"`
+	Code     string `json:"code"`
+	Profile  string `json:"profile"`
+	WantHex  string `json:"wantHex"`
+	Policy   struct {
+		MinValue uint64 `json:"minValue"`
+		MaxAge   uint32 `json:"maxAge"`
+		MinConf  uint32 `json:"minConf"`
+		To       bool   `json:"to"`
+		Seen     any    `json:"seen"`
+		Spends   any    `json:"spends"`
+	} `json:"policy"`
+}
+type pvec struct {
+	DoorKeyHex string      `json:"doorKeyHex"`
+	Originator string      `json:"originator"`
+	Blocks     []blockRoot `json:"blocks"`
+	Tip        uint32      `json:"tip"`
+	Cases      []pcase     `json:"cases"`
+	Names      []struct {
+		Name      string `json:"name"`
+		Valid     bool   `json:"valid"`
+		SheetTxid string `json:"sheetTxid"`
+		N         uint32 `json:"n"`
+		TopicHex  string `json:"topicHex"`
+	} `json:"names"`
+}
+
+func tracker(v *pvec) *goldentest.Tracker {
+	tr := &goldentest.Tracker{Roots: map[uint32]string{}, Tip: v.Tip}
+	for _, b := range v.Blocks {
+		tr.Roots[b.Height] = b.RootHex
 	}
-	b = append(b, 1)
-	b = append(b, pat(seed, 32)...)
-	b = append(b, le32(0)...)
-	b = append(b, 0)
-	b = append(b, le32(0xffffffff)...)
-	lock := func(s byte) []byte {
-		l := []byte{0x76, 0xa9, 0x14}
-		l = append(l, pat(s, 20)...)
-		return append(l, 0x88, 0xac)
+	return tr
+}
+
+// split parses a stamp proof (Atomic BEEF) into its carrier and its sheet.
+func split(proof []byte) (carrier, sheet *transaction.Transaction) {
+	beef, subject, err := transaction.NewBeefFromAtomicBytes(proof)
+	must(err)
+	carrier = beef.FindTransaction(subject.String())
+	sheet = beef.FindTransaction(carrier.Inputs[0].SourceTXID.String())
+	return
+}
+
+func chunks(title string, s *script.Script) {
+	cs, err := s.Chunks()
+	must(err)
+	fmt.Printf("\n%s (%d bytes): %x\n", title, len(*s), []byte(*s))
+	for _, c := range cs {
+		if len(c.Data) > 0 {
+			fmt.Printf("  push %3d  %x\n", len(c.Data), c.Data)
+		} else {
+			fmt.Printf("  op   0x%02x %s\n", c.Op, script.OpCodeValues[c.Op])
+		}
 	}
-	if ef {
-		b = append(b, le64(5000)...)
-		b = append(b, 25)
-		b = append(b, lock(seed+100)...)
+}
+
+func showCarrier(c, sheet *transaction.Transaction) []byte {
+	dump("carrier, raw transaction", c.Bytes())
+	in := c.Inputs[0]
+	fmt.Printf("\nversion %d, inputs %d, outputs %d, lock time %d\n", c.Version, len(c.Inputs), len(c.Outputs), c.LockTime)
+	fmt.Printf("input 0 spends %s output %d, sequence %d\n", in.SourceTXID, in.SourceTxOutIndex, in.SequenceNumber)
+	chunks("unlocking script", in.UnlockingScript)
+	st := sheet.Outputs[in.SourceTxOutIndex]
+	fmt.Printf("\nthe stamp: sheet output %d, %d satoshis\n", in.SourceTxOutIndex, st.Satoshis)
+	chunks("stamp locking script", st.LockingScript)
+	fmt.Printf("\nthe record: output 0, %d satoshis (fee %d)\n", c.Outputs[0].Satoshis, st.Satoshis-c.Outputs[0].Satoshis)
+	chunks("record locking script", c.Outputs[0].LockingScript)
+	cs, _ := c.Outputs[0].LockingScript.Chunks()
+	fmt.Printf("\ncarrier txid %s\nsheet txid   %s, %d outputs\n", c.TxID(), sheet.TxID(), len(sheet.Outputs))
+	return cs[2].Data
+}
+
+func postageExamples(dir string) {
+	var v pvec
+	load(dir, "postage-v1.json", &v)
+	dk, err := ec.PrivateKeyFromHex(v.DoorKeyHex)
+	must(err)
+	dw, err := wallet.NewCompletedProtoWallet(dk)
+	must(err)
+	ctx := context.Background()
+
+	fmt.Println("\n## 8.A  An interest carrier (vector case \"interest: pass\")")
+	for _, c := range v.Cases {
+		if c.Name != "interest: pass" {
+			continue
+		}
+		proof := unhex(c.ProofHex)
+		fmt.Printf("stamp proof: %d bytes of Atomic BEEF, prefix %x\n", len(proof), proof[:4])
+		car, sheet := split(proof)
+		pay := showCarrier(car, sheet)
+		dump("interest payload", pay)
+		i, err := postage.ParseInterest(pay)
+		must(err)
+		fmt.Printf("\nmagic %q version %d\ntopic      %x\nidentity   %x\ndoor       %x\nsheetKeyID %x\nnotAfter   %d\n",
+			pay[:3], pay[3], i.Topic, i.Identity, i.Door, i.SheetKeyID, i.NotAfter)
+		ver := &postage.Verifier{Headers: tracker(&v), Policy: postage.Policy{To: postage.WalletBinder(dw, v.Originator)}}
+		st, code, why := ver.Check(ctx, proof, postage.InterestProfile())
+		fmt.Printf("\nreference verifier: %s %s\n", code, why)
+		fmt.Printf("stamp: minter %x, value %d, sheet height %d, made out %v\n", st.Minter, st.Value, st.Height, st.MadeOut)
 	}
-	b = append(b, byte(nOut))
-	for i := 0; i < nOut; i++ {
-		b = append(b, le64(uint64(1000+i))...)
-		b = append(b, 25)
-		b = append(b, lock(seed+byte(i)+1)...)
+
+	fmt.Println("\n## 8.B  Refusals, one per step (the general cases of the vector file)")
+	for _, c := range v.Cases {
+		if c.Profile != "" || c.Policy.Seen != nil || c.Policy.Spends != nil || c.Kind == "standing" {
+			continue
+		}
+		fmt.Printf("step %2d  %-22s %s\n", c.Step, c.Code, c.Name)
 	}
-	return append(b, le32(0)...)
+
+	fmt.Println("\n## 8.C  A host carrier (host-v1.json, case \"pass with an end\")")
+	var h pvec
+	load(dir, "host-v1.json", &h)
+	for _, c := range h.Cases {
+		if c.Name != "pass with an end" {
+			continue
+		}
+		proof := unhex(c.ProofHex)
+		car, sheet := split(proof)
+		cs, _ := car.Outputs[0].LockingScript.Chunks()
+		pay := cs[2].Data
+		_ = sheet
+		dump("host payload", pay)
+		hp, err := postage.ParseHost(pay)
+		must(err)
+		fmt.Printf("\nmagic %q version %d\ntopic      %x\nidentity   %x\nsheetKeyID %x\nnotAfter   %d\n", pay[:3], pay[3], hp.Topic, hp.Identity, hp.SheetKeyID, hp.NotAfter)
+		ver := &postage.Verifier{Headers: tracker(&h)}
+		_, code, why := ver.Check(ctx, proof, postage.HostProfile())
+		fmt.Printf("reference verifier, no door named: %s %s\n", code, why)
+	}
+
+	fmt.Println("\n## 8.D  A provable topic and its ownership proof (topic-v1.json)")
+	var t pvec
+	load(dir, "topic-v1.json", &t)
+	n0 := t.Names[0]
+	sum := sha256.Sum256([]byte(n0.Name))
+	fmt.Printf("name    %s\nTopicID %x (SHA-256 of the name; vector says %s)\n", n0.Name, sum, n0.TopicHex)
+	for _, c := range t.Cases {
+		if c.Name != "pass" {
+			continue
+		}
+		proof := unhex(c.ProofHex)
+		car, _ := split(proof)
+		cs, _ := car.Outputs[0].LockingScript.Chunks()
+		pay := cs[2].Data
+		dump("ownership payload", pay)
+		o, err := postage.ParseOwner(pay)
+		must(err)
+		fmt.Printf("\nmagic %q version %d\nsheet (as hashed) %x\nn        %d\nidentity %x\n", pay[:3], pay[3], o.Sheet[:], o.N, o.Identity)
+		ver := &postage.Verifier{Headers: tracker(&t)}
+		tp, code, why := ver.ProveTopic(ctx, proof, nil)
+		fmt.Printf("reference verifier: %s %s\n", code, why)
+		fmt.Printf("topic %s\nid    %x\nowner %x\n", tp.Name, tp.ID, tp.Owner)
+	}
+
+	fmt.Println("\n## 8.E  A door's terms")
+	var tm door.Terms
+	copy(tm.Door[:], dk.PubKey().Compressed())
+	tm.Accepts = door.ModeSigned | door.ModePostage | door.ModeChannel
+	tm.Requires = door.ModeSigned
+	tm.Flags = door.FlagMadeOut
+	tm.Floor, tm.Period, tm.MaxAge, tm.MaxObject, tm.LanePort = 1000, 3600, 144, 1<<20, 0
+	b := tm.Bytes()
+	dump("terms", b)
+	back, err := door.ParseTerms(b)
+	must(err)
+	fmt.Printf("\nparsed back: accepts %04b requires %04b flags %02b floor %d period %d maxAge %d maxObject %d lanePort %d equal=%v\n",
+		back.Accepts, back.Requires, back.Flags, back.Floor, back.Period, back.MaxAge, back.MaxObject, back.LanePort, back == tm)
+}
+
+type bvec struct {
+	Identity    string `json:"identityHex"`
+	LockHex     string `json:"lockHex"`
+	LabZeroBits int    `json:"labZeroBits"`
+	Blocks      []struct {
+		Height    uint32 `json:"height"`
+		HeaderHex string `json:"headerHex"`
+	} `json:"blocks"`
+	Cases []struct {
+		Name    string `json:"name"`
+		CertHex string `json:"certHex"`
+		Address string `json:"address"`
+		KeyHex  string `json:"keyHex"`
+		Rule    string `json:"rule"`
+		Want    string `json:"want"`
+	} `json:"cases"`
+	Sec []struct {
+		Bits uint32 `json:"bits"`
+		Sec  uint8  `json:"sec"`
+	} `json:"sec"`
+}
+
+func addressExamples(dir string) {
+	var v bvec
+	load(dir, "bca-v1.json", &v)
+	store := headerwork.NewStore()
+	for _, b := range v.Blocks {
+		h, err := block.NewHeaderFromBytes(unhex(b.HeaderHex))
+		must(err)
+		store.RegisterHeader(b.Height, h)
+	}
+	ctx := context.Background()
+	fmt.Println("\n## 9.A  A certificate (bca-v1.json, first accepted case)")
+	for _, c := range v.Cases {
+		if c.Want != "VERIFIED" {
+			continue
+		}
+		raw := unhex(c.CertHex)
+		cert, err := bca.ParseCert(raw, 0)
+		must(err)
+		fmt.Printf("case %q, address claimed %s, rule %q\n", c.Name, c.Address, c.Rule)
+		dump("certificate, first 144 bytes", raw[:144])
+		fmt.Printf("\ncertificate %d bytes\nmagic      %x\nmodifier   %x\nidentity   %x\nprefix     %x\ncollision  %d\nheader     %x\n",
+			len(raw), raw[:4], cert.Modifier, cert.PublicKey, cert.Prefix, cert.CollisionCount, cert.Header)
+		hh := sha256.Sum256(cert.Header[:])
+		hh = sha256.Sum256(hh[:])
+		for i, j := 0, 31; i < j; i, j = i+1, j-1 {
+			hh[i], hh[j] = hh[j], hh[i]
+		}
+		fmt.Printf("header hash %x, bits %x\n", hh, cert.Header[72:76])
+		tx, err := transaction.NewTransactionFromBytes(cert.Tx)
+		must(err)
+		fmt.Printf("registering tx %d bytes, txid %s, %d outputs\n", len(cert.Tx), tx.TxID(), len(tx.Outputs))
+		reg, vout, err := bca.FindRegistration(tx)
+		must(err)
+		_ = reg
+		chunks(fmt.Sprintf("registration output %d", vout), tx.Outputs[vout].LockingScript)
+		fmt.Printf("\ntx proof: height %d, %d levels\nmodifier index %d of %d, path %d hashes\nacceptance %d bytes\n",
+			cert.TxProof.BlockHeight, len(cert.TxProof.Path), cert.ModifierProof.Index, cert.ModifierProof.Size, len(cert.ModifierProof.Path), len(cert.Acceptance))
+		h1 := bca.Hash1(cert)
+		dg := bca.Digest(cert)
+		sec := bca.AddressSec(netip.MustParseAddr(c.Address))
+		iid := bca.InterfaceID(h1, sec)
+		addr, err := bca.Generate(cert)
+		must(err)
+		fmt.Printf("\nSHA-256(modifier|header|prefix|count|tx) %x\nHash1        %x\nsec          %d\ninterface id %x\naddress      %s\n", dg, h1, sec, iid, addr)
+		key, err := ec.PublicKeyFromString(c.KeyHex)
+		must(err)
+		p := bca.Lab(bca.FromStore(store), v.LabZeroBits)
+		fmt.Printf("reference verifier (test work rule, %d zero bits): err=%v\n", v.LabZeroBits, bca.Verify(ctx, netip.MustParseAddr(c.Address), key, cert, p))
+		fmt.Printf("reference verifier (mainnet work rule): err=%v\n", bca.Verify(ctx, netip.MustParseAddr(c.Address), key, cert, bca.Mainnet(bca.FromStore(store))))
+		// the same certificate, one bit of the address changed
+		a := netip.MustParseAddr(c.Address).As16()
+		a[15] ^= 1
+		fmt.Printf("one bit of the address flipped (%s): err=%v\n", netip.AddrFrom16(a), bca.Verify(ctx, netip.AddrFrom16(a), key, cert, p))
+		break
+	}
+	fmt.Println("\n## 9.B  Refusals in the vector file, by name")
+	for _, c := range v.Cases {
+		if c.Want != "VERIFIED" {
+			fmt.Printf("%-16s %s\n", c.Want, c.Name)
+		}
+	}
+	fmt.Println("\n## 9.C  sec from a header's compact bits")
+	for _, s := range v.Sec {
+		got, err := bca.Sec(s.Bits)
+		must(err)
+		fmt.Printf("bits %08x  sec %d (vector %d)\n", s.Bits, got, s.Sec)
+	}
+	fmt.Println("\n## 9.D  A derived prefix")
+	name := "tm_example_network"
+	id := sha256.Sum256([]byte(name))
+	nw, err := bca.PrefixV1.Network(id)
+	must(err)
+	fmt.Printf("name %q\nTopicID %x\nnetwork %s\n", name, id, nw)
+	for _, n := range []uint64{0, 1, 0x2a, 0xffff} {
+		sn, err := bca.Subnet(nw, n)
+		must(err)
+		fmt.Printf("subnet %5d  %x  (%s/64)\n", n, sn, bca.Address(sn, [8]byte{}))
+	}
 }
 
 func main() {
-	sender := net.ParseIP("2001:db8:0:1::10")
-	var s16 [16]byte
-	copy(s16[:], sender.To16())
-	const shardBits = 4
-	eng := shard.New(0xFF05, shard.DefaultGroupID, shardBits)
-	var zero [32]byte
-
-	// 1. BRC-124 transaction frame
-	raw := tx(1, 1, false)
-	id, err := objfmt.TxID(raw)
-	must(err)
-	gi := eng.GroupIndex(&id)
-	fmt.Printf("sender %s shardBits %d\n", sender, shardBits)
-	fmt.Printf("tx len %d txid(internal) %x\n", len(raw), id)
-	fmt.Printf("txid[0:4]=%x groupIndex=%d (0x%04X) group=%s\n", id[0:4], gi, gi, eng.Addr(gi, 9001))
-	hk := seqhash.Hash(s16, gi, zero)
-	fmt.Printf("HashKey=%016x\n", hk)
-	f := &frame.Frame{Version: frame.FrameVerV2, TxID: id, Payload: raw}
-	buf := make([]byte, frame.HeaderSize+len(raw))
-	_, err = frame.Encode(f, buf)
-	must(err)
-	dump("BRC-124 frame as the sender hands it to the proxy (unstamped)", buf, 0)
-	f.HashKey, f.SeqNum = hk, 7
-	_, err = frame.Encode(f, buf)
-	must(err)
-	dump("BRC-124 frame as the proxy forwards it (stamped, SeqNum 7)", buf, 0)
-	d, err := frame.Decode(buf)
-	must(err)
-	fmt.Printf("decode ok: ver %d seq %d paylen %d IsEF %v\n", d.Version, d.SeqNum, len(d.Payload), frame.IsEF(d.Payload))
-
-	// 2. BRC-128 EF payload of the same transaction
-	efb := tx(1, 1, true)
-	std, err := objfmt.ToStandard(efb)
-	must(err)
-	if hex.EncodeToString(std) != hex.EncodeToString(raw) {
-		panic("EF does not de-extend to raw")
+	if len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "usage: go run . <bcommon>/testdata/vectors")
+		os.Exit(2)
 	}
-	eid, err := objfmt.TxID(efb)
-	must(err)
-	if eid != id {
-		panic("EF txid differs")
-	}
-	ff := &frame.Frame{Version: frame.FrameVerV2, TxID: eid, HashKey: hk, SeqNum: 8, Payload: efb}
-	buf2 := make([]byte, frame.HeaderSize+len(efb))
-	_, err = frame.Encode(ff, buf2)
-	must(err)
-	dump("BRC-128 frame: the same transaction in Extended Format (SeqNum 8)", buf2, 0)
-	fmt.Printf("IsEF %v, EF len %d, raw len %d, same TxID %v\n", frame.IsEF(efb), len(efb), len(raw), eid == id)
-
-	// legacy BRC-12 frame, by the spec layout (44-byte header)
-	leg := make([]byte, 44+len(raw))
-	binary.BigEndian.PutUint32(leg[0:4], frame.MagicBSV)
-	binary.BigEndian.PutUint16(leg[4:6], frame.ProtoVer)
-	leg[6] = frame.FrameVerV1
-	copy(leg[8:40], id[:])
-	binary.BigEndian.PutUint32(leg[40:44], uint32(len(raw)))
-	copy(leg[44:], raw)
-	ld, err := frame.Decode(leg)
-	must(err)
-	fmt.Printf("legacy decode ok: ver %d paylen %d\n", ld.Version, len(ld.Payload))
-	dump("Legacy 44-byte frame", leg, 48)
-
-	// 3. BRC-130 fragments of a large transaction
-	big := tx(2, 90, false) // 90 outputs
-	bid, err := objfmt.TxID(big)
-	must(err)
-	bgi := eng.GroupIndex(&bid)
-	bhk := seqhash.Hash(s16, bgi, zero)
-	const fragData = 1500 - 40 - 8 - frame.HeaderSizeV3
-	total := (len(big) + fragData - 1) / fragData
-	fmt.Printf("\nbig tx len %d txid %x group %d (%s) fragData %d fragments %d\n", len(big), bid, bgi, eng.Addr(bgi, 9001), fragData, total)
-	for i := 0; i < total; i++ {
-		lo, hi := i*fragData, (i+1)*fragData
-		if hi > len(big) {
-			hi = len(big)
-		}
-		fb := make([]byte, frame.HeaderSizeV3+hi-lo)
-		_, err := frame.EncodeFragment(fb, bid, zero, bhk, uint64(20+i), uint32(len(big)), uint16(i), uint16(total), frame.FrameVerV2, big[lo:hi])
-		must(err)
-		fd, err := frame.DecodeFragment(fb)
-		must(err)
-		fmt.Printf("fragment %d: datagram %d B (IPv6 packet %d B), data %d, seq %d\n", fd.FragIndex, len(fb), len(fb)+48, len(fd.FragData), fd.SeqNum)
-		dump(fmt.Sprintf("BRC-130 fragment %d of %d", i, total), fb, 112)
-	}
-
-	// 4. BRC-144 block object and its BRC-131 frame
-	hdr := append(le32(0x20000000), pat(10, 32)...)
-	hdr = append(hdr, pat(11, 32)...)
-	hdr = append(hdr, le32(1767225600)...)
-	hdr = append(hdr, le32(0x1d00ffff)...)
-	hdr = append(hdr, le32(42)...)
-	// coinbase: one input with null prevout, one output
-	cb := le32(1)
-	cb = append(cb, 1)
-	cb = append(cb, make([]byte, 32)...)
-	cb = append(cb, le32(0xffffffff)...)
-	cb = append(cb, 4, 0x03, 0x40, 0x42, 0x0f) // height 1000000 push
-	cb = append(cb, le32(0xffffffff)...)
-	cb = append(cb, 1)
-	cb = append(cb, le64(312500000)...)
-	cb = append(cb, 25, 0x76, 0xa9, 0x14)
-	cb = append(cb, pat(12, 20)...)
-	cb = append(cb, 0x88, 0xac)
-	cb = append(cb, le32(0)...)
-	blk := append([]byte{}, hdr...)
-	blk = append(blk, be64(3)...)      // TransactionCount
-	blk = append(blk, be64(700)...)    // SizeInBytes
-	blk = append(blk, be64(2)...)      // SubtreeCount
-	blk = append(blk, pat(13, 32)...)  // subtree root 0
-	blk = append(blk, pat(14, 32)...)  // subtree root 1
-	blk = append(blk, cb...)           // coinbase, no length prefix
-	blk = append(blk, be64(1000000)...) // Height
-	blk = append(blk, be64(0)...)      // CoinbaseBUMPLen
-	n, err := objfmt.BlockSize(blk)
-	must(err)
-	if n != len(blk) {
-		panic("block size")
-	}
-	fmt.Printf("\ncoinbase len %d\n", len(cb))
-	dump("BRC-144 block object", blk, 0)
-	bf, err := objfmt.MulticastBytes(objfmt.ClassBlock, blk)
-	must(err)
-	bh := sha256d(hdr)
-	bhkey := seqhash.Hash(s16, uint32(shard.GroupBlockBroadcast), zero)
-	binary.BigEndian.PutUint64(bf[40:48], bhkey)
-	binary.BigEndian.PutUint64(bf[48:56], 3)
-	bd, err := frame.DecodeBlock(bf)
-	must(err)
-	fmt.Printf("block hash %x content id match %v msgtype %d group %s\n", bh, bd.ContentID == bh, bd.MsgType, shard.GroupAddr(0xFF0E, shard.DefaultGroupID, shard.GroupBlockBroadcast))
-	dump("BRC-131 block frame carrying that object (stamped, SeqNum 3)", bf, 0)
-
-	// 5. BRC-135 header frame
-	hb := make([]byte, frame.BlockHeaderFrameSize)
-	hhk := seqhash.Hash(s16, uint32(shard.GroupBlockHeader), zero)
-	_, err = frame.EncodeBlockHeader(bh, hhk, 3, hdr, hb)
-	must(err)
-	_, err = frame.DecodeBlockHeader(hb)
-	must(err)
-	dump("BRC-135 block header frame", hb, 0)
-
-	// 6. BRC-143 subtree object and its BRC-132 frame
-	root := pat(13, 32)
-	st := append([]byte{}, root...)
-	st = append(st, be64(3)...)
-	ffs := make([]byte, 32)
-	for i := range ffs {
-		ffs[i] = 0xFF
-	}
-	st = append(st, ffs...)
-	st = append(st, id[:]...)
-	st = append(st, bid[:]...)
-	_, err = objfmt.SubtreeSize(st)
-	must(err)
-	dump("BRC-143 subtree object (first subtree of the block: coinbase placeholder, then two transactions)", st, 0)
-	sf, err := objfmt.MulticastBytes(objfmt.ClassSubtree, st)
-	must(err)
-	var rootA [32]byte
-	copy(rootA[:], root)
-	shk := seqhash.Hash(s16, uint32(shard.GroupSubtreeDataAnnounce), rootA)
-	binary.BigEndian.PutUint64(sf[40:48], shk)
-	binary.BigEndian.PutUint64(sf[48:56], 1)
-	sd, err := frame.DecodeSubtreeData(sf)
-	must(err)
-	sp, err := frame.DecodeSubtreeDataPayload(sd.Payload, sd.MsgType)
-	must(err)
-	fmt.Printf("subtree frame msgtype %d nodes %d conflicts %d\n", sd.MsgType, len(sp.Nodes), len(sp.ConflictHashes))
-	dump("BRC-132 subtree data frame, hashes only (stamped, SeqNum 1)", sf, 0)
-	fp, err := frame.EncodeSubtreeDataPayload(&frame.SubtreeDataPayload{TotalFees: 450, TotalSizeBytes: uint64(len(raw) + len(big)),
-		Nodes: []frame.SubtreeNode{{TxHash: id, Fee: 200, Size: uint64(len(raw))}, {TxHash: bid, Fee: 250, Size: uint64(len(big))}}}, frame.SubtreeMsgFullNodes)
-	must(err)
-	dump("BRC-132 payload, full nodes (two nodes, no conflicts)", fp, 0)
-
-	// 7. BRC-134 anchor frame
-	anc := tx(3, 2, false)
-	aid, _ := objfmt.TxID(anc)
-	af := &frame.Frame{Version: frame.FrameVerV2, TxID: aid, HashKey: seqhash.Hash(s16, uint32(shard.GroupAnchorFlow), zero), SeqNum: 1, Payload: anc}
-	ab := make([]byte, frame.HeaderSize+len(anc))
-	_, err = frame.Encode(af, ab)
-	must(err)
-	ab[6] = frame.FrameVerV6
-	_, err = frame.DecodeAnchor(ab)
-	must(err)
-	fmt.Printf("\nanchor txid %x would shard to group %d; sent to %s instead\n", aid, eng.GroupIndex(&aid), shard.GroupAddr(0xFF0E, shard.DefaultGroupID, shard.GroupBlockBroadcast))
-	dump("BRC-134 anchor frame (stamped, SeqNum 1)", ab, 96)
-
-	// 8. BRC-127 subtree group announcement
-	var gid [16]byte
-	copy(gid[:], pat(20, 16))
-	sga := make([]byte, frame.SubtreeGroupAnnounceSize)
-	_, err = frame.EncodeSubtreeGroupAnnounce(&frame.SubtreeGroupAnnounce{SubtreeID: rootA, GroupID: gid, Epoch: 1767225600, TTL: 900}, sga)
-	must(err)
-	_, err = frame.DecodeSubtreeGroupAnnounce(sga)
-	must(err)
-	dump("BRC-127 subtree group announcement", sga, 0)
-
-	// 9. BRC-139 shard manifest
-	var gen [16]byte
-	copy(gen[:], pat(30, 16))
-	m := &frame.ShardManifest{
-		Flags:   frame.ShardManifestFlagGroupsValid | frame.ShardManifestFlagSourceModeSSM | frame.ShardManifestFlagSourcesValid,
-		SrcIPv6: s16, InstanceID: 0x1badb002, Epoch: 1767225600, TTL: 0, AnnounceInterval: 30,
-		ShardBits: shardBits, RoleHint: frame.RoleHintProxy, GenerationID: gen,
-		Groups: []uint16{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, Sources: [][16]byte{s16},
-	}
-	mb := make([]byte, frame.ShardManifestSize(m))
-	_, err = frame.EncodeShardManifest(m, mb)
-	must(err)
-	md, err := frame.DecodeShardManifest(mb)
-	must(err)
-	fmt.Printf("\nmanifest flags 0x%02x groups %d sources %d beacon %s\n", md.Flags, len(md.Groups), len(md.Sources), shard.GroupAddr(0xFF05, shard.DefaultGroupID, shard.GroupBeacon))
-	dump("BRC-139 shard manifest (list form, 16 groups, one source)", mb, 0)
-
-	// 10. BRC-142 bundle: three small transactions of one group
-	var mem []bundle.Member
-	seed := byte(40)
-	for len(mem) < 3 {
-		t := tx(seed, 1, false)
-		tid, _ := objfmt.TxID(t)
-		if eng.GroupIndex(&tid) == gi {
-			mem = append(mem, bundle.Member{TxID: tid, Tx: t})
-			fmt.Printf("member seed %d txid %x\n", seed, tid)
-		}
-		seed++
-	}
-	bn := &bundle.Bundle{Flags: bundle.FlagTxIDsPresent, HashKey: hk, SeqNum: 9, GroupIdx: uint16(gi), ShardBits: shardBits, Members: mem}
-	bb, err := bn.Encode()
-	must(err)
-	bdd, err := bundle.Decode(bb)
-	must(err)
-	fmt.Printf("bundle members %d len %d; as three frames %d B of datagrams\n", len(bdd.Members), len(bb), 3*(92+len(mem[0].Tx)))
-	dump("BRC-142 bundle of three transactions (TxIDs present, SeqNum 9)", bb, 0)
+	fmt.Println("# Worked examples for chapters 4 and 5")
+	postageExamples(os.Args[1])
+	addressExamples(os.Args[1])
 }

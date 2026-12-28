@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
-  <title id="t">The system against the layer model</title>
-  <desc id="d">The system runs above transport. Frames and interest messages ride UDP, lanes and gateway links ride TCP, over ordinary IPv6 unicast and multicast. Above transport sit the multicast object plane, topic interest and IP over BEEF, then postage, certified addresses, the payment channel and virtual network records. A site's own IPv6 packets ride on top. Beside every system layer stands settlement: the chain's block headers, which every check reads.</desc>
+  <title id="t">The Accountable Internet against the layer model</title>
+  <desc id="d">The system runs above transport, over ordinary IPv6. IP over BEEF puts packets in sealed batches between gateways, on TCP links of its own or on the multicast object plane, which with topic interest belongs to the multicast network underneath. Above sit postage, certified addresses, the payment channel and virtual network records. A site's own IPv6 packets ride on top. Beside every layer stands settlement: the chain's block headers, which every check reads.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -53,12 +53,12 @@
   <text class="lab" x="693" y="140" text-anchor="middle">Virtual networks (F)</text>
   <text class="lab" x="693" y="158" text-anchor="middle">grants, routes,</text>
   <text class="lab" x="693" y="173" text-anchor="middle">peering, borders</text>
-  <rect class="node" x="200" y="192" width="180" height="62" rx="10"/>
+  <rect class="box" x="200" y="192" width="180" height="62" rx="10"/>
   <text class="h" x="290" y="218" text-anchor="middle">Multicast object plane</text>
-  <text class="s" x="290" y="238" text-anchor="middle">frames, shards, repair</text>
-  <rect class="node" x="390" y="192" width="180" height="62" rx="10"/>
+  <text class="s" x="290" y="238" text-anchor="middle">the multicast network</text>
+  <rect class="box" x="390" y="192" width="180" height="62" rx="10"/>
   <text class="h" x="480" y="218" text-anchor="middle">Topic interest</text>
-  <text class="s" x="480" y="238" text-anchor="middle">who wants which topic</text>
+  <text class="s" x="480" y="238" text-anchor="middle">the multicast network</text>
   <rect class="seal" x="580" y="192" width="180" height="62" rx="10"/>
   <text class="h" x="670" y="218" text-anchor="middle">IP over BEEF (E)</text>
   <text class="s" x="670" y="238" text-anchor="middle">batches, seals, gateways</text>

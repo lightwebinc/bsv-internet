@@ -1,15 +1,27 @@
 # The Accountable Internet: a network engineer's guide
 
-> **Status:** draft, unpublished. Chapters 1 to 23 and the appendices are
+> **Status:** draft, unpublished. Chapters 1 to 15 and the appendices are
 > written.
 
 This guide is for network engineers and cloud architects. It explains how
-the network is built, addressed, configured and run, from one frame on a
-wire to the Internet at large. It does not replace the specifications in
-[docs/](../README.md): a specification says exactly what is on the wire;
-this guide shows it, explains why, and says how to deploy it.
+the Accountable Internet is built, addressed, configured and run: unicast
+IP traffic carried in objects that prove who answers for them, whose
+address they come from, which network they belong to and who pays. It
+does not replace the specifications in [docs/](../README.md): a
+specification says exactly what is on the wire; this guide shows it,
+explains why, and says how to deploy it.
 
-![The 92-byte header of a transaction frame](figures/brc-124-frame.svg)
+**Scope.** This guide teaches the formats and designs of this repository
+only: Internet Postage, BEEF over IP, certified addresses, IP over BEEF,
+the payment channel and virtual networks. The multicast network they can
+ride on (frames, groups, the object plane, repair, topic interest, the
+LAN and the multicast WAN) is specified in
+[bsv-multicast](https://github.com/lightwebinc/bsv-multicast) and taught
+in [the multicast guide](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/README.md).
+Where a chapter here needs a multicast fact, it states the fact in a
+sentence and points there.
+
+![A carrier transaction](figures/a-carrier.svg)
 
 *A packet anatomy figure, as used throughout Part II.*
 
@@ -18,30 +30,22 @@ this guide shows it, explains why, and says how to deploy it.
 | Part | Chapter | You will be able to |
 |---|---|---|
 | I Foundations | [1 The problem and the properties](01-problem-and-properties.md) | say what accountability, provenance and privacy mean on a network, and where today's Internet lacks them |
-| | [2 Architecture from top to bottom](02-architecture.md) | name each plane, what it carries and what it depends on |
-| | [3 Addressing scopes](03-addressing-scopes.md) | read any address in the system and say what it names and how far it reaches |
-| II Packet formats | [4 Transaction frames and fragmentation](04-transaction-frames.md) | decode a frame and a fragment by hand |
-| | [5 Block, subtree, header, manifest and bundle frames](05-block-and-control-frames.md) | tell the frame kinds apart and say which group carries each |
-| | [6 The object plane, gaps and repair](06-object-plane-and-repair.md) | follow an object from sender to receiver, through a loss and its repair |
-| | [7 Topic interest](07-topic-interest.md) | read a join, a leave and a signed request |
-| | [8 Postage](08-postage.md) | follow a stamp from a mined sheet to a door |
-| | [9 Certified addresses](09-certified-addresses.md) | check that an address belongs to the key that claims it |
-| | [10 IP over BEEF](10-ip-over-beef.md) | decode a batch of IP packets, its seal and its hop carrier |
-| | [11 The payment channel](11-payment-channel.md) | read a contract, a meter leaf and a settlement |
-| | [12 Virtual network records](12-virtual-network-records.md) | read a network, a grant, a route and a peering record |
-| III The LAN | [13 Physical design](13-physical-design.md) | choose switches, links, queues and MTU |
-| | [14 Logical design](14-logical-design.md) | place edges, listeners, proxies and repair, and size failure domains |
-| | [15 Configuration](15-configuration.md) | configure hosts, routing daemons and switches |
-| | [16 Joining the b-stack](16-joining-the-b-stack.md) | connect bgateway, bstore, bdns, bweb, bfinger and borg on the network side |
-| IV The WAN | [17 The Internet at large](17-internet-at-large.md) | carry multicast across a unicast Internet |
-| | [18 Tiers](18-tiers.md) | place the system at transit providers, regional ISPs and access networks |
-| | [19 Cloud](19-cloud.md) | deploy in virtual private clouds and on Kubernetes |
-| | [20 Virtual networks across providers](20-virtual-networks-across-providers.md) | join sites and providers into one network |
-| V Assurance | [21 Privacy and provenance, end to end](21-privacy-and-provenance.md) | say what each hop can see and what it can prove |
-| | [22 Threats](22-threats.md) | name each attack and what refuses it |
-| | [23 Operating it](23-operating-it.md) | measure, alarm and diagnose |
-| Appendices | [A Field reference](appendix-a-field-reference.md) | find any frame, message or record on one page |
-| | [B Ports and protocols](appendix-b-ports-and-protocols.md) | look up a port, a magic value, a message type, a group or a refusal code |
+| | [2 Architecture from top to bottom](02-architecture.md) | name each layer, what it carries and what it depends on |
+| | [3 Addressing scopes](03-addressing-scopes.md) | read a certified address, a derived prefix, a grant and a route, and say what each names and how far it reaches |
+| II Formats | [4 Postage](04-postage.md) | follow a stamp from a mined sheet to a door |
+| | [5 Certified addresses](05-certified-addresses.md) | check that an address belongs to the key that claims it |
+| | [6 IP over BEEF](06-ip-over-beef.md) | decode a batch of IP packets, its seal and its hop carrier |
+| | [7 The payment channel](07-payment-channel.md) | read a contract, a meter leaf and a settlement |
+| | [8 Virtual network records](08-virtual-network-records.md) | read a network, a grant, a route and a peering record |
+| III Deployment | [9 Gateways at a site](09-gateways-at-a-site.md) | place and connect a site's gateway and what it depends on |
+| | [10 The Internet and its tiers](10-tiers.md) | place gateways, transit stations and borders at transit providers, regional ISPs and access networks |
+| | [11 Cloud](11-cloud.md) | put a gateway onto a virtual network in a cloud |
+| | [12 Virtual networks across providers](12-virtual-networks-across-providers.md) | join sites and providers into one network |
+| IV Assurance | [13 Privacy and provenance, end to end](13-privacy-and-provenance.md) | say what each hop can see and what it can prove |
+| | [14 Threats](14-threats.md) | name each attack and what refuses it |
+| | [15 Operating it](15-operating-it.md) | measure, alarm and diagnose |
+| Appendices | [A Field reference](appendix-a-field-reference.md) | find any record, frame or message on one page |
+| | [B Ports and protocols](appendix-b-ports-and-protocols.md) | look up a port, a magic value, a message type or a refusal code |
 | | [C Glossary](appendix-c-glossary.md) | look up a term and the chapter that defines it |
 | | [D Map of BRCs](appendix-d-map-of-brcs.md) | find the specification behind a chapter and its status |
 
@@ -64,11 +68,12 @@ Rules:
 
 | Rule | Detail |
 |---|---|
+| One subject | the Accountable Internet. A multicast format, group or LAN design is taught in the multicast guide and only pointed to here: "the multicast guide, Chapter N", with a link once per chapter |
 | Bytes are normative in one place | the specification. A chapter cites the section it draws a format from. If the two disagree the specification wins and the chapter is wrong |
 | Addresses | documentation ranges only: `2001:db8::/32`, `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`; AS 64496 to 64511; multicast examples in the scopes the specifications name |
 | Names | generic host and site names (`edge-1`, `site-a`); no real system, person or organization |
 | Words | everyday language, US English, short sentences. Define a term the first time it appears and add it to the glossary |
-| One name for a thing | the specification's word, with a daemon's name once in code type where a reader meets it on a command line: retry endpoint (`retry-endpoint`), ingress proxy (`shard-proxy`), listener (`shard-listener`), manifest sender (`shard-manifest`), interest relay (`interest-relay`), TopicID, transaction ID. The glossary (appendix C) is the list |
+| One name for a thing | the specification's word, with a program's name once in code type where a reader meets it on a command line: gateway (`bgateway`), TopicID, transaction ID. Multicast roles keep the multicast guide's names. The glossary (appendix C) is the list |
 | Claims | no performance figures. Say what bounds a thing, not how fast one deployment ran |
 | Code and commands | run them before they are printed |
 
@@ -87,7 +92,7 @@ python3 tools/anatomy.py figures/src/NAME.json > figures/NAME.svg
 ```
 
 The source lists the fields in order with their sizes in bytes; see
-`figures/src/brc-124-frame.json`. One row is 16 bytes. The field kinds
+`figures/src/a-carrier.json`. One row is 16 bytes. The field kinds
 carry the book's color code, the same in every figure:
 
 | Kind | Color | Means |
@@ -126,7 +131,9 @@ narrower than three bytes. Rows after a variable-length field are labeled
 **Worked-example bytes are built, never typed.** Each chapter lane keeps a
 small generator under `tools/examples-chNN-MM/` that builds every hex dump
 with a public encoder or from the specification's layout, and decodes it
-back. Examples share one cast, at site `2001:db8::/48` with 4 shard bits:
+back. Examples share one cast, at site `2001:db8::/48` with 4 shard bits.
+It is the cast of the multicast guide, with the gateway rows added, so
+that a reader of both meets one site:
 
 | Who | Address |
 |---|---|
@@ -162,7 +169,7 @@ in satoshis taken from vector files may be quoted when they are labeled as
 vector numbers; they are never prices.
 
 Code blocks carry a language tag (`console`, `text`, `nft`,
-`pf`, `frr`, `ini`, `json`, `yaml`). Port numbers belong to chapters 15 and 16 and
+`pf`, `frr`, `ini`, `json`, `yaml`). Port numbers belong to chapter 9 and
 appendix B; other chapters name the service, not the port (a hex dump
 or a locator in a transcript may show one). Link to a specification as `../brc-tbd-*.md` and to the
 overview as `../../DESIGN.md`.

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 412" width="960" height="412" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Where each attack lands</title>
+  <desc id="d">Site hosts send plain IPv6 to gateway A, which seals and signs batches that cross a transit station to gateway B and a border. Below: a door that checks stamps, the chain and block headers, and the network underneath. Numbered marks show where the attack of each section lands.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5366"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .ws { font-size: 12.5px; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .bl { font-size: 12px; fill: #5b93f5; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .labk { font-size: 12px; fill: #b4bccb; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .plk { font-size: 12px; fill: #e0a53a; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .glk { font-size: 12px; fill: #3fbf7f; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .rlk { font-size: 12px; fill: #c26b6b; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .blk { font-size: 12px; fill: #5b93f5; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+    </style>
+  </defs>
+  <rect width="960" height="412" fill="#000000"/>
+  <text class="hd" x="32" y="36">Where each attack lands</text>
+  <text class="s" x="32" y="58">Numbers are the sections of this chapter: mark 3 is Section 14.3.</text>
+  <rect class="zone" x="24" y="76" width="912" height="136" rx="12"/>
+  <text class="lab" x="36" y="94">IP in sealed batches (Chapters 6 to 8)</text>
+  <rect class="node" x="40" y="108" width="130" height="86" rx="10"/>
+  <text class="h" x="54" y="132">Site hosts</text>
+  <text class="s" x="54" y="151">plain IPv6</text>
+  <text class="s" x="54" y="168">inside the site</text>
+  <rect class="seal" x="200" y="108" width="130" height="86" rx="10"/>
+  <text class="h" x="214" y="132">Gateway A</text>
+  <text class="s" x="214" y="151">checks source,</text>
+  <text class="s" x="214" y="168">seals, signs</text>
+  <rect class="proof" x="372" y="108" width="150" height="86" rx="10"/>
+  <text class="h" x="386" y="132">Transit station</text>
+  <text class="s" x="386" y="151">checks stamp,</text>
+  <text class="s" x="386" y="168">meters</text>
+  <rect class="seal" x="564" y="108" width="130" height="86" rx="10"/>
+  <text class="h" x="578" y="132">Gateway B</text>
+  <text class="s" x="578" y="151">checks stamp,</text>
+  <text class="s" x="578" y="168">grant; opens</text>
+  <rect class="node" x="736" y="108" width="184" height="86" rx="10"/>
+  <text class="h" x="750" y="132">Border</text>
+  <text class="s" x="750" y="151">to a peered network or</text>
+  <text class="s" x="750" y="168">the Internet</text>
+  <path class="line" d="M170 151 L200 151" marker-end="url(#a)"/>
+  <path class="gline" d="M330 151 L372 151" marker-end="url(#g)"/>
+  <path class="gline" d="M522 151 L564 151" marker-end="url(#g)"/>
+  <path class="gline" d="M694 151 L736 151" marker-end="url(#g)"/>
+  <rect class="proof" x="40" y="240" width="250" height="92" rx="10"/>
+  <text class="h" x="54" y="264">Door</text>
+  <text class="s" x="54" y="283">checks a stamp before it acts on</text>
+  <text class="s" x="54" y="300">a request: topic interest, a</text>
+  <text class="s" x="54" y="317">record, a batch</text>
+  <rect class="proof" x="320" y="240" width="300" height="92" rx="10"/>
+  <text class="h" x="334" y="264">The chain and block headers</text>
+  <text class="s" x="334" y="283">every proof ends here; sheets,</text>
+  <text class="s" x="334" y="300">registrations and settlements are</text>
+  <text class="s" x="334" y="317">public and permanent</text>
+  <rect class="box" x="650" y="240" width="278" height="92" rx="10"/>
+  <text class="h" x="664" y="264">The network underneath</text>
+  <text class="s" x="664" y="283">fabric, repair, manifests, joins:</text>
+  <text class="s" x="664" y="300">the multicast guide</text>
+  <circle class="bad" cx="105" cy="202" r="11"/>
+  <text class="rl" x="105" y="206" text-anchor="middle">1</text>
+  <circle class="bad" cx="351" cy="128" r="11"/>
+  <text class="rl" x="351" y="132" text-anchor="middle">2</text>
+  <circle class="bad" cx="120" cy="240" r="11"/>
+  <text class="rl" x="120" y="244" text-anchor="middle">3</text>
+  <circle class="bad" cx="210" cy="240" r="11"/>
+  <text class="rl" x="210" y="244" text-anchor="middle">4</text>
+  <circle class="bad" cx="410" cy="202" r="11"/>
+  <text class="rl" x="410" y="206" text-anchor="middle">5</text>
+  <circle class="bad" cx="600" cy="202" r="11"/>
+  <text class="rl" x="600" y="206" text-anchor="middle">6</text>
+  <circle class="bad" cx="660" cy="202" r="11"/>
+  <text class="rl" x="660" y="206" text-anchor="middle">7</text>
+  <circle class="bad" cx="828" cy="202" r="11"/>
+  <text class="rl" x="828" y="206" text-anchor="middle">8</text>
+  <circle class="bad" cx="484" cy="202" r="11"/>
+  <text class="rl" x="484" y="206" text-anchor="middle">9</text>
+  <circle class="bad" cx="265" cy="202" r="11"/>
+  <text class="rl" x="265" y="206" text-anchor="middle">10</text>
+  <circle class="bad" cx="400" cy="340" r="11"/>
+  <text class="rl" x="400" y="344" text-anchor="middle">11</text>
+  <circle class="bad" cx="540" cy="340" r="11"/>
+  <text class="rl" x="540" y="344" text-anchor="middle">12</text>
+  <circle class="bad" cx="789" cy="340" r="11"/>
+  <text class="rl" x="789" y="344" text-anchor="middle">15</text>
+  <text class="lab" x="32" y="372">Not on the map because they are everywhere: 14.13, traffic analysis, and 14.14, a station that drops or delays.</text>
+  <text class="lab" x="32" y="392">Green: sealed. Amber: provable. Red marks: where an attacker stands.</text>
+</svg>

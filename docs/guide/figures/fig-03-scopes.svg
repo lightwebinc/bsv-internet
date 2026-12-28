@@ -29,7 +29,7 @@
     </style>
   </defs>
   <rect width="960" height="420" fill="#000000"/>
-  <text class="hd" x="24" y="36">Underlay scopes: set by routers</text>
+  <text class="hd" x="24" y="36">Underlay scopes: the multicast network</text>
   <text class="hd" x="540" y="36">Overlay scopes: set by keys and records</text>
   <rect class="ring" x="24" y="52" width="480" height="350" rx="14"/>
   <text class="mono" x="40" y="78">Global  FF0E::B:idx</text>
@@ -46,10 +46,10 @@
   <rect class="node" x="120" y="290" width="288" height="50" rx="10"/>
   <text class="h" x="264.0" y="314" text-anchor="middle">A host's interface</text>
   <text class="lab" x="264" y="331" text-anchor="middle">joins groups with MLDv2</text>
-  <rect class="node" x="540" y="52" width="396" height="76" rx="10"/>
+  <rect class="box" x="540" y="52" width="396" height="76" rx="10"/>
   <text class="h" x="554" y="76">Topic</text>
   <text class="s" x="554" y="95">everyone who asked for it (BRC-223),</text>
-  <text class="s" x="554" y="112">on any network the multicast plane reaches</text>
+  <text class="s" x="554" y="112">on the multicast network (its own guide)</text>
   <rect class="proof" x="540" y="142" width="396" height="76" rx="10"/>
   <text class="h" x="554" y="166">Virtual network</text>
   <text class="s" x="554" y="185">every key with a live grant from the owner;</text>

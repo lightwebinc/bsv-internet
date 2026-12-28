@@ -26,9 +26,10 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   network and peering records, transit stations, grants checked by stock
   routers, and borders to the Internet
 
-- [The network engineering guide](guide/README.md): the same formats and
-  designs taught chapter by chapter, with figures, a field reference, a
-  register of ports and codes, and a glossary
+- [The network engineering guide](guide/README.md): the formats and
+  designs of this repository taught chapter by chapter, with figures, a
+  field reference, a register of ports and codes, and a glossary. The
+  multicast network has a guide of its own, beside its specifications
 
 - [Vectors from a second generator](vectors.md): an independent reader
   and generator for the formats of A, C, D, E and F, what it checks both
@@ -45,6 +46,9 @@ In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):
 - BRC-129 to BRC-149: the multicast network and its object frames
 - BRC-223: topic interest
 - Block header service interface (draft)
+- [The multicast guide](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/README.md):
+  frames, groups, the object plane, repair, topic interest, the LAN and
+  the multicast WAN
 
 ## Implementations
 

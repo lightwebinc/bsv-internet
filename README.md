@@ -12,9 +12,10 @@ pays to carry it, and any station can check that from block headers alone.
 - [DESIGN.md](DESIGN.md): the overview, in reading order
 - [docs/README.md](docs/README.md): the full document index
 - [docs/guide/README.md](docs/guide/README.md): the network engineering
-  guide, chapter by chapter
+  guide to the Accountable Internet, chapter by chapter
 - [bsv-multicast](https://github.com/lightwebinc/bsv-multicast): the
-  multicast network these documents build on
+  multicast network these documents build on, with its own
+  specifications and its own guide
 
 ## License
 
