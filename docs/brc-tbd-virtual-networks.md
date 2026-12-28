@@ -439,7 +439,7 @@ second. A tenant that fails stops alone.
 | Agreement | each owner signs a peering record naming the other network, an import list, an export list and border gateways. Peering holds only while both are in force and name a common border |
 | Export list | closed by default: a record with no export list opens nothing. A reader does not require an exported prefix to lie inside a grant in force: a prefix no member is granted is opened and nothing answers there. The first implementation's signing tool says so and signs the record |
 | The border gateway | one gateway with a network block for each network and a border grant (role 2) in each. It publishes a route record by peering (authority kind 4) for the peer's prefixes in each network |
-| Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated |
+| Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated. Another import counts only under a peering in force: a record its named peer does not answer (a wrong network id, say) blocks nothing, and its owner withdraws it with a higher sequence |
 | Not transitive | a border never passes a destination the far network imports from a third |
 | Topic traffic | never crosses |
 
