@@ -24,11 +24,11 @@ transaction keep the transaction's own little-endian encoding.
 
 ## 4.1 Why put a cost on a stranger's request
 
-In topic interest a receiver asks an edge for a topic (the multicast
-guide, [Chapter 6, *Topic interest*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/06-topic-interest.md)). The edge that grants the request spends something: a slot in a
-table, a join upstream, a stream of traffic toward the receiver. A
-request costs the asker one small datagram. Any service with that shape
-can be exhausted by anyone who can send datagrams.
+A station that answers strangers spends something on each request: a
+slot in a table, a connection, a stream of traffic toward the asker. A
+gateway that accepts a link does, and so does an edge that grants a
+topic. A request costs the asker one small message. Any service with
+that shape can be exhausted by anyone who can send messages.
 
 Network engineers have met this before, and each of the usual answers
 gives up something.

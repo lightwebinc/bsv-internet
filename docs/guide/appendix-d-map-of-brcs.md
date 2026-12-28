@@ -7,24 +7,23 @@ stands, and the chapters that teach it. "Published" means the document is
 in the public BRC repository. A draft has no number yet and lives in this
 repository's [docs/](../README.md).
 
-![Seven steps: the multicast network underneath, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks](figures/fig-d-reading-order.svg)
+![Seven steps: the multicast network, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks](figures/fig-d-reading-order.svg)
 
 *Figure D-1. The specifications in reading order, with the chapters that
 teach each.*
 
-## D.1 The multicast network underneath
+## D.1 The multicast network
 
 These are specified in
 [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)
 and taught in the multicast guide, whose
 [Appendix D](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/appendix-d-map-of-brcs.md)
-maps each to its chapter. This guide builds on them and does not teach
-them.
+maps each to its chapter. This guide does not teach them. It uses the
+three sets below, and only where a batch rides a topic or postage rides
+in topic interest. Links between gateways need none of them.
 
 | BRC | Specifies | This guide uses it for | Chapters |
 |---|---|---|---|
-| 124, 128, 130 | transaction frames and fragments | the network underneath | 2 |
-| 126 | gaps and repair | the network underneath | 2 |
 | 129, 139 | group addressing and the shard manifest | the group a network's topic falls in | 2, 3 |
 | 148, 149 | the object plane and the BEEF object frame | a carrier on a topic | 2, 6 |
 | 223 | topic interest, at wire version 0 | asking for a network's topics | 2, 4 |
