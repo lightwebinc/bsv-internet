@@ -36,7 +36,7 @@ bcommon's postage vectors is `first_postage.py`.
 | `e-hop-carrier.json` | E, section 3.10 | the three hop carrier bodies (a sheet, a carrier, "send me this sheet") for the offer carrier above crossing a transit station; the carrier body as a first and a second station send it on; that body sealed under suite 1 on the hop link, in its batch record (payload type 5), carrier and stamp proof, with the key, key reference and associated data; 8 bodies a reader refuses |
 | `e-static-file.json` | E, sections 3.8 and 7.4; F, sections 3.1 to 3.3, 3.6 | 3 signed static files a gateway takes (one with an unknown key below 64, one nested 16 levels below the table's map); 20 it refuses, each with the check that refuses it |
 | `a-postage.json` | A, sections 2 to 5 and 7 | for the interest profile (a stamp made out to a door) and the host profile (an open stamp): the sheet, the stamp key and lock, the payload, the carrier, the stamp proof, the sheet object and the stamp a door reports; an ownership proof with its provable topic name; 20 stamp proofs a door refuses, one or more for each code of section 5, and 4 ownership proofs and names a reader refuses |
-| `a-wire.json` | A, sections 3 and 8 | carriers of the three profiles at each size met (interest 362 to 365, host 330 to 332, ownership 313 to 315 bytes) with the table's range for each payload; 2 terms values taken (version 1, and version 2 with 3 more bytes and an unknown flag bit) and 2 refused; 7 PROOF objects in pieces (a sheet object in three pieces out of order, an ownership proof, and 5 with the status of section 8.1: total 0, above MaxObject, not its hash, a kind not taken, not yet whole); 6 proof extension values and the status their shape decides; 2 evidence values and 4 that are skipped |
+| `a-wire.json` | A, sections 3 and 8 | carriers of the three profiles at each size met (interest 362 to 365, host 330 to 332, ownership 313 to 315 bytes) with the table's range for each payload; 2 terms values taken (version 1, and version 2 with 3 more bytes and an unknown flag bit) and 2 refused; 12 PROOF objects in pieces (a sheet object in three pieces out of order, an ownership proof, and 10 more: total 0, above MaxObject, not its hash, a kind not taken, not yet whole, the order of answers, a piece of another object, Reserved bytes not zero); 7 proof extension values and the status their shape decides; 2 evidence values and 4 that are skipped |
 | `t-link.json` | T, section 2 | a stream of six frames (a sheet object, its carrier, "send me this sheet", kinds 4, 9 and 5) read by a station of kinds 1 to 3 and by one of kinds 1 to 5; a stream cut inside a frame; 5 lengths taken or ending the stream |
 | `d-contract-v4.json` | D, sections 2 and 3.2 | 3 version 4 contracts with their hashes (both halves of one link, and one without `settle_blocks`); 11 a reader refuses |
 | `d-net-settlement.json` | D, sections 3.3, 3.4, 3.10, 3.11 and 5 | one net period: the position, the net period document and its hash, the net key from both sides, the 104-byte payload, the 142-byte token, the whole signed net transaction with the coin it spends, a signed `NET_ACK` envelope, 4 tokens a reader refuses |
@@ -156,14 +156,18 @@ version of this tool checked the site inside the authority step.
 
 ### Resolved in the text, fourth pass (A section 8 and T)
 
+The four points of A section 8 were ruled to the first implementation's behavior. `a-wire.json` pins each: 5 more PROOF objects and 1 more proof extension value.
+
 | Document | Was missing or unclear | Now in |
 |---|---|---|
 | T | the byte order of the txid in "send me this sheet", and what a receiver does with an object that is not 32 bytes (the first implementation: the order the chain hashes it; skipped and counted) | T 2 |
+| A | which answer wins when a PROOF object breaks two rules: Total, then Hash, then the door's kind check last | A 8.1 |
+| A | a piece of another object (another Kind, Total or Hash): it starts that object and the unfinished one is dropped | A 8.1 |
+| A | Reserved bytes of a PROOF piece: a sender writes zero, a reader ignores them | A 8.1 |
+| A | a kind 2 proof value that is not 32 bytes at a door with no channel source: 0x09, the shape judged before the kind (this tool answered 0x05 before, and now follows the text) | A 8.3 |
 
 ### Still open
 
 | Document | Section | What is missing |
 |---|---|---|
 | D | 3.11 | whole commitment, re-anchor and refund transaction vectors |
-| A | 8.1 | which answer wins when an object breaks two rules (a kind not taken whose Total is out of bounds or whose bytes do not match Hash: the first implementation checks Total, then Hash, then the kind); what a piece of another object (another Kind, Total or Hash) does to one being assembled (the first implementation starts the new one); whether a reader refuses Reserved bytes that are not zero (the first implementation ignores them) |
-| A | 8.3 | a kind 2 value that is not 32 bytes at a door with no channel source: 0x05 (the kind is not taken) or 0x09 (the length); the first implementation answers 0x09 |

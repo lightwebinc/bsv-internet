@@ -2064,40 +2064,43 @@ PROOF_KINDS_TAKEN = (1, 5)
 
 
 def assemble_proof(pieces, max_object, kinds=PROOF_KINDS_TAKEN):
-    """Section 8.1: pieces in any order. Returns (status, object or None);
-    status None means not whole yet."""
-    first = read_proof_piece(pieces[0])
-    total, h, kind = first["total"], first["hash"], first["kind"]
-    if total == 0 or total > max_object:
-        return 0x09, None
-    if kind not in kinds:
-        return 0x05, None
-    buf, have = bytearray(total), set()
+    """Section 8.1: pieces in any order, judged Total, then Hash, then the
+    kind. Returns (status, object or None); status None means not whole yet."""
+    kind = total = h = None
+    buf, have = None, set()
     for p in pieces:
-        q = read_proof_piece(p)
-        if (q["kind"], q["total"], q["hash"]) != (kind, total, h) or q["offset"] + len(q["piece"]) > total:
+        q = read_proof_piece(p)  # Reserved is ignored
+        if q["total"] == 0 or q["total"] > max_object:
             return 0x09, None
+        if q["offset"] + len(q["piece"]) > q["total"]:
+            return 0x09, None
+        if buf is None or (q["kind"], q["total"], q["hash"]) != (kind, total, h):
+            # another object starts; the unfinished one is dropped
+            kind, total, h = q["kind"], q["total"], q["hash"]
+            buf, have = bytearray(total), set()
         buf[q["offset"]:q["offset"] + len(q["piece"])] = q["piece"]
         have.update(range(q["offset"], q["offset"] + len(q["piece"])))
     if len(have) < total:
         return None, None
     if sha256(bytes(buf)) != h:
         return 0x09, None
+    if kind not in kinds:
+        return 0x05, None
     return 0x00, bytes(buf)
 
 
 def proof_extension_status(value, channel_source=False):
     """Section 8.3, what the shape alone decides: 0x05 empty or a kind not
-    taken, 0x09 a channel id that is not 32 bytes; None goes on to the
-    kind's own check."""
+    taken, 0x09 a channel id that is not 32 bytes (at every door, before
+    the kind); None goes on to the kind's own check."""
     if not value:
         return 0x05
     if value[0] == 1:
         return None
     if value[0] == 2:
-        if not channel_source:
-            return 0x05
-        return None if len(value) == 33 else 0x09
+        if len(value) != 33:
+            return 0x09  # shape before kind
+        return None if channel_source else 0x05
     return 0x05
 
 
