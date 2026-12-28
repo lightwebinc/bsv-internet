@@ -79,7 +79,7 @@ identity key. The traffic travels in a small signed transaction, the
 **carrier**, that spends the stamp. A receiver checks the signature, the
 stamp and the sheet's Merkle path against its own headers. By default the
 carrier is never mined, so the stamp's coin stays the sender's and is
-taken back later: the sender pays itself. Chapter 8, *Postage*, gives the
+taken back later: the sender pays itself. Chapter 4, *Postage*, gives the
 formats.
 
 **What it gives an operator.** A cost on each request that cannot be
@@ -103,11 +103,10 @@ use, and which network it belongs to.
 
 | Claim | Proof | Chapter |
 |---|---|---|
-| This key sent the batch | the carrier's signature on a stamp of a mined sheet | 8, 10 |
-| This interface identifier belongs to this key | a **certified address**: the identifier is a hash over the key's mined registration | 9 |
-| This key may send from this prefix | a **grant** signed by the network's owner | 12 |
-| This batch belongs to this network | the network field of the signed batch record, a 32-byte TopicID | 10 |
-| This object is number *n* of its flow, with nothing missing before it | the flow key and sequence number stamped at ingress | 4, 6 |
+| This key sent the batch | the carrier's signature on a stamp of a mined sheet | 4, 6 |
+| This interface identifier belongs to this key | a **certified address**: the identifier is a hash over the key's mined registration | 5 |
+| This key may send from this prefix | a **grant** signed by the network's owner | 8 |
+| This batch belongs to this network | the network field of the signed batch record, a 32-byte TopicID | 6 |
 
 **What it gives an operator.** Source address validation that does not
 depend on every other network's filters: a packet whose source is outside
@@ -127,7 +126,7 @@ of cannot read the packets inside.
 the site. On a link between two gateways the batch is sealed to one-time
 keys that only those two hold. On a network's multicast topic it is
 sealed to a key for one period that each sender hands only to members.
-Chapter 10, *IP over BEEF*, gives both sealing suites.
+Chapter 6, *IP over BEEF*, gives both sealing suites.
 
 **What it gives an operator.** Transit and peering through parties that
 need not be trusted with content. A transit station checks stamps and
@@ -170,22 +169,30 @@ that covers the sender, the source, the network and the payment together.
 Two cautions keep the comparison honest.
 
 - This system does not remove cost. Senders commit coin in stamps,
-  carriage is metered and paid through channels (Chapter 11, *The payment
+  carriage is metered and paid through channels (Chapter 7, *The payment
   channel*), and whoever serves an answer is paid by someone. The claim is
   that payment becomes checkable, not that it disappears.
-- This system does not replace the tools above. It rides on IPv6, uses
-  MLDv2 and PIM for multicast, and can export its grants to stock routers
-  through the RPKI's own router protocol (Chapter 12, *Virtual network
-  records*).
+- This system does not replace the tools above. It rides on IPv6, can
+  use a multicast network built on MLDv2 and PIM where one is present,
+  and can export its grants to stock routers through the RPKI's own
+  router protocol (Chapter 8, *Virtual network records*).
 
 ## 1.5 How the rest of the guide uses the properties
 
 | Part | Where the properties show up |
 |---|---|
-| II Packet formats | every anatomy figure colors its proof fields amber and its sealed fields green |
-| III The LAN | which device checks what, and what a switch or router sees |
-| IV The WAN | what a transit provider, a regional ISP or a cloud can prove and cannot read |
-| V Assurance | Chapter 21 walks one packet end to end and lists, hop by hop, what is visible and what is provable |
+| II Formats | every anatomy figure colors its proof fields amber and its sealed fields green |
+| III Deployment | which station checks what at a site, and what a transit provider, a regional ISP or a cloud can prove and cannot read |
+| IV Assurance | Chapter 13 walks one packet end to end and lists, hop by hop, what is visible and what is provable |
+
+This guide covers the Accountable Internet: the proofs, and IP packets
+carried between gateways on unicast links. Where a network's traffic
+rides a multicast topic instead, the network that carries it is the
+subject of a guide of its own,
+[the multicast guide](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/README.md).
+One fact from it is used in this chapter's sense of provenance: on that
+network every object is numbered within its flow at ingress, so a
+receiver knows when one is missing.
 
 ## Summary
 

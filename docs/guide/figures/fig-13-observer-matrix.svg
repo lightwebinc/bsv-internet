@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 687" width="960" height="687" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">Seven observers: what each can see, prove, and not see</title>
+  <desc id="d">A table of seven observers, from the network underneath to a later reader of the chain. For each: what it can see, what it can prove from block headers alone, and what it cannot see.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0a53a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fbf7f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c26b6b"/></marker>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5366"/></marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .seal { fill: #0a2418; stroke: #3fbf7f; stroke-width: 1.5; }
+      .bad { fill: #1f1414; stroke: #c26b6b; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ring { fill: none; stroke: #5b93f5; stroke-width: 1.5; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .ws { font-size: 12.5px; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .mono { font-size: 12px; fill: #eef1f7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .pl { font-size: 12px; fill: #e0a53a; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .rl { font-size: 12px; fill: #c26b6b; }
+      .bl { font-size: 12px; fill: #5b93f5; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+      .pline { stroke: #e0a53a; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 1.6; fill: none; }
+      .rline { stroke: #c26b6b; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+      .dash { stroke: #4a5366; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .labk { font-size: 12px; fill: #b4bccb; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .plk { font-size: 12px; fill: #e0a53a; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .glk { font-size: 12px; fill: #3fbf7f; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .rlk { font-size: 12px; fill: #c26b6b; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+      .blk { font-size: 12px; fill: #5b93f5; paint-order: stroke; stroke: #000000; stroke-width: 5px; }
+    </style>
+  </defs>
+  <rect width="960" height="687" fill="#000000"/>
+  <text class="hd" x="32" y="36">Seven observers: what each can see, prove, and not see</text>
+  <text class="lab" x="42" y="70">Observer</text>
+  <text class="lab" x="232" y="70">Can see</text>
+  <text class="lab" x="482" y="70">Can prove (from block headers alone)</text>
+  <text class="lab" x="728" y="70">Cannot see or prove</text>
+  <rect class="box" x="32" y="78" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="97">The network</text>
+  <text class="h" x="42" y="113">underneath: switch,</text>
+  <text class="h" x="42" y="129">tunnel, edge</text>
+  <path class="dash" d="M222 82 L222 149.5"/>
+  <text class="s" x="232" y="97.0">groups, frames, topics and interest,</text>
+  <text class="s" x="232" y="112.5">as the multicast guide sets out</text>
+  <path class="dash" d="M472 82 L472 149.5"/>
+  <text class="pl" x="482" y="97.0">an object is what its frame names.</text>
+  <text class="pl" x="482" y="112.5">Nothing about who sent it</text>
+  <path class="dash" d="M718 82 L718 149.5"/>
+  <text class="gl" x="728" y="97.0">the body of a sealed batch</text>
+  <rect class="proof" x="32" y="158.5" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="177.5">Door (checks stamps)</text>
+  <path class="dash" d="M222 162.5 L222 230.0"/>
+  <text class="s" x="232" y="177.5">the asking key, the sheet, the</text>
+  <text class="s" x="232" y="193.0">topic, the stamp used</text>
+  <path class="dash" d="M472 162.5 L472 230.0"/>
+  <text class="pl" x="482" y="177.5">to anyone, later: key K committed</text>
+  <text class="pl" x="482" y="193.0">coin in a mined sheet and signed</text>
+  <text class="pl" x="482" y="208.5">for this use</text>
+  <path class="dash" d="M718 162.5 L718 230.0"/>
+  <text class="gl" x="728" y="177.5">who K is; without a view of</text>
+  <text class="gl" x="728" y="193.0">spends, whether the coin is</text>
+  <text class="gl" x="728" y="208.5">still unspent</text>
+  <rect class="box" x="32" y="239.0" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="258.0">Transit network</text>
+  <text class="h" x="42" y="274.0">carrying sealed</text>
+  <text class="h" x="42" y="290.0">batches</text>
+  <path class="dash" d="M222 243.0 L222 310.5"/>
+  <text class="s" x="232" y="258.0">the carrier: publisher key, network,</text>
+  <text class="s" x="232" y="273.5">sequence, sheet; sizes and timing</text>
+  <path class="dash" d="M472 243.0 L472 310.5"/>
+  <text class="pl" x="482" y="258.0">a key with coin committed in a</text>
+  <text class="pl" x="482" y="273.5">mined sheet signed this batch</text>
+  <path class="dash" d="M718 243.0 L718 310.5"/>
+  <text class="gl" x="728" y="258.0">inner addresses, ports,</text>
+  <text class="gl" x="728" y="273.5">protocols, payload; which</text>
+  <text class="gl" x="728" y="289.0">hosts talk</text>
+  <rect class="proof" x="32" y="319.5" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="338.5">Paid transit station</text>
+  <path class="dash" d="M222 323.5 L222 391.0"/>
+  <text class="s" x="232" y="338.5">the above, plus origin and</text>
+  <text class="s" x="232" y="354.0">destination gateways and its own</text>
+  <text class="s" x="232" y="369.5">meter</text>
+  <path class="dash" d="M472 323.5 L472 391.0"/>
+  <text class="pl" x="482" y="338.5">the above, plus usage records both</text>
+  <text class="pl" x="482" y="354.0">sides signed</text>
+  <path class="dash" d="M718 323.5 L718 391.0"/>
+  <text class="gl" x="728" y="338.5">any inner packet. It cannot</text>
+  <text class="gl" x="728" y="354.0">sign as the origin or reuse</text>
+  <text class="gl" x="728" y="369.5">its stamp</text>
+  <rect class="node" x="32" y="400.0" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="419.0">Border gateway</text>
+  <path class="dash" d="M222 404.0 L222 471.5"/>
+  <text class="s" x="232" y="419.0">every inner packet it passes: it</text>
+  <text class="s" x="232" y="434.5">opens the batch and signs the next</text>
+  <path class="dash" d="M472 404.0 L472 471.5"/>
+  <text class="pl" x="482" y="419.0">which member signed the batch that</text>
+  <text class="pl" x="482" y="434.5">came in; that the owner allowed</text>
+  <text class="pl" x="482" y="450.0">this border</text>
+  <path class="dash" d="M718 404.0 L718 471.5"/>
+  <text class="gl" x="728" y="419.0">who first sent a packet that</text>
+  <text class="gl" x="728" y="434.5">came from the Internet</text>
+  <rect class="seal" x="32" y="480.5" width="896" height="75.5" rx="6"/>
+  <text class="h" x="42" y="499.5">Receiving gateway</text>
+  <path class="dash" d="M222 484.5 L222 552.0"/>
+  <text class="s" x="232" y="499.5">everything: the inner packets are</text>
+  <text class="s" x="232" y="515.0">for its site</text>
+  <path class="dash" d="M472 484.5 L472 552.0"/>
+  <text class="pl" x="482" y="499.5">sender key, that the source is</text>
+  <text class="pl" x="482" y="515.0">inside the sender's live grant, the</text>
+  <text class="pl" x="482" y="530.5">network</text>
+  <path class="dash" d="M718 484.5 L718 552.0"/>
+  <text class="gl" x="728" y="499.5">which person or host stands</text>
+  <text class="gl" x="728" y="515.0">behind the sending gateway</text>
+  <rect class="box" x="32" y="561.0" width="896" height="91.0" rx="6"/>
+  <text class="h" x="42" y="580.0">A reader of the chain,</text>
+  <text class="h" x="42" y="596.0">forever</text>
+  <path class="dash" d="M222 565.0 L222 648.0"/>
+  <text class="s" x="232" y="580.0">sheets, registrations, records'</text>
+  <text class="s" x="232" y="595.5">sheets, settlements: outputs,</text>
+  <text class="s" x="232" y="611.0">amounts, heights, one-time keys,</text>
+  <text class="s" x="232" y="626.5">hashes</text>
+  <path class="dash" d="M472 565.0 L472 648.0"/>
+  <text class="pl" x="482" y="580.0">that each existed at its height</text>
+  <path class="dash" d="M718 565.0 L718 648.0"/>
+  <text class="gl" x="728" y="580.0">carriers (never mined by</text>
+  <text class="gl" x="728" y="595.5">default), traffic, rates,</text>
+  <text class="gl" x="728" y="611.0">flows, channel parties'</text>
+  <text class="gl" x="728" y="626.5">identity keys</text>
+  <text class="lab" x="32" y="671.0">Amber: provable. Green: closed to this observer. Every proof ends at a key, never at a named person.</text>
+</svg>
