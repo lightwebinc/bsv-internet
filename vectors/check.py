@@ -180,6 +180,52 @@ def own_postage():
     note("E hop carrier", B.read_batch_record(got["payload"])[1] == inner["origin"], "the publisher is the origin")
 
 
+def own_wire():
+    d = json.load(open(os.path.join(HERE, "a-wire.json")))
+    for n, v in d["carrier_sizes"].items():
+        lo, hi = B.carrier_size_range(v["payload"])
+        note("A carrier sizes", [lo, hi] == v["table"], n)
+        for c in v["carriers"]:
+            raw = X(c["carrier"])
+            tx = B.read_tx(raw)
+            sig = B.read_pushes(tx["ins"][0][2])[0]
+            rec = B.read_record_lock(tx["outs"][0][1])
+            ok = len(raw) == c["size"] and tx["locktime"] == B.CARRIER_LOCKTIME and tx["ins"][0][3] == 0
+            ok = ok and len(rec[1]) == v["payload"] and B.PAYLOAD_LEN[rec[1][:3]] == v["payload"]
+            # the table's sizes, less a byte for each short R or S
+            ok = ok and len(raw) == lo + (len(sig) - 71) + (len(rec[2]) - 70)
+            ok = ok and (lo <= len(raw) <= hi) == (len(sig) >= 71 and len(rec[2]) >= 70)
+            note("A carrier sizes", ok, "%s %d" % (n, len(raw)))
+    for c in d["terms"]["accepted"]:
+        got = B.read_terms(X(c["bytes"]))
+        got["door"] = got["door"].hex()
+        note("A terms", got == c["fields"], c["name"])
+    for c in d["terms"]["refused"]:
+        note("A terms refused", refuses(B.read_terms, X(c["bytes"])) is not None, c["name"])
+    for c in d["proof"]["objects"]:
+        st, obj = B.assemble_proof([X(p) for p in c["pieces"]], d["proof"]["max_object"])
+        note("A PROOF", st == c["status"] and (st != 0 or obj.hex() == c["object"]), c["name"])
+    for c in d["proof_extension"]:
+        note("A proof extension", B.proof_extension_status(X(c["value"]), c["channel_source"]) == c["status"], c["name"])
+    for c in d["evidence"]["accepted"]:
+        got = B.read_evidence(X(c["value"]))
+        note("A evidence", got is not None and [[k, v.hex()] for k, v in got] == c["entries"], c["name"])
+    for c in d["evidence"]["skipped"]:
+        note("A evidence skipped", B.read_evidence(X(c["value"])) is None, c["name"])
+
+    d = json.load(open(os.path.join(HERE, "t-link.json")))
+    s = X(d["stream"]["bytes"])
+    for kinds, want in (((1, 2, 3), d["stream"]["kinds_1_to_3"]), ((1, 2, 3, 4, 5), d["stream"]["kinds_1_to_5"])):
+        fr, sk, rest = B.read_frames(s, kinds)
+        note("T frames", [{"kind": k, "object": o.hex()} for k, o in fr] == want["frames"] and sk == want["skipped"]
+             and rest == b"", str(kinds))
+    fr, sk, rest = B.read_frames(X(d["partial"]["bytes"]))
+    note("T frames", len(fr) == d["partial"]["frames"] and len(rest) == d["partial"]["rest"], "a frame not finished")
+    note("T frames", B.MAX_FRAME == d["max_frame"])
+    for c in d["lengths"]:
+        note("T frame lengths", (refuses(B.read_frames, X(c["prefix"])) is not None) == c["ends"], c["name"])
+
+
 def first(root):
     import first_postage
     first_postage.read(root, note)
@@ -332,6 +378,7 @@ def own_usage():
 if __name__ == "__main__":
     own()
     own_postage()
+    own_wire()
     own_usage()
     if "--first" in sys.argv:
         first(sys.argv[sys.argv.index("--first") + 1])

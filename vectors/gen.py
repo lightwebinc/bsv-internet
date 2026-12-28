@@ -811,11 +811,131 @@ def postage_files():
     })
 
 
+def wire_files():
+    """Document A sections 3 and 8, and document T section 2, from the
+    files postage_files wrote."""
+    a = json.load(open(os.path.join(HERE, "a-postage.json")))
+    X = bytes.fromhex
+    minter, door = key("minter"), key("door")
+    mpub, dpub = B.pub_of(minter), B.pub_of(door)
+    topic = X(a["topic"])
+    i, h, o = a["interest"], a["host"], a["ownership"]
+    id_i, id_h = X(i["sheet_txid"])[::-1], X(h["sheet_txid"])[::-1]
+    sp_i = B.stamp_priv(B.INTEREST, minter, i["sheet_key_id"], dpub)
+    sp_h = B.stamp_priv(B.HOST, minter, h["sheet_key_id"])
+
+    # section 3: carrier sizes, over enough NotAfter values to meet each end of the range
+    def sizes(make):
+        seen = {}
+        for t in range(1767232800, 1767232800 + 200):
+            c = make(t)
+            seen.setdefault(len(c), (t, c))
+        return [{"not_after": t, "size": n, "carrier": H(c)} for n, (t, c) in sorted(seen.items())]
+    kid_i, kid_h = X(i["sheet_key_id"]), X(h["sheet_key_id"])
+    size = {
+        "interest": sizes(lambda t: B.build_carrier(B.INTEREST, minter, B.interest_payload(topic, mpub, dpub, kid_i, t),
+                                                    id_i, 0, X(i["stamp_lock"]), 1000, sp_i)),
+        "host": sizes(lambda t: B.build_carrier(B.HOST, minter, B.host_payload(topic, mpub, kid_h, t),
+                                                id_h, 0, X(h["stamp_lock"]), 1000, sp_h)),
+        "ownership": sizes(lambda t: B.build_carrier(B.OWNER_PROFILE, minter, B.owner_payload(id_i, t % 4096, mpub),
+                                                     id_i, 1, X(i["stamp_lock"]), 1000, sp_i)),
+    }
+    plen = {"interest": 122, "host": 89, "ownership": 73}
+
+    # section 8.2: terms
+    t1 = B.terms(dpub, 0b0101, 0b0100, 0b01, 1000, 3600, 144, 1 << 16, 0)
+    t2 = B.terms(dpub, 0b1111, 0b0100, 0b11 | 0x80, 546, 86400, 0, 1 << 20, 9100, version=2) + b"\x01\x02\x03"
+
+    # section 8.1: a sheet object in three pieces, sent out of order; an ownership proof whole
+    obj = X(i["sheet_object"])
+    hsh = B.sha256(obj)
+    cut = [0, 120, 240, len(obj)]
+    pieces = [B.proof_piece(1, len(obj), cut[n], hsh, obj[cut[n]:cut[n + 1]]) for n in range(3)]
+    own = X(o["proof"])
+    whole = lambda k, b, total=None, hh=None: [H(B.proof_piece(k, len(b) if total is None else total, 0,
+                                                               hh or B.sha256(b), b))]
+    write("a-wire.json", {
+        "document": "Internet Postage, section 3 (sizes) and section 8 (terms, PROOF, proof and evidence extensions)",
+        "carrier_sizes": {n: {"payload": plen[n], "table": list(B.carrier_size_range(plen[n])), "carriers": size[n]}
+                          for n in size},
+        "terms": {
+            "accepted": [
+                {"name": "version 1, stamps made out to the door", "bytes": H(t1),
+                 "fields": {"version": 1, "door": H(dpub), "accepts": 5, "requires": 4, "made_out": True,
+                            "owned": False, "floor": 1000, "period": 3600, "max_age": 144, "max_object": 65536,
+                            "lane_port": 0}},
+                {"name": "version 2 with 3 more bytes and an unknown flag bit", "bytes": H(t2),
+                 "fields": {"version": 2, "door": H(dpub), "accepts": 15, "requires": 4, "made_out": True,
+                            "owned": True, "floor": 546, "period": 86400, "max_age": 0, "max_object": 1048576,
+                            "lane_port": 9100}}],
+            "refused": [{"name": "58 bytes", "bytes": H(t1[:58])}, {"name": "version 0", "bytes": H(b"\x00" + t1[1:])}],
+        },
+        "proof": {
+            "note": "each piece is the PROOF message from offset 40 (after the BRC-223 header), with no extensions",
+            "max_object": 1 << 16,
+            "objects": [
+                {"name": "the interest sheet object in three pieces, out of order", "kind": 1,
+                 "pieces": [H(pieces[n]) for n in (2, 0, 1)], "object": H(obj), "status": 0},
+                {"name": "an ownership proof in one piece", "kind": 5, "pieces": whole(5, own), "object": H(own), "status": 0},
+                {"name": "total 0", "pieces": [H(B.proof_piece(1, 0, 0, hsh, b""))], "status": 9},
+                {"name": "total above MaxObject", "pieces": whole(1, obj, total=(1 << 16) + 1), "status": 9},
+                {"name": "the object is not its hash", "pieces": whole(1, obj, hh=B.sha256(obj + b"\x00")), "status": 9},
+                {"name": "kind 3, not taken", "pieces": whole(3, obj), "status": 5},
+                {"name": "two of three pieces", "pieces": [H(pieces[0]), H(pieces[2])], "status": None},
+            ],
+        },
+        "proof_extension": [
+            {"name": "kind 1, an interest carrier", "value": H(b"\x01" + X(i["carrier"])), "channel_source": False, "status": None},
+            {"name": "no value", "value": "", "channel_source": False, "status": 5},
+            {"name": "kind 3", "value": H(b"\x03" + hsh), "channel_source": True, "status": 5},
+            {"name": "kind 2 at a door with no channel source", "value": H(b"\x02" + hsh), "channel_source": False, "status": 5},
+            {"name": "kind 2, 32 bytes", "value": H(b"\x02" + hsh), "channel_source": True, "status": None},
+            {"name": "kind 2, 31 bytes", "value": H(b"\x02" + hsh[:31]), "channel_source": True, "status": 9},
+        ],
+        "evidence": {
+            "accepted": [{"name": "two host carriers", "value": H(B.evidence([(1, X(h["carrier"])), (1, X(size["host"][0]["carrier"]))])),
+                          "entries": [[1, h["carrier"]], [1, size["host"][0]["carrier"]]]},
+                         {"name": "an unknown kind beside a host carrier", "value": H(B.evidence([(9, b"\x00"), (1, X(h["carrier"]))])),
+                          "entries": [[9, "00"], [1, h["carrier"]]]}],
+            "skipped": [{"name": "empty", "value": ""},
+                        {"name": "an entry whose Len is 0", "value": H(b"\x01\x00\x00")},
+                        {"name": "an entry that runs past the end", "value": H(B.evidence([(1, X(h["carrier"]))])[:-1])},
+                        {"name": "two bytes", "value": "0100"}],
+        },
+    })
+
+    # document T section 2: link frames
+    e = json.load(open(os.path.join(HERE, "e-offer-carrier.json")))
+    sheet_obj, car, txid = X(e["sheet_object"]), X(e["carrier"]), X(e["sheet_txid"])[::-1]
+    frames = [(1, sheet_obj), (2, car), (3, txid), (4, b"\x00" * 8), (9, b"unknown"), (5, b"")]
+    stream = b"".join(B.frame(k, v) for k, v in frames)
+    write("t-link.json", {
+        "document": "BEEF over IP, section 2: link frames",
+        "max_frame": B.MAX_FRAME,
+        "stream": {"bytes": H(stream), "note": "the gateway sheet object, its carrier, a request for that sheet by txid "
+                   "(internal byte order), a kind 4 frame, a kind 9 frame, a kind 5 frame",
+                   "frames": [{"kind": k, "object": H(v)} for k, v in frames],
+                   "kinds_1_to_3": {"frames": [{"kind": k, "object": H(v)} for k, v in frames if k in (1, 2, 3)], "skipped": 3},
+                   "kinds_1_to_5": {"frames": [{"kind": k, "object": H(v)} for k, v in frames if k != 9], "skipped": 1}},
+        "partial": {"bytes": H(B.frame(1, sheet_obj) + B.frame(2, car)[:10]),
+                    "frames": 1, "rest": 10},
+        "lengths": [
+            {"name": "length 1, kind only", "prefix": H(B.frame(2, b"")), "ends": False},
+            {"name": "length 0", "prefix": "00000000", "ends": True},
+            {"name": "length 1 MiB plus 64 KiB plus 1", "prefix": "%08x" % B.MAX_FRAME, "ends": False},
+            {"name": "one more", "prefix": "%08x" % (B.MAX_FRAME + 1), "ends": True},
+            {"name": "all ones", "prefix": "ffffffff", "ends": True},
+        ],
+    })
+
+
 if __name__ == "__main__":
     offer_file()
     static_file()
     channel_files()
     postage_files()
     usage_files()
+    wire_files()
     print("written: e-offer.json e-static-file.json d-contract-v4.json d-net-settlement.json "
-          "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json")
+          "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json "
+          "a-wire.json t-link.json")

@@ -14,7 +14,7 @@ summaries, and the stamp, carrier and stamp proof of Internet Postage.
 
 ```sh
 cd vectors
-python3 gen.py      # writes the nine JSON files again, byte for byte
+python3 gen.py      # writes the eleven JSON files again, byte for byte
 python3 check.py    # reads them: accepted ones accepted, refused ones refused
 python3 check.py --first DIR   # also reads the first implementations' vectors
 ```
@@ -36,6 +36,8 @@ bcommon's postage vectors is `first_postage.py`.
 | `e-hop-carrier.json` | E, section 3.10 | the three hop carrier bodies (a sheet, a carrier, "send me this sheet") for the offer carrier above crossing a transit station; the carrier body as a first and a second station send it on; that body sealed under suite 1 on the hop link, in its batch record (payload type 5), carrier and stamp proof, with the key, key reference and associated data; 8 bodies a reader refuses |
 | `e-static-file.json` | E, sections 3.8 and 7.4; F, sections 3.1 to 3.3, 3.6 | 3 signed static files a gateway takes (one with an unknown key below 64, one nested 16 levels below the table's map); 20 it refuses, each with the check that refuses it |
 | `a-postage.json` | A, sections 2 to 5 and 7 | for the interest profile (a stamp made out to a door) and the host profile (an open stamp): the sheet, the stamp key and lock, the payload, the carrier, the stamp proof, the sheet object and the stamp a door reports; an ownership proof with its provable topic name; 20 stamp proofs a door refuses, one or more for each code of section 5, and 4 ownership proofs and names a reader refuses |
+| `a-wire.json` | A, sections 3 and 8 | carriers of the three profiles at each size met (interest 362 to 365, host 330 to 332, ownership 313 to 315 bytes) with the table's range for each payload; 2 terms values taken (version 1, and version 2 with 3 more bytes and an unknown flag bit) and 2 refused; 7 PROOF objects in pieces (a sheet object in three pieces out of order, an ownership proof, and 5 with the status of section 8.1: total 0, above MaxObject, not its hash, a kind not taken, not yet whole); 6 proof extension values and the status their shape decides; 2 evidence values and 4 that are skipped |
+| `t-link.json` | T, section 2 | a stream of six frames (a sheet object, its carrier, "send me this sheet", kinds 4, 9 and 5) read by a station of kinds 1 to 3 and by one of kinds 1 to 5; a stream cut inside a frame; 5 lengths taken or ending the stream |
 | `d-contract-v4.json` | D, sections 2 and 3.2 | 3 version 4 contracts with their hashes (both halves of one link, and one without `settle_blocks`); 11 a reader refuses |
 | `d-net-settlement.json` | D, sections 3.3, 3.4, 3.10, 3.11 and 5 | one net period: the position, the net period document and its hash, the net key from both sides, the 104-byte payload, the 142-byte token, the whole signed net transaction with the coin it spends, a signed `NET_ACK` envelope, 4 tokens a reader refuses |
 | `d-usage-flow5.json` | D, sections 3.7 and 3.8 | 5 `flow5-v1` leaves (one with an IPv4 source written mapped), each with its key, key hash, leaf hash, subject, primary unit and dimensions; the tree order, leaf hashes and root; the empty tree's root; the usage root for one and for two directions; a disclosure proof for each; 12 leaves, 1 tree and 5 proofs a reader refuses |
@@ -57,6 +59,9 @@ block of four transactions whose root the files give.
 | The usage vectors, read by bflow | both leaf files: every leaf's key, hashes, subject, primary unit and dimensions; tree order and roots, the empty root, both usage roots; both proofs built by bflow byte for byte and verified; the payer's and payee's `METER_SUMMARY` built by bflow byte for byte; periods 1 and 2 reconciled by bflow's reconciler, giving the empty summary and the usage summary byte for byte, the reconciled leaves and root, no fault and no flag; every refusal refused | all agree. bflow sets a bad leaf aside and keeps the rest of a `METER_SUMMARY` where this tool refuses the document (D 3.9). Where D marks the sender inconsistent (a root, count, total or order that is not its leaves'), this reference reader refuses the summary: refusal is the reader's way of flagging, not the rule; bflow keeps the leaves and draws no proof from that tree |
 | The hop carrier vector, read by bgateway | the three bodies parsed and written back byte for byte; the two bodies sent on; 8 refusals; the stamp proof of the hop link's carrier, its record, the suite 1 key from the station's one-time key, the body opened; the origin's carrier inside checked on the sheet the origin showed, its publisher the origin | all agree |
 | bcommon's certified address vectors (document C), read here | 32 cases (checks 0 to 10 in order, the name of each refusal), 13 encodings, 8 `sec` values, 4 work rules, 4 derived prefixes, the registration key | 62 of 62 |
+| `a-wire.json`, read by bcommon and shard-common | terms parsed and version 1 written back (door); proof extension values answered by bcommon's door and shard-common's receiver; every PROOF object sent piece by piece to shard-common's receiver, with the status of the piece that completes it; evidence parsed, written back, and skipped | all agree |
+| `t-link.json`, read by bgateway | the stream read frame by frame and written back byte for byte, the largest frame, the cut stream, the 5 lengths | all agree |
+| bcommon, shard-common and bgateway's own, read here | 2 terms values (one with every integer at its largest); a PROOF object in three pieces and evidence of two entries; a stream of four frames with an unknown kind; the sizes of 38 carriers inside bcommon's proofs (interest 363 to 365, host 330 to 332, ownership 313 to 315) | all agree |
 | bvpc's record vectors (document F), read here | 32 signed envelopes (signature, magic, exact re-encoding), grants and route records by form, 2 static files | all agree |
 | bgateway's vectors (document E), read here | the hop carrier (3), suite 2 keys and sealed bodies, a static file | all agree |
 
@@ -65,10 +70,14 @@ block of four transactions whose root the files give.
 A second reader of the formats: it encodes, decodes, signs, verifies,
 seals and opens, and it builds and checks stamps, carriers, stamp proofs
 and sheet objects ([document A](brc-tbd-internet-postage.md) sections 2 to
-5 and 7). It is not a second gateway or a second door. It does not keep a
+5 and 7), the values of A section 8 (terms, PROOF pieces, the proof and
+evidence extensions) and link frames ([document T](brc-tbd-beef-over-ip.md)
+section 2). It is not a second gateway or a second door. It does not keep a
 record of stamps used or a view of spends (a case states them), follow a
 chain (a case gives the roots), check that a Merkle path has the height of
-its block's tree, speak BRC-223 (document A section 8), speak a link, run
+its block's tree, speak BRC-223 beyond the values of document A section 8
+(its header, signatures and messages), run a link (opening, locators,
+liveness, document T sections 3 to 5), run
 the forwarding checks of document E section 7.1 and 7.2 or a transit
 station's, run a channel (commitments, refunds, the flags and disputes of
 reconciliation, settled state across periods), or
@@ -145,8 +154,16 @@ version of this tool checked the site inside the authority step.
 | F | what each lookup question returns, the context, the order and paging | F 3.11 |
 | F | an exported prefix inside no grant is accepted | F 9, 15 |
 
+### Resolved in the text, fourth pass (A section 8 and T)
+
+| Document | Was missing or unclear | Now in |
+|---|---|---|
+| T | the byte order of the txid in "send me this sheet", and what a receiver does with an object that is not 32 bytes (the first implementation: the order the chain hashes it; skipped and counted) | T 2 |
+
 ### Still open
 
 | Document | Section | What is missing |
 |---|---|---|
 | D | 3.11 | whole commitment, re-anchor and refund transaction vectors |
+| A | 8.1 | which answer wins when an object breaks two rules (a kind not taken whose Total is out of bounds or whose bytes do not match Hash: the first implementation checks Total, then Hash, then the kind); what a piece of another object (another Kind, Total or Hash) does to one being assembled (the first implementation starts the new one); whether a reader refuses Reserved bytes that are not zero (the first implementation ignores them) |
+| A | 8.3 | a kind 2 value that is not 32 bytes at a door with no channel source: 0x05 (the kind is not taken) or 0x09 (the length); the first implementation answers 0x09 |
