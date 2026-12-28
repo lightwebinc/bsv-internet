@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">BEEF over IP: the Accountable Internet joined to the Internet as it is</title>
+  <desc id="d">Four networks side by side, each its own autonomous system. At a site, hosts send plain IP to bgateway, the site gateway. The gateway carries their packets in signed, sealed batches across a carrier's transit station, which forwards them without reading them, to a bgateway that is an Internet border in a provider's network. The border hands plain IP to the routers and hosts of traditional networks, reached by BGP as today. On the accountable side every batch proves from block headers who answers for it, whose address it comes from, which network it belongs to and who pays.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9aa3b5"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#3fbf7f"/>
+    </marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .proof { fill: #2a1f08; stroke: #e0a53a; stroke-width: 1.5; }
+      .zone { fill: none; stroke: #4a5366; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .hd { font-size: 17px; font-weight: 650; fill: #eef1f7; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .wb { font-size: 12px; font-weight: 500; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .gl { font-size: 12px; fill: #3fbf7f; }
+      .pl { font-size: 12.5px; fill: #e0a53a; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .gline { stroke: #3fbf7f; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+  <text class="hd" x="24" y="34">Accountable networks on one side, traditional networks on the other, one path end to end</text>
+
+  <!-- zones: one autonomous system each -->
+  <rect class="zone" x="16" y="56" width="322" height="178" rx="14"/>
+  <text class="lab" x="30" y="76">A site · AS 64496</text>
+  <rect class="zone" x="352" y="56" width="178" height="178" rx="14"/>
+  <text class="lab" x="366" y="76">A carrier · AS 64500</text>
+  <rect class="zone" x="544" y="56" width="178" height="178" rx="14"/>
+  <text class="lab" x="558" y="76">A provider · AS 64497</text>
+  <rect class="zone" x="752" y="56" width="192" height="178" rx="14"/>
+  <text class="lab" x="766" y="76">The Internet · AS 64498, 64499</text>
+
+  <!-- hosts -->
+  <rect class="box" x="30" y="100" width="118" height="100" rx="12"/>
+  <text class="h" x="44" y="130">Hosts</text>
+  <text class="s" x="44" y="150">ordinary IP,</text>
+  <text class="s" x="44" y="167">nothing to</text>
+  <text class="s" x="44" y="184">install</text>
+  <path class="line" d="M152 150H182" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- site gateway -->
+  <rect class="key" x="186" y="100" width="130" height="100" rx="12"/>
+  <text class="w" x="200" y="130">bgateway</text>
+  <text class="wb" x="200" y="150">site gateway:</text>
+  <text class="wb" x="200" y="167">signs, seals and</text>
+  <text class="wb" x="200" y="184">stamps batches</text>
+  <path class="gline" d="M322 150H360" marker-start="url(#g)" marker-end="url(#g)"/>
+
+  <!-- transit station -->
+  <rect class="node" x="366" y="100" width="140" height="100" rx="12"/>
+  <text class="h" x="380" y="130">Transit station</text>
+  <text class="s" x="380" y="150">forwards what it</text>
+  <text class="s" x="380" y="167">cannot read; paid</text>
+  <text class="s" x="380" y="184">as it is metered</text>
+  <path class="gline" d="M512 150H552" marker-start="url(#g)" marker-end="url(#g)"/>
+
+  <!-- border -->
+  <rect class="key" x="558" y="100" width="150" height="100" rx="12"/>
+  <text class="w" x="572" y="130">bgateway</text>
+  <text class="wb" x="572" y="150">Internet border:</text>
+  <text class="wb" x="572" y="167">checks each batch,</text>
+  <text class="wb" x="572" y="184">hands on plain IP</text>
+  <path class="line" d="M712 150H762" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- traditional -->
+  <rect class="box" x="766" y="100" width="164" height="100" rx="12"/>
+  <text class="h" x="780" y="130">Routers and hosts</text>
+  <text class="s" x="780" y="150">traditional networks,</text>
+  <text class="s" x="780" y="167">reached by BGP</text>
+  <text class="s" x="780" y="184">as today</text>
+
+  <!-- what travels -->
+  <text class="lab" x="177" y="254" text-anchor="middle">plain IP at the site</text>
+  <text class="gl" x="537" y="254" text-anchor="middle">between gateways: signed, sealed batches of IP packets</text>
+  <text class="lab" x="848" y="254" text-anchor="middle">plain IP</text>
+
+  <!-- what each side can check -->
+  <rect class="proof" x="16" y="274" width="706" height="106" rx="12"/>
+  <text class="h" x="32" y="302">Every batch proves itself, from block headers alone</text>
+  <text class="pl" x="32" y="328">Who answers for it: a stamp from a mined sheet</text>
+  <text class="pl" x="32" y="350">Whose address: a certified address</text>
+  <text class="pl" x="32" y="372">Which network: a grant signed by its owner</text>
+  <text class="pl" x="392" y="328">Who pays to carry it: a funded payment channel</text>
+  <text class="s" x="392" y="350">No station has to ask a server or trust</text>
+  <text class="s" x="392" y="372">the station before it.</text>
+
+  <rect class="box" x="752" y="274" width="192" height="106" rx="12"/>
+  <text class="h" x="766" y="302">As today</text>
+  <text class="s" x="766" y="328">The answers live beside</text>
+  <text class="s" x="766" y="350">the network: contracts,</text>
+  <text class="s" x="766" y="372">filters and registries.</text>
+</svg>
