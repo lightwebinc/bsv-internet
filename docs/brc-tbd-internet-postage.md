@@ -417,7 +417,7 @@ BRC-223 header (40 bytes):
 | Offset | Size | Field |
 |---|---|---|
 | 40 | 1 | Kind |
-| 41 | 3 | Reserved, zero |
+| 41 | 3 | Reserved: a sender writes zero, a reader ignores it |
 | 44 | 4 | Total: the object's length |
 | 48 | 4 | Offset of this piece |
 | 52 | 32 | Hash: SHA-256 of the whole object |
@@ -425,7 +425,9 @@ BRC-223 header (40 bytes):
 | 86 | ... | Piece, then the message's extensions, the signature last |
 
 Pieces MAY arrive in any order. The object is whole when every byte of Total
-has arrived, and is checked against Hash. Kinds:
+has arrived, and is checked against Hash. A hop assembles one object per
+sender at a time: a piece whose Kind, Total or Hash is not the object being
+assembled starts that new object, and the unfinished one is dropped. Kinds:
 
 | Kind | Object |
 |---|---|
@@ -444,7 +446,9 @@ loop sending its sheet. A door takes kind 5 objects whether the flag is set
 or not.
 
 The answers to PROOF. Only the piece that completes an object carries a
-status; a completed object sent again is answered as before, unless that
+status, and a hop judges in this order, stopping at the first that fails:
+Total (on every piece), then Hash (when whole), then the kind (the door's
+check of the object, last); a completed object sent again is answered as before, unless that
 answer was 0x08.
 
 | Case | Status |
@@ -497,6 +501,8 @@ soon; 0x07 no proof where one is needed; 0x08 the sheet is not held, or no
 verdict now; 0x09 refused. A topic inside the sender's free bound needs no
 proof. A proof extension with no value is answered 0x05. A hop that does not
 take a kind (3 always; 2 at a door with no channel source) answers 0x05.
+The value's shape is judged before the kind is: a kind 2 value that is not
+32 bytes is 0x09 at every door.
 
 A proof of kind 2 names a payment channel that the key which signed the
 message funds with this hop; a channel funded by another key admits

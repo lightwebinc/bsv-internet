@@ -882,6 +882,16 @@ def wire_files():
                 {"name": "the object is not its hash", "pieces": whole(1, obj, hh=B.sha256(obj + b"\x00")), "status": 9},
                 {"name": "kind 3, not taken", "pieces": whole(3, obj), "status": 5},
                 {"name": "two of three pieces", "pieces": [H(pieces[0]), H(pieces[2])], "status": None},
+                {"name": "a kind not taken whose bytes are not its hash (Hash before kind)",
+                 "pieces": whole(3, obj, hh=B.sha256(obj + b"\x00")), "status": 9},
+                {"name": "a kind not taken above MaxObject (Total first)", "pieces": whole(3, obj, total=(1 << 16) + 1),
+                 "status": 9},
+                {"name": "a piece of another object starts it; the unfinished one is dropped", "kind": 5,
+                 "pieces": [H(pieces[0]), H(pieces[1])] + whole(5, own), "object": H(own), "status": 0},
+                {"name": "the dropped object's last piece does not finish it", "pieces": [H(pieces[0]), H(pieces[1])]
+                 + whole(5, own) + [H(pieces[2])], "status": None},
+                {"name": "Reserved bytes not zero are ignored", "kind": 5,
+                 "pieces": [H(bytes([5, 1, 2, 3]) + bytes.fromhex(whole(5, own)[0])[4:])], "object": H(own), "status": 0},
             ],
         },
         "proof_extension": [
@@ -891,6 +901,8 @@ def wire_files():
             {"name": "kind 2 at a door with no channel source", "value": H(b"\x02" + hsh), "channel_source": False, "status": 5},
             {"name": "kind 2, 32 bytes", "value": H(b"\x02" + hsh), "channel_source": True, "status": None},
             {"name": "kind 2, 31 bytes", "value": H(b"\x02" + hsh[:31]), "channel_source": True, "status": 9},
+            {"name": "kind 2, 31 bytes, at a door with no channel source (shape before kind)",
+             "value": H(b"\x02" + hsh[:31]), "channel_source": False, "status": 9},
         ],
         "evidence": {
             "accepted": [{"name": "two host carriers", "value": H(B.evidence([(1, X(h["carrier"])), (1, X(size["host"][0]["carrier"]))])),
