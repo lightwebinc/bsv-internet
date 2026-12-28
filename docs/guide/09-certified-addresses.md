@@ -652,7 +652,9 @@ its policy, not part of the format.
 
 **Withdrawal is only as prompt as the view of spends.** A checker
 without one never learns that a registration was spent. A network that
-needs prompt withdrawal must give its checkers that view.
+needs prompt withdrawal must give its checkers that view. A checker that
+keeps a verdict, as a link end does for a stream, checks it again on a
+bound (once a minute on a link, chapter 10) and drops what fails.
 
 ## Summary
 

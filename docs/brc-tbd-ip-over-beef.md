@@ -294,6 +294,17 @@ fails is dropped alone and the rest of the batch is delivered:
 A certificate proves the interface identifier under the peer's key, never
 the prefix: the prefix is the grant's to give.
 
+A certificate taken stays true only while its registration does. An end
+that asks for certified sources MUST check every certificate in the
+stream's set again, by step 6 against its header source of the moment, at
+least once every 60 s, and MUST take out of the set the address of one
+that fails (`certificates_dropped`): its registration spent, where the end
+has a view of spends, or its block no longer the chain's at its height. A
+check that cannot be made counts as a failure, as at step 6. So a
+withdrawn or reorganized registration stops counting within 60 s and one
+check; the set holds at most 16, so the work is bounded. The stream goes
+on.
+
 An end shows its own certificates, at most 16, after its first offer on
 every stream. An end that passed over a certificate at step 2 sends one
 kind 5 frame once it has taken the peer's offer, at most once a stream.
