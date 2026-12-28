@@ -45,8 +45,9 @@ Three facts hold for every part here.
 
 1. **A gateway link is unicast.** A site with no multicast network at
    all can run a gateway: links, records over HTTP and headers are
-   enough. The network's topic is the second path, used where the
-   multicast network reaches.
+   enough. The network's topic carries what links do not: packets to
+   groups and to destinations no route names, where the multicast
+   network reaches.
 2. **Nothing is believed because of where it came from.** Every record
    and every batch is checked against block headers the checker obtained
    itself. That is why each part needs a *header source*.
@@ -230,8 +231,9 @@ repositories' own naming functions.
 
 The control topic is named from the network's own TopicID, so whoever
 knows the network's name can derive where its records are. With 16
-groups, other topics of the site share these two groups; the edge sorts
-them apart by TopicID.
+groups, other topics may share these groups (the multicast
+guide's site has a web site's topic on `FF05::B:100A`); whoever receives
+a group drops the others by TopicID.
 
 ### Ports and flows
 
@@ -265,7 +267,7 @@ network's defaults, listed in the multicast guide's Chapter 10.
 | The header source | every verifier on the gateway | proofs for new blocks cannot be checked; "not found" is treated as "not yet", never as "false" | a second source of another kind |
 | The meter's feed | the gateway: the feed goes stale | the last state holds for a set number of windows, then a funded subject is slowed; staleness alone never drops | the feed returns |
 | The edge or the interest relay | the gateway: no answer to interest | after the lifetime, the network's topic stops arriving; links are not affected | interest is announced again at every refresh |
-| A settlement leg | the gateway's operator | a new sheet or registration cannot be mined; traffic on stamps already mined goes on | another leg |
+| A settlement leg | the gateway's operator | a new sheet or registration cannot be mined; traffic on stamps already mined goes on until the sheet runs out of stamps or passes the receivers' age limit (144 blocks by default) | another leg |
 
 Chapter 15, *Operating it*, builds the diagnosis ladder from the second
 column.
@@ -322,7 +324,8 @@ column.
    can prove which key sent each batch and that the key committed coin.
    It cannot read the packets or see the inner addresses.
 7. Yes. Links, records over HTTP and headers are all unicast. It loses
-   the network's topic as a second path for its batches.
+   what the topic carries: packets to groups and to destinations no
+   route names (counted `out_no_route`), and hearing the control topic.
 8. The mined sheet and its Merkle path: the proof travels with the
    data. Chapter 6 batches many IP packets under one carrier.
 

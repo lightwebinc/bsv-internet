@@ -124,7 +124,7 @@ carrier shown twice, on either path, is caught once (T section 5).
 
 ## 7. Routing
 
-![Records to table](guide/figures/ch12-records-to-table.svg)
+![Records to table](guide/figures/fig-08-records-to-table.svg)
 
 | Piece | What it does | Document |
 |---|---|---|
@@ -170,7 +170,7 @@ BRC-103 session.
 
 ## 11. Security
 
-![Provenance chain](guide/figures/fig-21-provenance-chain.svg)
+![Provenance chain](guide/figures/fig-13-provenance-chain.svg)
 
 | Threat | Answer | Document |
 |---|---|---|

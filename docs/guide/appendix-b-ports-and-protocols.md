@@ -15,7 +15,7 @@ the multicast network are registered in the multicast guide,
 
 A gateway of a virtual network claims no port of its own on a multicast
 fabric. It reaches its peers over links it dials or accepts on the
-address its grant names ([Chapter 6](06-ip-over-beef.md)), and it
+locator its route record names ([Chapter 6](06-ip-over-beef.md)), and it
 reaches the services below. Every port is a default; a site may move
 any of them. Taught in [Chapter 9](09-gateways-at-a-site.md).
 
@@ -112,10 +112,14 @@ Defined by document E. A gateway counts each name, per network.
 | Table file | `bounds`, `form`, `critical`, `signature`, `signer`, `kind`, `field`, `network`, `expired`, `sequence`, `authority`, `site` |
 | Batch on a link | `link_screened`, `refused`, `not_allowed`, `park_full`, `park_aged`, `wrong_network`, `skipped`, `bad_offer`, `other_offer`, `bad_handover`, `clear_refused`, `unopened`, `bad_body` |
 | Batch on the topic | `topic_framing`, `topic_wrong_net`, `oversize`, `malformed`, `shape`, `not_allowed`, `wrong_network`, `type`, `topic_closed`, `sealed`, `no_key`, `bad_body`, `sheet_miss`, `bad_sheet`, `unopened`, `topic_not_member` |
-| Stamp and carrier | `duplicates`, `double_use`, `stale`, `refused` |
+| Stamp and carrier | `duplicates` (on a link; `duplicate` on the topic), `double_use`, `stale`, `refused` |
 | Packet from the network | `in_malformed`, `in_not_ipv6`, `in_oversize`, `in_source_routed`, `in_source`, `in_not_ours` |
 | Packet from the site | `out_malformed`, `out_not_ipv6`, `out_scope`, `out_source`, `out_source_routed`, `out_too_big`, `out_local`, `out_no_path`, `out_no_route`, `out_queue_full` |
 | Hop carrier at a station | `transit_refused_malformed`, `transit_refused_loop`, `transit_refused_hops`, `transit_refused_origin`, `transit_refused_sheet`, `transit_refused_duplicate`, `transit_refused_double_use`, `transit_refused_no_path`, `transit_refused_unfunded`, `transit_refused_slow`, `transit_refused_unmetered`, `transit_refused_network`, `transit_queue_full` |
+| Hop carrier at its destination | `transit_malformed`, `transit_not_ours`, `transit_loop`, `transit_origin`, `transit_stranger`, `transit_stream`, `transit_unverified`, `transit_queue_full` |
+| Certificates on a link | `certificates_taken`, `certificates_early`, `certificates_refused`, `certificates_dropped` |
+| Packet at an end that asks for certified sources | `not_ipv6`, `outside_prefix`, `forged_source`, `in_not_certified` |
+| Border | `in_internet`, `out_internet` |
 
 Batch body types: 1 packets, 2 key offer, 3 handover, 4 probe, 5 hop
 carrier. Suites: 0 not sealed, 1 one-time keys (links), 2 a key for one

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">A cloud site with a gateway in each zone</title>
-  <desc id="d">A cloud region with two zones. A gateway instance in each zone has its own key, grant and route, and both name the same site. A gateway at another site holds a link to one and uses the other gateway's route when the first has no link up.</desc>
+  <desc id="d">A cloud region with two zones. A gateway instance in each zone has its own key, grant and route, and both name the same site. A gateway at another site holds a sealed link to each and spreads its flows over both; when a zone is lost, only the flows of that gateway move to the other.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -63,11 +63,11 @@
   <text class="h" x="46" y="184">A far gateway</text>
   <text class="s" x="46" y="203">reads both route records</text>
   <path class="gline" d="M232 180 L476 144" marker-end="url(#g)" marker-start="url(#g)"/>
-  <path class="dash" d="M232 204 L476 252" marker-end="url(#d)"/>
-  <text class="glk" x="340" y="144" text-anchor="middle">preferred route, link up</text>
-  <text class="labk" x="340" y="254" text-anchor="middle">the other gateway's route, used</text>
-  <text class="labk" x="340" y="270" text-anchor="middle">when the first has no link up</text>
+  <path class="gline" d="M232 204 L476 252" marker-end="url(#g)" marker-start="url(#g)"/>
+  <text class="glk" x="340" y="144" text-anchor="middle">a link to each gateway</text>
+  <text class="labk" x="340" y="258" text-anchor="middle">equal preference: flows are spread;</text>
+  <text class="labk" x="340" y="274" text-anchor="middle">a lost gateway's flows move</text>
   <path class="line" d="M694 144 L740 180"/>
   <path class="line" d="M694 252 L740 204"/>
-  <text class="lab" x="32" y="336">Green: sealed. Gray: plain IPv6 inside the site. Dashed: a route held in reserve. Both gateways name the same site.</text>
+  <text class="lab" x="32" y="336">Green: sealed. Gray: plain IPv6 inside the site. Both gateways name the same site and do not link to each other.</text>
 </svg>

@@ -68,14 +68,14 @@ reachability to other sites, with proof of who sent what.
 
 | Part | In a cloud |
 |---|---|
-| The gateway | one instance, or two in different zones, each with its own key and grant, or sharing a site (Chapter 12, *Virtual networks across providers*, Section 12.4) |
+| The gateway | one instance, or two in different zones, each with its own key, grant and route, naming one site (Chapter 12, *Virtual networks across providers*, Section 12.4) |
 | Its locator | a public address and port the provider maps to the instance; that address goes in the gateway's route record |
 | The inside | the provider's routing table sends the network's prefix to the gateway instance; the source and destination check is off on that instance |
 | The inner packet size | the network record's inner size limit, 1280 by default (document E, section 6.4) |
 | Filters | inbound to the locator from anywhere the network's gateways are; nothing else on that address |
 
-This carries any IPv6 traffic between member sites. It needs no router,
-no routing protocol toward the provider and no tunnel. Chapter 12
+This carries any IPv6 traffic between member sites. It needs no
+multicast router, no multicast routing and no tunnel. Chapter 12
 builds a whole network this way.
 
 > **Privacy and provenance.** The provider sees the gateway's address,
@@ -121,14 +121,16 @@ flows sort as follows.
 
 Because either gateway of a pair may be the one that opens, a gateway
 instance must accept inbound connections on its locator. A rule that
-allows only outbound leaves half its links down.
+allows only outbound leaves down every link where the peer has the
+lower key.
 
 ## 11.5 Zones and regions as failure domains
 
 ![A cloud site with a gateway in each zone](figures/fig-11-zones.svg)
 
 *Figure 11-2. Two gateway instances, one per zone, sharing one site. A
-far gateway moves its flows when a zone is lost.*
+far gateway links to both; when a zone is lost, the flows of its gateway
+move to the other.*
 
 A **zone** is one or more data centers with their own power and
 network. A **region** is a group of zones a few milliseconds apart.
@@ -136,16 +138,24 @@ network. A **region** is a group of zones a few milliseconds apart.
 | Domain | Put in each one | So that losing it means |
 |---|---|---|
 | Instance | one gateway | the site's other gateway carries on |
-| Zone | one gateway of the site, with its own key, grant and route | far gateways use the other gateway's route |
+| Zone | one locator of a gateway, or one gateway of the site with its own key, grant and route | far gateways move to another locator, or to the other gateway's route |
 
-**Give the site a gateway per zone.** Chapter 12, Section 12.4, gives
-the two ways to multi-home a site. One gateway may list up to 16
-locators in its route record, which survives the loss of a path or a
-provider but not of the instance. Several gateways may share one site,
-each with its own grant and route, which also survives the loss of a
-gateway or a zone: the far end uses the route with the highest
-preference that has a link up, and only the flows of the gateway that
-went down move.
+Chapter 12, Section 12.4, gives the two ways to multi-home a site. Both
+apply to zones.
+
+**Give a gateway a locator per zone.** A route record lists up to 16
+locators with a priority and a weight; the far end moves to another when
+one stops answering. This survives the loss of a path or a provider, but
+not of the instance: one gateway is one process.
+
+**Or give the site a gateway per zone.** Several gateways may share one
+site, each with its own key, grant and route. This also survives the loss
+of a gateway or a zone. Every far gateway that holds a route links to
+each of them. It uses the route with the highest preference that has a
+link up; among routes of equal preference it spreads flows by a hash, so
+only the flows of the gateway that went down move. Two limits come with
+it: gateways of one site do not link to each other, and a site with
+several gateways delivers topic traffic more than once (Chapter 12).
 
 Inside the cloud site the provider's routing table must follow, and
 this is the part to test. A site's routers normally learn of a gateway
@@ -160,9 +170,9 @@ the others as any two sites do, by a sealed link (Chapter 12).
 
 Clouds commonly bill for bytes that leave a zone, a region or the
 provider. This guide gives no prices. It can say what decides the
-bytes: a gateway carries only what member hosts send each other, and the
-carrier around each batch. Nothing is carried that no host asked to
-send.
+bytes: a gateway carries what member hosts send each other, the
+carrier around each batch, and the link's own upkeep: sheets, key
+offers, handovers, and one probe an interval on a quiet link.
 
 ## Summary
 
@@ -172,7 +182,7 @@ send.
 | How do workloads reach the virtual network? | the provider's routing table sends the network's prefix to the gateway instance |
 | What packet size applies? | the network record's inner limit, 1280 by default; the provider's path size only shapes TCP segments |
 | Which filter rule is easy to miss? | inbound to the locator: either end of a link may open it |
-| What are the failure domains? | instance and zone: a gateway per zone, all naming one site |
+| What are the failure domains? | instance and zone: a locator per zone, or a gateway per zone, all naming one site |
 | What can the provider see? | addresses, sizes, timing and the signing key of each batch; not the packets inside |
 
 ## Review questions
@@ -200,8 +210,8 @@ send.
 2. Nothing they can see. The link is a TCP stream, and TCP fits its
    segments to the path. The inner packet size is still the network
    record's limit.
-3. Half its links never come up. The gateway with the lower key opens
-   each link, so for some neighbors this instance is the one that must
+3. Every link where the peer has the lower key never comes up. The
+   gateway with the lower key opens each link, so for some neighbors this instance is the one that must
    accept the connection.
 4. Each gateway holds its own grant and route, and both name the same
    site, so far gateways use the surviving gateway's route. The routing

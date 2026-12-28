@@ -51,7 +51,8 @@ three. It asks every network on the path for unicast between fixed
 addresses, and it puts the missing answers in the traffic.
 
 Two questions have stopped networks from carrying each other's traffic
-in new ways before: *who pays for it*, and *who answers for the sender*.
+in new ways before, multicast between networks among them: *who pays
+for it*, and *who answers for the sender*.
 A network asked to carry something for a stranger had no bound on what
 it was agreeing to. Chapter 4, *Postage*, and Chapter 7, *The payment
 channel*, are this system's answers to those two, and the rest of this
@@ -81,7 +82,8 @@ providers that offer nothing but unicast (Chapter 12, *Virtual networks
 across providers*). It needs no tunnel protocol and no agreement with
 the networks in between. It has its own size arithmetic, for the packets
 inside a batch, which Chapter 6 works through. On a TCP link, TCP
-repairs loss on the path.
+repairs loss on the path. On a topic, the object plane's repair fills
+gaps (the multicast guide, Chapter 5).
 
 ## 10.3 The tiers
 

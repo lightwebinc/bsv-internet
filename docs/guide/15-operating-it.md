@@ -59,7 +59,7 @@ in the path. Then add these.
 | Resource | Saturates when | Where to read it |
 |---|---|---|
 | Link between gateways | the unicast path is slower than the site feeding it | the gateway's link counters; the interface's drops |
-| Gateway | batches wait for keys or links | `park_full`, `park_aged` (Chapter 6, *IP over BEEF*) |
+| Gateway | carriers wait for their sheet | `park_full`, `park_aged` (Chapter 6, *IP over BEEF*) |
 | Payment channel | commitments stop covering what was delivered | the gate state (Chapter 7, *The payment channel*) |
 | Header source | the tip stops advancing, or sources disagree | the header service's tip height and its age |
 | Record host | records beyond its bounds | `bvpc_records`, `bvpc_dropped_total` |
@@ -228,7 +228,7 @@ The answer says what to add.
 | Part | Bounded by | Add |
 |---|---|---|
 | A door | the checks per request, and its record of stamps used | the door's period and sheet age bound the record |
-| A gateway | one use per stamp kept on disk; links and keys held; batches parked for a key | per-network bounds are separate, so one network does not starve another |
+| A gateway | one use per stamp kept on disk; links and keys held; carriers parked for their sheet | per-network bounds are separate, so one network does not starve another |
 | A sheet | stamps per sheet; one stamp per batch | mint sooner; batching packets spreads a stamp over many |
 | A channel | the lookahead, the prepay cap, the keys a summary carries (Chapter 14) | terms of the contract |
 | A record host | records, names and networks held | another host; a gateway asks every one named |

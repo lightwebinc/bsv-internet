@@ -111,7 +111,7 @@ A few are kept here in one line because this guide leans on them.
 | Term | Meaning | Defined in |
 |---|---|---|
 | **Gate** | a station's view of whether a payer is paid ahead: funded, lapsed, delinquent or closed | 7 |
-| **Gateway** | a station that carries a site's IPv6 packets in signed, sealed batches and checks the batches of others | 2, 6 |
+| **Gateway** | a station that carries a site's IPv6 packets in signed, sealed batches and checks the batches of others. Not an AMT gateway, which is a tunnel end for multicast (the multicast guide, Chapter 11) | 2, 6 |
 | **Generated address (CGA)** | an address whose interface identifier is a hash of a public key (RFC 3972) | 5 |
 | **Geneve** | Generic Network Virtualization Encapsulation (RFC 8926): an overlay that wraps Ethernet frames in UDP, with options | 11 |
 | **Grant (member grant)** | the owner's signed word that a key may use given prefixes | 1, 3 |
