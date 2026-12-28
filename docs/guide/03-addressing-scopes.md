@@ -22,36 +22,26 @@ Every identifier in the system answers two questions: *what does it
 name?* and *how far does it reach?* There are two families.
 
 **Underlay scopes** belong to the IP network. A unicast address reaches
-as far as its prefix is routed. On the multicast network a router
-decides how far a group reaches by the scope nibble in the address and
-by where its scope boundaries are configured.
+as far as its prefix is routed.
 
 **Overlay scopes** are sets of keys. Who is inside is decided by a
 signature: a member holds a grant, two gateways of a link hold each
 other's one-time keys, a topic reaches whoever asked for it. No router
 configuration defines them and none can widen them.
 
-This chapter is about the overlay scopes. Section 3.2 recalls the little
+This chapter is about the overlay scopes. Section 3.2 says the little
 of the underlay that the rest of the guide uses.
 
-## 3.2 The underlay, in one table
+## 3.2 The underlay
 
-The multicast network's addressing is taught in the multicast guide,
-[Chapter 2, *Addressing scopes*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/02-addressing-scopes.md). Three
-facts from it are enough here.
+A gateway link is a TCP stream to a **locator** (Section 3.5): an
+ordinary unicast address and a port. Nothing else of the underlay
+matters to the rest of this guide.
 
-| Fact | Detail |
-|---|---|
-| A group | has the form `FF0X::B:idx`: a scope nibble `X` (link, site, organization or global), the group ID `0x000B`, and a 16-bit index |
-| A topic picks its group | by arithmetic on its TopicID: many topics share one group, and only an edge sorts them apart |
-| A join names a shard | joining a group tells the network which shard a host wants, not which topic |
-
-The example network of this guide is named `tm_example_network`. Its
-TopicID begins `a9f13453`. At the example site, which runs 4 shard bits,
-its batches travel on the group `FF05::B:100A`.
-
-A gateway link uses none of this. It is a TCP stream to a **locator**
-(Section 3.5).
+A gateway that also uses a topic of the multicast network sends to and
+joins that network's group addresses. They are taught in the multicast
+guide, [Chapter 2, *Addressing scopes*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/02-addressing-scopes.md),
+and are not repeated here.
 
 ## 3.3 Topic identifiers and names
 

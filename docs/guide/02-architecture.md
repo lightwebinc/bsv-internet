@@ -5,8 +5,9 @@
 - name each plane of the system, what it carries and what it depends on
 - place every part against the layer model you already use
 - follow one IP packet from host to host through two gateways
-- say what the system asks of the multicast network underneath it, and
-  where that network is described
+- say when a multicast topic is used beside a link, and where that
+  network is described
+
 - name the four roles a station can play
 - explain how a few mined transactions root a station
 
@@ -16,8 +17,8 @@
 
 *Figure 2-1. Everything above the dashed line runs on stations.
 Everything below it is ordinary networking, unchanged. Amber boxes are
-proofs; the green box seals. The two gray boxes belong to the multicast
-network, which has a guide of its own.*
+proofs; the green box seals. The gray box beside IP over BEEF is the one optional
+part: a topic of the multicast network, which has a guide of its own.*
 
 Read Figure 2-1 from the bottom.
 
@@ -29,7 +30,8 @@ Part III covers a site, the providers between sites, and clouds.
 
 1. **Carriers of batches.** *IP over BEEF* puts IP packets into signed,
    sealed batches between gateways. A batch travels on a *link*, a TCP
-   stream between two gateways, or on a *topic* of the multicast network
+   stream between two gateways. That is all a network needs. Where a
+   multicast network is present, a batch may also travel on a *topic*
    (Section 2.3).
 2. **Four kinds of proof** that ride in or beside the batches: *postage*
    (who answers), *certified addresses* (whose address), the *payment
@@ -72,28 +74,23 @@ site*, places the header service beside a gateway.
 > learns whom the station talks to. This is what "from block headers
 > alone" buys beyond independence.
 
-## 2.3 The network underneath
+## 2.3 The optional multicast path
 
-A gateway link is plain unicast and needs no other system. The second
-way to move a batch, the topic, uses the **multicast network**: BSV
-Layered Multicast, specified in BRC-124 to BRC-149 and BRC-223 and
-taught in [the multicast guide](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/README.md). This guide does not
-teach it. It relies on five facts about it.
+A gateway link is plain unicast and needs no other system. Traffic routed between the sites of a network needs links
+and nothing else.
 
-| Fact | What it means here |
-|---|---|
-| One to many | a sender submits an object once; the network delivers it to every receiver that asked |
-| Topics | an object is published on a **topic**, a name whose SHA-256 is its 32-byte **TopicID**. A virtual network is named by a topic |
-| Numbered and repaired | every frame is numbered within its flow at ingress, and a receiver that sees a gap asks for the missing frame |
-| Interest stops at the edge | a receiver asks an **edge** for topics with small UDP messages (BRC-223). No router ever holds a list of topics |
-| It carries the live feed | it does not store history |
+Where a site also has the **multicast network** (BSV Layered Multicast,
+specified in [bsv-multicast](https://github.com/lightwebinc/bsv-multicast)),
+a gateway can use it as a second path, for traffic to groups and to
+destinations no route names yet. It publishes a batch once on a
+**topic**, and the network delivers it to every member that asked for
+that topic. A topic is a name; the SHA-256 of the name is its 32-byte
+**TopicID**. A virtual network is named by a topic, which is why the
+word appears throughout this guide even where no multicast is in use.
 
-A gateway reaches that network as any consumer does: it submits objects
-to an ingress, and asks an edge for the topic of its network. The
-multicast guide gives the frames
-([Chapter 5, *The object plane, gaps and repair*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/05-object-plane-and-repair.md))
-and the interest messages
-([Chapter 6, *Topic interest*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/06-topic-interest.md)).
+That is all this guide says about it. Frames, groups, repair, topic
+interest and how to build such a network are in
+[the multicast guide](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/README.md).
 
 ## 2.4 Postage: who answers
 
@@ -236,9 +233,8 @@ Chapter 8, *Virtual network records*, gives the formats and Chapter 12,
 door for batches, and an edge of the multicast network that asks for
 postage is a door for topic interest.
 
-The multicast network has roles of its own (sender, proxy, listener,
-retry endpoint, edge, consumer). A gateway meets two of them: it submits
-to a proxy and it is a consumer of an edge.
+A gateway that uses a topic is an ordinary sender and receiver of the
+multicast network (Section 2.3).
 
 ## 2.10 Mined transactions root a station
 
@@ -266,7 +262,7 @@ enrolled anywhere first.
 |---|---|---|
 | Postage | nothing | a mined sheet; headers at the door |
 | Certified addresses | nothing | a mined registration; headers at the checker |
-| IP over BEEF | TCP between gateways; or, for a topic, an ingress and an edge of the multicast network | postage, plus the owner's signed grants |
+| IP over BEEF | TCP between gateways (a topic is optional, Section 2.3) | postage, plus the owner's signed grants |
 | Payment channel | an authenticated session between the two stations | funding and settlement transactions |
 | Virtual networks | a lookup service for records, or a static signed file | the owner's proven topic |
 
@@ -275,7 +271,7 @@ enrolled anywhere first.
 | Plane or part | Carries | Proof it adds |
 |---|---|---|
 | Settlement | block headers | the footing for every other proof |
-| The multicast network (its own guide) | objects on topics, one to many | a number per flow, so a loss is known |
+
 | Postage | a stamp with each request | a key with committed coin answers |
 | Certified addresses | nothing on the wire but a certificate | the address belongs to the key |
 | IP over BEEF | IP packets in sealed batches | sender, network and source are checked; the middle cannot read |
@@ -288,8 +284,8 @@ enrolled anywhere first.
 2. Why does Layer 3 appear twice in Figure 2-1?
 3. Name the two ways a batch travels between gateways, and what each is
    sealed to.
-4. Which facts about the multicast network does this guide rely on, and
-   where are its frames taught?
+4. Does a virtual network need a multicast network? What uses one
+   when it is present?
 5. A batch reaches a gateway both on a link and on the topic. How many
    times are its packets delivered, and why?
 6. Which of these can read the packets it forwards: a transit station, a
@@ -306,10 +302,9 @@ enrolled anywhere first.
 3. A link, sealed to one-time keys the two gateways exchange in signed
    offers; and the network's topic, sealed to a key for one period that
    each sender hands to members.
-4. Delivery is one to many; objects are published on topics named by a
-   TopicID; frames are numbered and repaired; interest stops at the edge;
-   only the live feed is carried. The frames and messages are in the
-   multicast guide.
+4. No. Links between gateways are unicast and carry routed traffic on
+   their own. A topic, where present, carries group traffic, traffic
+   with no route yet, and records. It is taught in the multicast guide.
 5. Once. One verifier and one record of stamps used serve every link and
    the topic, so the second arrival is a duplicate.
 6. The two borders can, because each is a member that opens batches and
