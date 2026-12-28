@@ -21,8 +21,8 @@ After this chapter you will be able to:
 This chapter gives no rates, sizes or thresholds. Those belong to your
 plant and your measurements. It gives the method and the names.
 
-The network underneath (proxies, listeners, repair, interest relays,
-switches and hosts) is operated by the same method. Its inventory, its
+A multicast network, where a site runs one, is operated by the same
+method. Its inventory, its
 counters, its decision trees and its capture recipes are in the
 multicast guide,
 [Chapter 15, *Operating it*](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/15-operating-it.md).
@@ -52,9 +52,8 @@ Three rules make it work.
 
 ### The inventory
 
-Start with the rows of the network underneath, from the multicast
-guide: hosts, NICs, switches, sockets, and the daemons if a fabric is
-in the path. Then add these.
+Start with the hosts, NICs, switches and sockets on the path. Where a
+multicast fabric is in the path, add its rows from the multicast guide. Then add these.
 
 | Resource | Saturates when | Where to read it |
 |---|---|---|

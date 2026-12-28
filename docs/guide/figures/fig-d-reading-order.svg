@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">The specifications, in reading order</title>
-  <desc id="d">Seven steps: the multicast network underneath, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks, each with its draft letter and the chapters that teach it.</desc>
+  <desc id="d">Seven steps: the multicast network, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks, each with its draft letter and the chapters that teach it.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -46,7 +46,7 @@
   <rect class="node" x="32" y="64" width="206" height="90" rx="10"/>
   <text class="h" x="46" y="88">The multicast network</text>
   <text class="s" x="46" y="107">BRC-124 to 149, BRC-223</text>
-  <text class="s" x="46" y="124">the multicast guide</text>
+  <text class="s" x="46" y="124">optional path; its own guide</text>
   <rect class="proof" x="262" y="64" width="206" height="90" rx="10"/>
   <text class="h" x="276" y="88">1 Internet Postage</text>
   <text class="s" x="276" y="107">draft A</text>

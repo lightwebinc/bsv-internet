@@ -132,18 +132,15 @@ narrower than three bytes. Rows after a variable-length field are labeled
 small generator under `tools/examples-chNN-MM/` that builds every hex dump
 with a public encoder or from the specification's layout, and decodes it
 back. Examples share one cast, at site `2001:db8::/48` with 4 shard bits.
-It is the cast of the multicast guide, with the gateway rows added, so
-that a reader of both meets one site:
+The addresses are those of the multicast guide's worked site, so that
+a reader of both meets one site. Only the hosts this guide uses are
+listed:
 
 | Who | Address |
 |---|---|
-| ingress proxies (senders to the groups) | `2001:db8:0:1::10`, `::11` |
-| listeners | `2001:db8:0:2::20`, `::21` |
-| retry endpoints | `2001:db8:0:2::30`, `::31` |
-| manifest sender | `2001:db8:0:2::40` |
 | router `r1` | `::1` on each segment |
 | delivery, submit, management segments | `2001:db8:0:3::/64`, `:4::/64`, `:f::/64` |
-| interest relay | `2001:db8:0:3::2` |
+| interest relay (only where a topic is used) | `2001:db8:0:3::2` |
 | overlay hosts (engine, bridge, header daemon) | `2001:db8:0:3::50`, `::51` |
 | storage node, web node, name server | `2001:db8:0:3::60`, `::70`, `::80` |
 | site gateway | `2001:db8:0:3::90` |
@@ -183,7 +180,7 @@ style of the repository's other figures:
 | `.node` | a station or host in the subject | fill `#0b1426`, stroke `#5b93f5` |
 | `.key` | the part the figure is about | fill `#2f6fde` |
 | `.h` / `.s` / `.lab` | heading, small text, label | 15px 650 `#eef1f7`; 12.5px `#b4bccb`; 12px `#b4bccb` |
-| `.line` / `.plane` | a link; the multicast plane | `#9aa3b5` 1.6; `#5b93f5` 2.4 |
+| `.line` / `.plane` | a link; a multicast topic (the optional path) | `#9aa3b5` 1.6; `#5b93f5` 2.4 |
 | `.proof` / `.seal` | provable; sealed | fill `#2a1f08` stroke `#e0a53a`; fill `#0a2418` stroke `#3fbf7f` |
 | `.bad` / `.rline` | a fault; a dropped copy | fill `#1f1414` stroke `#c26b6b`; dashed `#c26b6b` |
 | `.zone` | a dashed container (a site, a VLAN, a failure domain) | stroke `#4a5366`, dashed, no fill |
