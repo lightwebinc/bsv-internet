@@ -197,43 +197,42 @@ There is no default port: the listener is told one.
 
 ## 9.7 One site with a gateway
 
-![The medium reference design of the multicast guide with a site gateway on the delivery segment](figures/fig-09-site.svg)
+![A site LAN behind a gateway, the services the gateway asks, its links to peer gateways, and the optional multicast network](figures/fig-09-site.svg)
 
-*Figure 9-2. A site that runs the multicast network, with a gateway
-added. Nothing new is on the fabric VLAN.*
+*Figure 9-2. A site with a gateway. The dashed box on the right is
+optional: only a site that also uses the network's topic has it.*
 
-The site in Figure 9-2 is the worked site of the multicast guide: a
-fabric VLAN with proxies, listeners and retry endpoints, and a delivery
-segment where every other machine sits and speaks unicast only. The
-gateway is one more machine on the delivery segment, with a second
-attachment to the site LAN whose packets it carries.
+The gateway has two attachments: the site LAN whose packets it carries,
+and a service segment where it reaches what it depends on. Everything
+it speaks is unicast. Where the site also runs the multicast network
+(the worked site of the multicast guide), the gateway sits on that
+site's delivery segment like any other consumer, and nothing new goes
+on the fabric.
 
 | Host | Address | Runs |
 |---|---|---|
 | Gateway | `2001:db8:0:3::90`, and the site LAN | the site gateway, its meter, a header daemon |
 | Overlay hosts | `2001:db8:0:3::50`, `::51` | the engine with the bvpc module: the network's records |
-| Interest relay | `2001:db8:0:3::2` | relays topic interest from this segment toward the edge |
+| Interest relay (only with the topic) | `2001:db8:0:3::2` | relays topic interest from this segment toward the edge |
 
 Two overlay hosts are the minimum: a gateway that asks two hosts cannot
 be fooled by one that withholds.
 
-### The network's topics and their groups
+### The network's topics
 
-The two topics of the example network, with the group each TopicID
-picks at site scope with 4 shard bits. The table is the output of the
+The two topics of the example network. The table is the output of the
 chapter's generator (`tools/examples-ch09/`), which calls the public
 repositories' own naming functions.
 
-| Unit | Topic | TopicID starts | Group |
-|---|---|---|---|
-| bvpc control topic | `tm_bvpc_a9f13453…f2f6c328` | `61f92f0f` | `FF05::B:1006` |
-| The virtual network's packets | `tm_example_network` | `a9f13453` | `FF05::B:100A` |
+| Unit | Topic | TopicID starts |
+|---|---|---|
+| bvpc control topic | `tm_bvpc_a9f13453…f2f6c328` | `61f92f0f` |
+| The virtual network's packets | `tm_example_network` | `a9f13453` |
 
 The control topic is named from the network's own TopicID, so whoever
-knows the network's name can derive where its records are. With 16
-groups, other topics may share these groups (the multicast
-guide's site has a web site's topic on `FF05::B:100A`); whoever receives
-a group drops the others by TopicID.
+knows the network's name can derive where its records are. On a multicast network each topic falls in a group that other
+topics may share; which group, and how a receiver sorts topics apart,
+is in the multicast guide, Chapter 2.
 
 ### Ports and flows
 

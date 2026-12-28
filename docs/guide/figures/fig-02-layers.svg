@@ -53,19 +53,16 @@
   <text class="lab" x="693" y="140" text-anchor="middle">Virtual networks (F)</text>
   <text class="lab" x="693" y="158" text-anchor="middle">grants, routes,</text>
   <text class="lab" x="693" y="173" text-anchor="middle">peering, borders</text>
-  <rect class="box" x="200" y="192" width="180" height="62" rx="10"/>
-  <text class="h" x="290" y="218" text-anchor="middle">Multicast object plane</text>
-  <text class="s" x="290" y="238" text-anchor="middle">the multicast network</text>
-  <rect class="box" x="390" y="192" width="180" height="62" rx="10"/>
-  <text class="h" x="480" y="218" text-anchor="middle">Topic interest</text>
-  <text class="s" x="480" y="238" text-anchor="middle">the multicast network</text>
-  <rect class="seal" x="580" y="192" width="180" height="62" rx="10"/>
-  <text class="h" x="670" y="218" text-anchor="middle">IP over BEEF (E)</text>
-  <text class="s" x="670" y="238" text-anchor="middle">batches, seals, gateways</text>
+  <rect class="seal" x="200" y="192" width="370" height="62" rx="10"/>
+  <text class="h" x="385" y="218" text-anchor="middle">IP over BEEF (E) on BEEF over IP (T)</text>
+  <text class="s" x="385" y="238" text-anchor="middle">batches, seals, gateways, links</text>
+  <rect class="box" x="580" y="192" width="180" height="62" rx="10"/>
+  <text class="h" x="670" y="218" text-anchor="middle">A multicast topic</text>
+  <text class="s" x="670" y="238" text-anchor="middle">optional second path</text>
   <rect class="box" x="200" y="264" width="560" height="46" rx="10"/>
-  <text class="s" x="480" y="292" text-anchor="middle">UDP datagrams (frames, interest)  ·  TCP streams (lanes, gateway links)</text>
+  <text class="s" x="480" y="292" text-anchor="middle">TCP streams: the links between gateways</text>
   <rect class="box" x="200" y="320" width="560" height="46" rx="10"/>
-  <text class="s" x="480" y="348" text-anchor="middle">IPv6 unicast and multicast  ·  MLDv2  ·  PIM source-specific trees</text>
+  <text class="s" x="480" y="348" text-anchor="middle">IPv6 unicast</text>
   <rect class="box" x="200" y="376" width="560" height="46" rx="10"/>
   <text class="s" x="480" y="404" text-anchor="middle">Ethernet, tunnels, any link</text>
   <rect class="proof" x="780" y="60" width="156" height="194" rx="10"/>
