@@ -2001,3 +2001,155 @@ def check_ownership(proof, header_at, want=None):
     _sheet_root(raw_sheet, bumps[0], header_at)
     return {"name": name, "topic": topic, "sheet": sheet_txid, "n": n, "height": bumps[0][0],
             "owner": r["identity"], "carrier": r["carrier"]}
+
+
+# ------------------------------------------- document A: sizes, section 8
+
+PAYLOAD_LEN = {b"tir": 122, b"tih": 89, b"tio": 73}
+
+
+def carrier_size_range(payload_len):
+    """Section 3, table by profile: one input signature of 71 or 72 bytes
+    (the sighash byte counted) and a record signature of 70 to 72 bytes."""
+    pay_push = payload_len + (1 if payload_len <= 75 else 2)
+    script = 34 + 1 + pay_push + 1 + 1  # key push, CHECKSIG, payload, sig push opcode, 2DROP
+    fixed_part = 4 + 1 + 36 + 1 + 1 + 4 + 1 + 8 + 1 + 4  # version .. lock time
+    return fixed_part + 71 + script + 70, fixed_part + 72 + script + 72
+
+
+TERMS_LEN = 59
+
+
+def terms(door, accepts, requires, flags, floor, period, max_age, max_object, lane_port, version=1):
+    """Section 8.2."""
+    return (bytes([version]) + door + bytes([accepts, requires, flags]) + struct.pack(">QIIIH", floor, period,
+                                                                                         max_age, max_object, lane_port))
+
+
+def read_terms(b):
+    """Section 8.2: any version of 1 or more, at least 59 bytes, later bytes
+    and unknown flag bits ignored."""
+    if len(b) < TERMS_LEN:
+        raise Refused("length", "terms shorter than 59 bytes")
+    if b[0] < 1:
+        raise Refused("version", "terms version 0")
+    floor, period, max_age, max_object, lane = struct.unpack(">QIIIH", b[37:59])
+    return {"version": b[0], "door": b[1:34], "accepts": b[34], "requires": b[35],
+            "made_out": bool(b[36] & 1), "owned": bool(b[36] & 2), "floor": floor, "period": period,
+            "max_age": max_age, "max_object": max_object, "lane_port": lane}
+
+
+PROOF_HEADER = 40  # the BRC-223 header before a PROOF piece
+
+
+def proof_piece(kind, total, offset, whole_hash, piece):
+    """Section 8.1: the bytes from offset 40 of a PROOF message (the piece; no extensions)."""
+    return bytes([kind]) + bytes(3) + struct.pack(">II", total, offset) + whole_hash + struct.pack(">H", len(piece)) + piece
+
+
+def read_proof_piece(b):
+    """Section 8.1, the piece from offset 40. Returns the fields; the
+    extensions after the piece are left to BRC-223."""
+    if len(b) < 46:
+        raise Refused("length", "short PROOF piece")
+    total, offset = struct.unpack(">II", b[4:12])
+    plen = struct.unpack(">H", b[44:46])[0]
+    if len(b) < 46 + plen:
+        raise Refused("length", "piece runs past the message")
+    return {"kind": b[0], "reserved": b[1:4], "total": total, "offset": offset, "hash": b[12:44],
+            "piece": b[46:46 + plen], "rest": b[46 + plen:]}
+
+
+PROOF_KINDS_TAKEN = (1, 5)
+
+
+def assemble_proof(pieces, max_object, kinds=PROOF_KINDS_TAKEN):
+    """Section 8.1: pieces in any order. Returns (status, object or None);
+    status None means not whole yet."""
+    first = read_proof_piece(pieces[0])
+    total, h, kind = first["total"], first["hash"], first["kind"]
+    if total == 0 or total > max_object:
+        return 0x09, None
+    if kind not in kinds:
+        return 0x05, None
+    buf, have = bytearray(total), set()
+    for p in pieces:
+        q = read_proof_piece(p)
+        if (q["kind"], q["total"], q["hash"]) != (kind, total, h) or q["offset"] + len(q["piece"]) > total:
+            return 0x09, None
+        buf[q["offset"]:q["offset"] + len(q["piece"])] = q["piece"]
+        have.update(range(q["offset"], q["offset"] + len(q["piece"])))
+    if len(have) < total:
+        return None, None
+    if sha256(bytes(buf)) != h:
+        return 0x09, None
+    return 0x00, bytes(buf)
+
+
+def proof_extension_status(value, channel_source=False):
+    """Section 8.3, what the shape alone decides: 0x05 empty or a kind not
+    taken, 0x09 a channel id that is not 32 bytes; None goes on to the
+    kind's own check."""
+    if not value:
+        return 0x05
+    if value[0] == 1:
+        return None
+    if value[0] == 2:
+        if not channel_source:
+            return 0x05
+        return None if len(value) == 33 else 0x09
+    return 0x05
+
+
+def evidence(entries):
+    """Section 8.4."""
+    return b"".join(bytes([k]) + struct.pack(">H", len(v)) + v for k, v in entries)
+
+
+def read_evidence(b):
+    """Section 8.4: a list of (kind, value), or None when the value does
+    not parse (it is skipped, not refused)."""
+    out, at = [], 0
+    if not b:
+        return None
+    while at < len(b):
+        if at + 3 > len(b):
+            return None
+        n = struct.unpack(">H", b[at + 1:at + 3])[0]
+        if n == 0 or at + 3 + n > len(b):
+            return None
+        out.append((b[at], b[at + 3:at + 3 + n]))
+        at += 3 + n
+    return out
+
+
+# ---------------------------------------- document T: link frames (section 2)
+
+MAX_FRAME = (1 << 20) + (64 << 10) + 1
+T_KINDS = {1: "sheet", 2: "carrier", 3: "send me this sheet"}
+
+
+def frame(kind, obj):
+    """Section 2: a 4-byte big-endian length of the kind byte and the object."""
+    return struct.pack(">I", 1 + len(obj)) + bytes([kind]) + obj
+
+
+def read_frames(stream, kinds=(1, 2, 3)):
+    """Section 2: the frames of a stream, in order. A length outside 1 to
+    MAX_FRAME ends the stream (Refused "length"); a frame of a kind this
+    station does not use is skipped and counted. Returns (frames, skipped,
+    rest), rest being the bytes of an unfinished frame."""
+    out, skipped, at = [], 0, 0
+    while len(stream) - at >= 4:
+        n = struct.unpack(">I", stream[at:at + 4])[0]
+        if n < 1 or n > MAX_FRAME:
+            raise Refused("length", "frame length %d" % n)
+        if len(stream) - at - 4 < n:
+            break
+        k, obj = stream[at + 4], stream[at + 5:at + 4 + n]
+        if k in kinds:
+            out.append((k, obj))
+        else:
+            skipped += 1
+        at += 4 + n
+    return out, skipped, stream[at:]

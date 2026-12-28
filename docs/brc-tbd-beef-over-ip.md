@@ -70,7 +70,7 @@ length outside that.
 |---|---|
 | 1 | a sheet: Atomic BEEF (BRC-95) of the sheet alone, with its Merkle path |
 | 2 | a carrier: the raw transaction |
-| 3 | "send me this sheet": its 32-byte txid |
+| 3 | "send me this sheet": its 32-byte txid, in the byte order the chain hashes it (not reversed for display). An object of another length is skipped and counted |
 | 4, 5 | assigned to document E (certificates of inner addresses, and "show me your certificates again"); a station whose profile does not use them skips them |
 | 0, 6 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
 
@@ -194,7 +194,9 @@ for document E; it is not public yet. The stamp and carrier checks are
 
 The carriers and sheets this transport moves have the vectors of
 documents A and E ([vectors.md](vectors.md)); a link frame adds only its
-length and kind byte.
+length and kind byte. `t-link.json` there holds a stream of frames of
+kinds 1 to 5 and one unknown kind, a stream cut inside a frame, and
+lengths a receiver takes and refuses.
 
 ## References
 
