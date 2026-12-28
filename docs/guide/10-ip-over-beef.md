@@ -435,7 +435,9 @@ with one kind 5 frame. A certificate taken is checked again at least
 once a minute while the stream lasts, and one that no longer passes (its
 registration spent, where the end sees spends, or its block reorganized
 away) is dropped from the set (`certificates_dropped`), so a withdrawn
-address stops counting within a minute.
+address stops counting within a minute. Such an end must have a view of
+spends: with none it does not run, and a view that does not answer
+refuses the certificate.
 
 A site gateway may ask for certified sources too. It is an option, off
 by default. Off, the site gateway skips kind 4 frames and judges a source

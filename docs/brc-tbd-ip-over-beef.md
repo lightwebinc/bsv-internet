@@ -305,6 +305,11 @@ withdrawn or reorganized registration stops counting within 60 s and one
 check; the set holds at most 16, so the work is bounded. The stream goes
 on.
 
+An end that asks for certified sources MUST have a view of spends for
+step 11 of document C section 4, at acceptance and at every check again,
+and MUST NOT run without one: no view, no certificate. A view that does
+not answer refuses the certificate.
+
 An end shows its own certificates, at most 16, after its first offer on
 every stream. An end that passed over a certificate at step 2 sends one
 kind 5 frame once it has taken the peer's offer, at most once a stream.
