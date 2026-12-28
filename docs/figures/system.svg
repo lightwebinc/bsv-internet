@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
-  <title id="t">BEEF over IP: the Accountable Internet joined to the Internet as it is</title>
+  <title id="t">The Accountable Internet (IP over BEEF) joined to the Internet as it is</title>
   <desc id="d">Four networks side by side, each its own autonomous system. At a site, hosts send plain IP to bgateway, the site gateway. The gateway carries their packets in signed, sealed batches across a carrier's transit station, which forwards them without reading them, to a bgateway that is an Internet border in a provider's network. The border hands plain IP to the routers and hosts of traditional networks, reached by BGP as today. On the accountable side every batch proves from block headers who answers for it, whose address it comes from, which network it belongs to and who pays.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

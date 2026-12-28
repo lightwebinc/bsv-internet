@@ -1,4 +1,4 @@
-# BEEF over IP: The Accountable Internet
+# The Accountable Internet: IP over BEEF
 
 > **Status:** draft, unpublished. The full architecture is
 > [docs/architecture.md](docs/architecture.md); this is the short overview.

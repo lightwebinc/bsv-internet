@@ -1,4 +1,4 @@
-# BEEF over IP: The Accountable Internet
+# The Accountable Internet: IP over BEEF
 
 Design overview and BRC specification drafts for carrying IP traffic in
 objects that prove themselves: each packet batch says who answers for it,
