@@ -30,10 +30,10 @@ This BRC is licensed under the Apache License 2.0.
 |---|---|---|
 | What was agreed? | the contract, by its SHA-256, in every settlement | 3.2 |
 | Who said what? | every message is signed by its sender's identity, inside a BRC-103 session between stations | 3.4, 3.5 |
-| How much is owed? | the reconciled usage summary, rated under the pinned rate schedule | 3.9, 4.4 |
-| Is the payee paid ahead? | the best commitment against the payee's own meter, plus lookahead | 4.3, 6 |
-| Can the payee take more than owed? | no: a commitment pays at most its floor plus `prepay_cap_sat` | 4.3 |
-| Can the payer lose its deposit? | no: it holds a counter-signed refund, timelocked, before it funds | 4.2, 4.9 |
+| How much is owed? | the reconciled usage summary, rated under the pinned rate schedule | 3.9, 4.3 |
+| Is the payee paid ahead? | the best commitment against the payee's own meter, plus lookahead | 4.2, 6 |
+| Can the payee take more than owed? | no: a commitment pays at most its floor plus `prepay_cap_sat` | 4.2 |
+| Can the payer lose its deposit? | no: it holds a counter-signed refund, timelocked, before it funds | 4.1 |
 | What does the chain show? | a payment to a one-time key, carrying a 104-byte record: contract hash, seq, usage root, summary hash | 3.10, 3.11 |
 
 | Discipline | Settles | Used by |
@@ -216,8 +216,7 @@ a `general` message. The payer dials and MUST accept only the contract's
 payee identity key; the listener MUST treat the dialer's key as a claim
 until its first general message verifies, and send nothing before.
 
-A plain mode carries the same envelopes bare, with no BRC-103 session, for
-tests and for two stations that already share a trusted path. Each side
+A plain mode carries the same envelopes bare, with no BRC-103 session, for two stations that already share a trusted path. Each side
 then keeps a window of the last 1,024 nonces per channel and sender and
 refuses one seen again. A contract that names sovereign identities MUST
 NOT run in plain mode.
@@ -546,8 +545,7 @@ period it opens and not after; a payer that counts less is flagged in
 every period until the cumulatives meet; and counting more on one key
 cannot hide counting less on another.
 
-A flag is evidence only. Several flagged periods in a row (the number is a local
-setting) are recorded as a dispute with proofs of
+A flag is evidence only. Several flagged periods in a row (the number is each party's own) are recorded as a dispute with proofs of
 the leaves that differ. No gate, lapse or settlement reads a flag or a
 dispute.
 
@@ -567,7 +565,7 @@ its classes; a reader refuses such a contract.
 Triggers, in order: refund safety, deposit, elapsed periods, amount,
 units (the last three jittered). A settlement either rolls to a newly
 funded leg or re-anchors, in which the payer broadcasts first and carries
-at most a cap of the deposit (10% by default) into the next leg. A close is
+at most a capped share of the deposit (10% by default) into the next leg. A close is
 a commitment at seq 0xFFFFFFFF paying the payee's `close` key.
 
 #### 4.5 Prepaid credit and its return
@@ -800,11 +798,11 @@ after would orphan settlements on chain.
 | Question | Why open |
 |---|---|
 | Twice-signed re-anchors | needs a txid-fixed signature scheme or a refund both can sign again |
-| A net transaction its chain holds but never mines | a way for the payer to finish such a period |
+| A net transaction that is held and never mined | a way for the payer to finish such a period |
 | More flows than a summary carries (1,024) | retiring idle flows needs a new leaf form |
 | Final periods after lost close notices | whether the close needs an acknowledged notice |
 | A payee with lagging headers | a floor on header freshness before a lapse |
-| Which local parameters become contract terms | spend window, safety blocks, grace, waits |
+| Which of a party's own limits become contract terms | spend window, safety blocks, grace, waits |
 
 ## Test Vectors
 

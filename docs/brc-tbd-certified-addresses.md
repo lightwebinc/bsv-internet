@@ -142,16 +142,15 @@ the last field.
 | path length (0 to 5), then that many hashes | 1, then 32 each |
 | acceptance | 1 length byte (8 to 72), then the signature |
 
-Version 1 (`cac` `0x01`) had no acceptance and MUST be refused.
+A certificate of any other version MUST be refused.
 
-A reader MUST hold a certificate to these bounds while it decodes, before
-it allocates for any field:
+A reader MUST hold a certificate to these bounds while it decodes:
 
 | Part | Bound |
 |---|---|
 | Registering transaction | at most 4 MiB; a checker MAY set a lower bound of its own |
 | Transaction proof | at most 64 KiB; a path of at most 28 levels, every offset inside its level |
-| Identity key | 33 bytes, prefix `0x02` or `0x03`, on the curve, written back as the same bytes |
+| Identity key | 33 bytes, prefix `0x02` or `0x03`, on the curve, in canonical encoding |
 | Collision count | 0 to 2; a decoder refuses 3 or more as `encoding`, so step 1 of section 4 is reached only by a certificate that did not come off the wire |
 | Modifier index, count, path length | index below count; count 1 to 32; path length 0 to 5 |
 | Acceptance | 8 to 72 bytes, strict DER, low S |
@@ -192,10 +191,7 @@ subnet  = the network, then a subnet number in the bits up to /64, big-endian
 A set MUST leave room for a /64: the root's length plus n is at most 64,
 and a subnet number MUST fit the bits between. Version 1 gives a /48 and a
 16-bit subnet number. Version 1 is the only set assigned; a reader derives
-nothing under a version it does not know. The test vectors
-also derive under a set made for the test alone (version 9,
-root `2001:20::/28`, 20 bits), to show that the rule does not depend on
-the root; that set is not assigned and MUST NOT be used on a network.
+nothing under a version it does not know.
 
 ### 4. Checks, in order
 
@@ -222,13 +218,7 @@ Steps 0 to 6 and 8 to 10 need nothing but the certificate, the key and
 the address. Step 7 asks the header source for one header. Step 11 is
 OPTIONAL and is the only step that needs a view of spends.
 
-The names in the right-hand column are this document's. The test vectors write two of them differently (`tx-proof` for
-transaction proof, `modifier-proof` for modifier proof) and call the test
-work rule `lab`; they mean the same.
-
-Before step 0, a call made without what a check needs (no certificate, no
-key, no header source), or an encoder given a value outside its bounds, is
-refused as parameters: the caller's mistake, not the certificate's.
+The names in the right-hand column are this document's.
 
 **The work rule.**
 
@@ -271,7 +261,7 @@ under the test work rule of 8 leading zero bits. Hex throughout.
 
 ### 5. Assigned numbers
 
-All provisional until the first registration on the real chain.
+All provisional until the format's first registration.
 
 | Kind | Value | Use |
 |---|---|---|
@@ -300,7 +290,7 @@ All provisional until the first registration on the real chain.
 | Claiming another key's address | the interface identifier is a hash over the registrant's own mined transaction, and the registration is signed by a key only the identity derives |
 | Copying a registration's lock into another transaction, then presenting an address its key's holder never made | refused at step 5: no acceptance for that outpoint |
 | Grinding a new header over the real Merkle root to get another address for the same modifier | refused at step 7. The paper checks only the header's work |
-| Brute force: registering until an address of one's own key equals another key's | 59 bits of the interface identifier are compared (64, less sec, u and g). A try is one choice of modifier, header, prefix, collision count and transaction. The header is the chain's own at the transaction's height (step 7), so the registrant does not choose it; the transaction holds exactly one registration (step 4), which commits at most 32 modifiers; the collision count has 3 values. One mined registering transaction therefore gives at most 96 tries, and a given identifier is expected after about 2^59 / 96, some 6 x 10^15, mined registering transactions. Against any one of N addresses the count falls by N. The bound is counted in mined transactions, each of which pays its fee; it does not rest on the work rule, which a miner meets for a whole block at once |
+| Brute force: registering until an address of one's own key equals another key's | 59 bits of the interface identifier are compared (64, less sec, u and g). A try is one choice of modifier, header, prefix, collision count and transaction. The header is the chain's own at the transaction's height (step 7), so the registrant does not choose it; the transaction holds exactly one registration (step 4), which commits at most 32 modifiers; the collision count has 3 values. One mined registering transaction therefore gives at most 96 tries, and a given identifier is expected after about 2^59 / 96, some 6 x 10^15, mined registering transactions. Against any one of N addresses the count falls by a factor of N. The bound is counted in mined transactions, each of which pays its fee; it does not rest on the work rule, which a miner meets for a whole block at once |
 | A header with little work | the work rule: each step of sec asks 16 more leading zero bits of the header |
 | Claiming more work than the block had | the rule reads sec from the address: the header fails it |
 | A reorganization | the address depends on the header. If the transaction is mined again in another block, the old certificate fails step 7 and the registrant issues new ones. A checker MAY ask for confirmations before it trusts a new registration |
@@ -318,7 +308,7 @@ All provisional until the first registration on the real chain.
 |---|---|
 | Confirmations before a new registration is trusted | a checker's policy, not a format |
 | How a checker learns of a withdrawal without a view of spends | belongs with route records (document F) |
-| More than 32 modifiers, or modifiers added later | a second registration does both today |
+| More than 32 modifiers, or modifiers added later | a second registration does both |
 | Another hash or curve | a new tag version; nothing else moves |
 
 ## Test Vectors
@@ -329,8 +319,7 @@ name, the encodings, the work rules and the derived prefixes. The two
 `work` cases of the mainnet rule use Bitcoin's genesis block header
 (difficulty 1, so 32 leading zero bits), a public header; every
 transaction, key, registration and other header is made for the vectors on
-a test chain. Where the vectors are kept, and the independent reader that
-checks them, is described in [vectors.md](vectors.md).
+a test chain. Where the vectors are kept is described in [vectors.md](vectors.md).
 
 ## References
 

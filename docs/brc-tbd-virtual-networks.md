@@ -9,8 +9,7 @@ Lightweb Inc.
 
 ## Abstract
 
-This BRC defines virtual networks built from the other documents of the
-set: a set of site gateways that carry IPv6 packets for one owner's
+This BRC defines virtual networks built from the documents it cites: a set of site gateways that carry IPv6 packets for one owner's
 network inside signed batches (document E), with everything a gateway
 needs to know about the network held in signed records. Records prove
 themselves from block headers, so any overlay host may serve them and
@@ -395,7 +394,7 @@ ROA payloads refuses as `no_vrp_source`.
 | A member | a key with a live grant in the group's current epoch |
 | Reading the group | from the chain, against the gateway's own headers. A host can withhold, not show an older state as current |
 | A proven state | used for one period; then no key is a member until a read proves the group again |
-| The floor | the highest epoch seen is kept on disk; a read below it fails |
+| The floor | the highest epoch seen is kept durably; a read below it fails |
 | Without a group | every key with a live grant is a member |
 | Removing a member | the owner withdraws the grant, then changes the group's epoch; a gateway cuts the key off at whichever it learns first |
 
@@ -426,10 +425,9 @@ and when.
 | Own-site batches | dropped before the signature is checked |
 | A gateway naming two sites | all its routes are left out |
 
-One gateway process MAY serve networks of different owners. Each owner
+One gateway MAY serve networks of different owners. Each owner
 grants the operator's gateway key in its own network. Each network has its
-own table, device, records, verifier, record of stamps used and counters,
-with per-network bounds on queues, concurrent checks and stamps per
+own table, records and record of stamps used, with per-network bounds on queues, concurrent checks and stamps per
 second. A tenant that fails stops alone.
 
 ### 9. Peering
@@ -437,9 +435,9 @@ second. A tenant that fails stops alone.
 | Point | Rule |
 |---|---|
 | Agreement | each owner signs a peering record naming the other network, an import list, an export list and border gateways. Peering holds only while both are in force and name a common border |
-| Export list | closed by default: a record with no export list opens nothing. A reader does not require an exported prefix to lie inside a grant in force: a prefix no member is granted is opened and nothing answers there. The first implementation's signing tool says so and signs the record |
+| Export list | closed by default: a record with no export list opens nothing. A reader does not require an exported prefix to lie inside a grant in force: a prefix no member is granted is opened and nothing answers there |
 | The border gateway | one gateway with a network block for each network and a border grant (role 2) in each. It publishes a route record by peering (authority kind 4) for the peer's prefixes in each network |
-| Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated. Another import counts only under a peering in force: a record its named peer does not answer (a wrong network id, say) blocks nothing, and its owner withdraws it with a higher sequence |
+| Clashing prefixes | a peering whose imports overlap a granted prefix or another import is not acted on; nothing is translated. Another import counts only under a peering in force: a record its named peer does not answer blocks nothing, and its owner withdraws it with a higher sequence |
 | Not transitive | a border never passes a destination the far network imports from a third |
 | Topic traffic | never crosses |
 
@@ -477,8 +475,7 @@ next export and cache notification.
 #### 10.1 Assigned space and an upstream
 
 A gateway whose host also speaks BGP to an ordinary upstream may announce
-assigned space. Neither the gateway nor the records speak BGP: a stock
-daemon does, from a prefix list built from the records.
+assigned space. Neither the gateway nor the records speak BGP: a stock router does, from a prefix list built from the records.
 
 | Rule | Otherwise |
 |---|---|
@@ -490,11 +487,7 @@ daemon does, from a prefix list built from the records.
 | the prefix is IPv6 | not exported |
 
 The view of records MUST be whole, from at least two hosts. The prefix
-list is rebuilt whole and ends by denying everything. Nothing learned from
-BGP becomes a record. In a test rig with documentation space
-(`2001:db8:100::/40`, AS 64500), only the border's kind 2 prefix was
-exported, and it left the upstream promptly once its certificate was
-revoked or its grant withdrawn.
+list is rebuilt whole and ends by denying everything. Nothing learned from BGP becomes a record.
 
 ### 11. The Internet border: a default route record
 
@@ -521,7 +514,7 @@ record.
 |---|---|
 | A forged or altered record | signature, signer's standing for the kind, owner proven from the topic, all from headers at every holder |
 | An overlay host that lies | it can only withhold. A gateway asks every named host, also hears the control topic, takes the highest sequence any gives, and uses no record past its expiry |
-| A rollback | sequence and hash kept per name on disk |
+| A rollback | sequence and hash kept durably per name |
 | A flood of records | each costs a stamp; a host keeps nothing for a key the owner never granted |
 | A route outside a grant, or at another site | refused (`no_authority`, `wrong_site`) |
 | A border publishing more than agreed | refused by import and export lists |
@@ -555,8 +548,7 @@ locators are readable by anyone who reads the control topic.
 
 Nothing is frozen. Every number of section 13, the record layouts of
 section 3, the check order of section 4 and the carrier profile freeze
-when a record is first published under them, with vectors from a second,
-independent generator.
+when a record is first published under them, with independent test vectors.
 
 | Seam | Room for |
 |---|---|
@@ -572,8 +564,8 @@ independent generator.
 |---|
 | A site with several gateways delivers topic traffic more than once |
 | Topic traffic does not cross a border; nothing is translated |
-| Shared gateway bounds are not yet measured against a tenant past its bounds |
-| Routers that do not re-run policy need a soft clear after each export |
+
+
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes |
 | An exported prefix that lies inside no grant in force is accepted (section 9). Whether a signer, or a reader, should refuse it is open: refusing would tie a peering record's life to the grants under it |
 
@@ -583,8 +575,7 @@ independent generator.
 sections 3.1 to 3.3 and 3.6: files a reader takes and files it refuses,
 each with the check that refuses it. Vectors for signed record envelopes,
 grants and route records by form are described with it in
-[vectors.md](vectors.md). Evidence kinds 2 and 3 have no vectors in that
-set yet.
+[vectors.md](vectors.md). Evidence kinds 2 and 3 have no vectors yet.
 
 ## References
 

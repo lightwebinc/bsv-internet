@@ -113,7 +113,7 @@ signs SHA-256 of it.
 | The stamp is open | every gateway that hears a batch checks it from headers, and each keeps its own record of stamps used. One batch reaches many receivers |
 | One stamp key per sheet, named in the record | a reader derives the stamp's key from the publisher's identity key and the sheet key, with nothing configured |
 | A batch's carrier is document A's default form: it cannot be mined (a lock time of exactly 4102444800 and an input sequence of 0; any other value is refused, document A section 3) | by default a batch spends no coin; the stamp is evidence, and its minter takes it back by a sweep. Forms in which a stamp is spent on chain are not part of this document |
-| A record of another version is refused, not passed over | version 1 (`gwr` `0x01`) is retired |
+| A record of another version is refused, not passed over | one reading of each record |
 
 #### 3.2 The batch record
 
@@ -214,8 +214,7 @@ The reference of a one-time key is the first 16 bytes of its SHA-256.
 | At most 16 keys are agreed under one offer | the peer makes one one-time key for an offer, and a few more only if it restarts |
 
 An offer lasts two periods and a new one is made every period (default
-one hour). Both ends MUST use the same period. Version 1 of the offer
-named no receiver and is refused.
+one hour). Both ends MUST use the same period. An offer of any other version is refused.
 
 The record of an offer MAY state its sender's probe interval under key 10
 of the batch record: milliseconds; a reader MAY ignore it; one outside 5 s
@@ -243,19 +242,19 @@ HKDF is RFC 5869 with SHA-256. `suite` is one byte, `0x01`. Keys are the
 | Nonce | 4 zero bytes, then `seq` as 8 bytes big-endian |
 | Associated data | `gwr` `0x02`, publisher, network, payload type (1 byte), suite (1 byte), key reference, in that order |
 | Sealed | the whole body |
-| A destroyed one-time key | derives nothing: a zeroed scalar is refused |
+| A destroyed one-time key | derives nothing |
 
 | Event | What happens |
 |---|---|
 | A later offer of the peer's is taken | the sender destroys its one-time key and the key for the older offer |
 | An offer ends | the receiver destroys its one-time key and every key agreed under it |
 | A stream opens | both ends start clean and offer again |
-| The process stops | nothing on disk opens anything that was sent |
+| A gateway stops | nothing it has stored opens anything that was sent |
 
 #### 3.7 Link frames
 
 A link is the stream of frames of document T section 2: kinds 1 to 3
-(sheet, carrier, "send me this sheet") are T's. This document assigns
+(sheet, carrier, "send me this sheet") are document T's. This document assigns
 kinds 4 and 5:
 
 | Kind | Object |
@@ -723,7 +722,7 @@ at the first failure.
 
 An expired grant or route does not refuse the file: it grants and reaches
 nothing. A gateway keeps the hash of the table it took, with its sequence,
-on disk, and MUST refuse a different table under the same sequence.
+durably, and MUST refuse a different table under the same sequence.
 
 ### 8. The same batch twice
 
@@ -754,8 +753,7 @@ All provisional until first publish.
 
 ### 10. What is frozen, and the seams
 
-Nothing is frozen. Each format freezes at its first publish, with vectors
-from a second, independent generator. The fields below are in the layout
+Nothing is frozen. Each format freezes at its first publish, with independent test vectors. The fields below are in the layout
 now because they cannot be added after.
 
 | Format | Reserved seam | Leaves room for |
@@ -787,7 +785,7 @@ now because they cannot be added after.
 | Eavesdropping on the topic | sealing to period keys handed out pairwise. A removed member reads on only to the end of the last period it was handed |
 | A sealed batch shown before its key arrives, to use up its stamp | refused as `no_key` before the stamp is looked at |
 | A captured offer shown elsewhere | an offer names its receiver; the first on a stream must be fresh |
-| A replayed or rolled-back static file | sequence floor kept on disk, with the table's hash |
+| A replayed or rolled-back static file | sequence floor kept durably, with the table's hash |
 | A stamp swept after use | not noticed: a gateway has no view of spends. The age limit bounds the exposure |
 | A transit station that forges or replays | it cannot sign as the origin; the origin's stamp is used once at the destination |
 | A transit station that drops or delays | not prevented: the destination's route may list other locators |
@@ -801,7 +799,7 @@ after the last gateway (packets leave as plain IPv6).
 | Point | Rule |
 |---|---|
 | The period | the same at both ends of a link |
-| Site routing | the site's routing daemon redistributes the network table's routes; no routing protocol runs between gateways |
+| Site routing | the site's routers learn the network's routes from the gateway; no routing protocol runs between gateways |
 | Clear topic traffic | gateways of one network set it alike |
 
 ### 13. Open questions
@@ -809,9 +807,9 @@ after the last gateway (packets leave as plain IPv6).
 | Question | Why open |
 |---|---|
 | Groups from hosts behind a tagged sub-interface | whether the gateway or the site sets up multicast routing |
-| Steady-state rate | not yet measured past slow start |
+
 | IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
-| How much to pad a sealed body | no measurement of what sizes leak |
+| How much to pad a sealed body | which sizes leak is not known |
 
 ## Test Vectors
 
@@ -822,8 +820,7 @@ after the last gateway (packets leave as plain IPv6).
 | `e-hop-carrier.json` | the hop carrier of section 3.10 |
 | `e-static-file.json` | the signed static file: files a gateway takes and files it refuses, each with the check that refuses it |
 
-The files, the generator that writes them and the reader that checks them
-are described in [vectors.md](vectors.md).
+The files are described in [vectors.md](vectors.md).
 
 ## References
 

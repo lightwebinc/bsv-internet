@@ -50,10 +50,10 @@ in capitals, as shown here.
 | Term | Meaning |
 |---|---|
 | Station | a party that sends and checks carriers: a gateway (document E), a transit station, or any other profile's |
-| Sheet, stamp, carrier | as document A: a mined transaction whose outputs are stamps; one of those outputs; the transaction that spends one stamp and holds one signed record |
+| Sheet, stamp, carrier | as document A: a mined transaction whose outputs include stamps; one of those outputs; the transaction that spends one stamp and holds one signed record |
 | Profile | a document that says what a carrier's record holds and how a station opens a link with it (document E for IP packets) |
 | Link | a stream between two stations, carrying framed objects |
-| Topic | a one-to-many carrier on the multicast network (BRC-148, BRC-149), joined under BRC-223 |
+| Topic | a one-to-many channel on the multicast network (BRC-148, BRC-149), joined under BRC-223 |
 | Locator | an address and port at which a station takes links |
 | Record of stamps used | a station's durable list of the stamps it has taken, one per network or profile scope |
 | Duplicate | the same carrier again on a stamp used here |
@@ -63,7 +63,7 @@ in capitals, as shown here.
 
 A link is a stream of frames: a 4-byte big-endian length that counts the
 kind byte and the object; then the kind byte; then the object. The length
-is 1 to 1 MiB plus 64 KiB plus 1. A receiver MUST end the stream on a
+is 1 to 1,114,113 (1 MiB plus 64 KiB plus 1). A receiver MUST end the stream on a
 length outside that.
 
 | Kind | Object |
@@ -82,8 +82,8 @@ its sheet and headers.
 | Rule | Why |
 |---|---|
 | Of two stations, the one with the lower identity key opens the stream | no negotiation |
-| The end that opens sends its profile's opening first (document E: a key offer, its section 4.1). The end that answers MUST spend nothing until that opening has verified, and ends a stream that brings none within 10 s | connecting costs a stranger's target no stamp |
-| A new stream starts clean | no key state on disk |
+| The end that opens sends its profile's opening first (document E: a key offer, its section 3.5). The end that answers MUST spend nothing until that opening has verified, and ends a stream that brings none within 10 s | connecting costs a stranger's target no stamp |
+| A new stream starts clean | no key state is kept between streams |
 | A sheet is sent before the first carrier on it; a carrier whose sheet is not held waits at most 30 s, among at most 64, while the sheet is asked for (kind 3) at most once a second | a stream may lose its start |
 | At most 64 sheets are held at each end, oldest dropped first | bounded state |
 | A write the peer does not take within 5 s ends the stream | the link is down, and what used it moves elsewhere |
@@ -112,7 +112,7 @@ Locators and liveness:
 
 | Point | Rule |
 |---|---|
-| Object | a BEEF object (BRC-149) whose subject is the carrier. The first carrier a station sends on a sheet in a run, and each carrier whose stamp's output index is a multiple of 16, carries the sheet with its Merkle path; the others name the sheet by txid |
+| Object | a BEEF object (BRC-149) whose subject is the carrier. The first carrier a station sends on a sheet after it starts, and each carrier whose stamp's output index is a multiple of 16, carries the sheet with its Merkle path; the others name the sheet by txid |
 | Name on the plane | a carry name of at most 64 bytes. It only brings the object to the station; what a carrier belongs to is what its signed record names, judged before the stamp |
 | Interest | a station announces the carry names it wants under BRC-223 |
 | Sheets held | at most 4096, oldest dropped first |
@@ -131,11 +131,9 @@ the profile's (document E section 4.2).
 
 One verifier and one record of stamps used MUST serve every link and the
 topic of one scope (for document E, one network), so a carrier that
-arrives on both is delivered once. A duplicate is normal where there is
-more than one path. A double use is a minter misbehaving. A stamp is
-recorded when it is taken and reaches the disk at a short interval; after
+arrives on both is delivered once. A stamp is recorded when it is taken and made durable at a short interval; after
 a crash a carrier from the last interval may be delivered once more, and a
-profile says whether that is allowed (IP allows it).
+profile says whether that is allowed (document E allows it).
 
 ### 6. Assigned numbers
 
@@ -149,20 +147,19 @@ All provisional until first publish.
 
 ### 7. What is frozen, and the seams
 
-Nothing is frozen. Each format freezes at its first publish, with vectors
-from a second, independent generator.
+Nothing is frozen. Each format freezes at its first publish, with independent test vectors.
 
 | Format | Reserved seam | Leaves room for |
 |---|---|---|
 | Link frame | the kind byte, unknown kinds skipped | new objects on a link without a new framing |
-| Every numbered field | ranges from the first version | an outside registry |
+| Every numbered field | values are assigned in ranges | a registry outside this document |
 
 ### 8. Security considerations
 
 | Threat | Answer |
 |---|---|
 | A carrier nobody answers for | no stamp, no delivery; the signature is never skipped |
-| A carrier shown again | one use of a stamp per scope, kept on disk; the same carrier again is dropped quietly, another carrier on the same stamp is counted as a double use |
+| A carrier shown again | one use of a stamp per scope, kept durably; the same carrier again is dropped quietly, another carrier on the same stamp is counted as a double use |
 | A stranger holding a listener | nothing is spent on a stream until its opening verifies; bounds on streams awaited and openings checked |
 | A stream that loses its start | a carrier waits for its sheet, bounded in time and number, and the sheet is asked for |
 | A network in between that drops or delays | not prevented: a station leaves a dead locator for another |
@@ -175,18 +172,18 @@ hiding how much flows and when.
 
 | Point | Rule |
 |---|---|
-| The headers | each station's own, from a local header service (see the block header service draft) |
+| The headers | each station checks against block headers it holds itself |
 | Interest in a topic | announced to the multicast network under BRC-223 |
 
 ### 10. Open questions
 
 | Question | Why open |
 |---|---|
-| Datagrams for the link | one carrier per datagram is the natural form; not built |
+| Datagrams for the link | one carrier per datagram is the natural form; not specified here |
 
 ## Test Vectors
 
-The carriers and sheets this transport moves have the vectors of
+The carriers and sheets this transport moves are covered by the vectors of
 documents A and E ([vectors.md](vectors.md)); a link frame adds only its
 length and kind byte. `t-link.json` there holds a stream of frames of
 kinds 1 to 5 and one unknown kind, a stream cut inside a frame, and

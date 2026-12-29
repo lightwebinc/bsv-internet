@@ -43,9 +43,6 @@ requests give the first but pay the receiver, who must then be online and
 known. A stamp gives a cost in committed coin, checked from block headers
 alone, and by default the coin returns to the minter.
 
-One definition, one check order and one
-set of vectors keep every implementation in agreement.
-
 ## Specification
 
 ### Terms
@@ -83,7 +80,7 @@ A stamp's locking script is, in canonical encoding only:
 ```
 
 - `key` is a 33-byte compressed key derived from the identity under the
-  profile's stamp derivation (section 6). Its key id is the sheet key id
+  profile's stamp derivation (section 7). Its key id is the sheet key id
   that the payload names, written as 32 lowercase hex digits.
 - `tag` is the profile's tag, as a minimal push. All three profiles in this
   BRC use `ti\x02` (hex `746902`).
@@ -98,8 +95,7 @@ them all.
 A stamp is known by its script, not by its place. A door MUST NOT require a
 stamp to sit at any output index: a carrier names the stamp by the outpoint
 it spends, and a sheet object is searched output by output for scripts of
-the profile. The reference minter writes a sheet's stamps first, from output
-0, and its change after them; a reader MUST NOT rely on that order.
+the profile. A reader MUST NOT rely on the order of a sheet's outputs.
 
 ### 3. The carrier
 
@@ -145,9 +141,7 @@ is:
 | Ownership | 73 bytes | 313 to 316 bytes |
 
 A signature whose R or S is short makes a carrier a byte or two smaller. A
-stamp proof adds the sheet and its Merkle path: the proofs in this
-document's vectors are 631 to 714 bytes on a sheet of two or three stamps
-in a block of four transactions.
+stamp proof adds the sheet and its Merkle path.
 
 ### 4. The stamp proof
 
@@ -157,8 +151,7 @@ the carrier as its subject, the sheet, and **the sheet's own Merkle path**
 (BRC-74): exactly two transactions and one Merkle path. The carrier carries
 no Merkle path: a carrier is never mined, so a path on it is forged. Both
 transactions MUST be given whole: a door MUST refuse a transaction given by
-its txid only (BRC-96). A door SHOULD bound a proof's size; 1 MiB is the
-reference bound.
+its txid only (BRC-96). A door SHOULD bound a proof's size; 1 MiB is RECOMMENDED.
 
 A **sheet object** is Atomic BEEF holding the sheet alone with its own Merkle
 path: exactly one transaction and one Merkle path. A door checks it once,
@@ -229,8 +222,7 @@ checked, it may be any observer's copy of a record with a signature of its
 own. REFUSED-FORK means the minter signed two carriers on one stamp.
 
 A door that keeps a record of stamps used adds the stamp to it after step
-10, checking again under its lock for another carrier (REFUSED-FORK) and
-for the record's floor height (REFUSED-STALE), so two proofs on one stamp
+10, checking again, in one atomic step, for another carrier (REFUSED-FORK) and for the height its record was cleared from (REFUSED-STALE), so two proofs on one stamp
 checked at once cannot both pass.
 
 ERROR is no verdict: the header source, the spend view or the door's own
@@ -242,7 +234,7 @@ stamp.
 Nothing minted holds these. They are each door's own choice, so two doors
 may differ and a minter cannot dispute them.
 
-| Knob | Meaning |
+| Setting | Meaning |
 |---|---|
 | Floor | a stamp's least face value, in satoshis |
 | Made out | the stamp must be derived with this door as counterparty, and is worth nothing at any other door |
@@ -390,11 +382,9 @@ counts it once whoever presents it. Recording is unaffected.
 
 ### 8. In BRC-223 wire version 1
 
-Wire version 1 of BRC-223 (its signed mode, an amendment still open
-upstream when this draft was written) reserves code points for admission by
+Wire version 1 of BRC-223 (its signed mode) reserves code points for admission by
 proof. This BRC assigns them, and one more. A sender sends none of them
-unless it signs (BRC-223 signed mode). Sections 1 to 7 and 9 do not depend
-on BRC-223: a door of any protocol can run the check of section 5.
+unless it signs (BRC-223 signed mode). The check of section 5 does not depend on BRC-223: a door of any protocol can run it. The statuses that sections 7 and 8 name (0x05, 0x07, 0x09) are BRC-223's.
 
 | Code point | Assigned |
 |---|---|
@@ -598,7 +588,7 @@ of section 2 and the check order of section 5 do not change.
   headers alone cannot show that. A door bounds the exposure with max age
   and its period.
 - A floor on face value ties up a flood's coin only at a door that also
-  checks that stamps are unspent (the spends knob, step 10). With block
+  checks that stamps are unspent (the spends setting, step 10). With block
   headers alone a door cannot see a take-back, and the same coin can be
   minted, taken back and minted again inside one block. At a door without a
   view of spends a stamp is a count, a key to hold responsible and a fee.
@@ -622,8 +612,7 @@ whole, and records the code a door must report.
 | `a-postage.json` | sections 2 to 5 and 7: a sheet, a stamp, a carrier, a stamp proof and a sheet object for the interest and host profiles; an ownership proof with its provable topic name; 24 refusals, one or more for each code of section 5 |
 | `a-wire.json` | sections 3 and 8: carriers of the three profiles at each size met; terms values taken and refused; PROOF objects in pieces; proof extension values and the status each decides; evidence values |
 
-The files, the generator that writes them and the reader that checks them
-are described in [vectors.md](vectors.md).
+The files are described in [vectors.md](vectors.md).
 
 ## References
 
