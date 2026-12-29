@@ -65,6 +65,16 @@ block of four transactions whose root the files give.
 | bvpc's record vectors (document F), read here | 32 signed envelopes (signature, magic, exact re-encoding), grants and route records by form, 2 static files | all agree |
 | bgateway's vectors (document E), read here | the hop carrier (3), suite 2 keys and sealed bodies, a static file | all agree |
 
+## Notes on the certified address vectors
+
+The certified address vectors name two refusals differently from the
+text of document C (`tx-proof` for transaction proof, `modifier-proof`
+for modifier proof) and call the test work rule `lab`; they mean the
+same. They also derive prefixes under a parameter set made for the test
+alone (version 9, root `2001:20::/28`, 20 bits), to show that the rule
+does not depend on the root; that set is not assigned and MUST NOT be
+used on a network.
+
 ## What this is, and is not
 
 A second reader of the formats: it encodes, decodes, signs, verifies,
