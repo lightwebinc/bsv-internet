@@ -1,6 +1,6 @@
 # BRC-TBD: Internet Postage
 
-Lightweb Inc.
+Jeff Harris (jeff@lightweb.net)
 
 > **Status:** draft. No BRC number is assigned. Document A of
 > the set in [DESIGN.md](../DESIGN.md).
@@ -616,11 +616,13 @@ The files are described in [vectors.md](vectors.md).
 
 ## References
 
-- BRC-42: key derivation
-- BRC-43: security levels, protocol ids, key ids and counterparties
-- BRC-62, BRC-95, BRC-96: BEEF, Atomic BEEF and BEEF version 2
-- BRC-74: BSV Unified Merkle Path
-- BRC-77: message signatures
-- BRC-100: wallet interface
-- BRC-223: topic interest
-- RFC 2119, RFC 8174
+- [BRC-42: BSV Key Derivation Scheme (BKDS)](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md)
+- [BRC-43: Security Levels, Protocol IDs, Key IDs and Counterparties](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0043.md)
+- [BRC-62: Background Evaluation Extended Format (BEEF) Transactions](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0062.md)
+- [BRC-74: BSV Unified Merkle Path (BUMP) Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
+- [BRC-95: Atomic BEEF Transactions](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0095.md)
+- [BRC-96: BEEF V2 Txid Only Extension](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0096.md)
+- [BRC-100: Unified, Vendor-Neutral, Unchanging, and Open BSV Blockchain Standard Wallet-to-Application Interface](https://github.com/bsv-blockchain/BRCs/blob/master/wallet/0100.md)
+- [BRC-223: Multicast Topic Interest Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md)
+- [BIP 66: Strict DER signatures](https://github.com/bitcoin/bips/blob/master/bip-0066.mediawiki)
+- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words

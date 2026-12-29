@@ -1,6 +1,6 @@
 # BRC-TBD: Certified Addresses on BSV
 
-Lightweb Inc.
+Jeff Harris (jeff@lightweb.net)
 
 > **Status:** draft. Document C of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Every identifier
@@ -323,7 +323,16 @@ a test chain. Where the vectors are kept is described in [vectors.md](vectors.md
 
 ## References
 
-- RFC 2119, RFC 3972, RFC 4193, RFC 6296, RFC 6962, RFC 8174, RFC 9162
-- [BRC-42](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md),
-  [BRC-74](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
-- "IPv6 Bitcoin-Certified Addresses", IEEE FNWF 2023, arXiv 2311.15842
+- [BRC-42: BSV Key Derivation Scheme (BKDS)](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md)
+- [BRC-43: Security Levels, Protocol IDs, Key IDs and Counterparties](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0043.md)
+- [BRC-48: Pay to Push Drop](https://github.com/bsv-blockchain/BRCs/blob/master/scripts/0048.md)
+- [BRC-74: BSV Unified Merkle Path (BUMP) Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0074.md)
+- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [document F](brc-tbd-virtual-networks.md): Virtual Networks
+- "IPv6 Bitcoin-Certified Addresses", IEEE FNWF 2023, [arXiv 2311.15842](https://arxiv.org/abs/2311.15842)
+- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
+- [RFC 3972: Cryptographically Generated Addresses (CGA)](https://www.rfc-editor.org/rfc/rfc3972)
+- [RFC 4193: Unique Local IPv6 Unicast Addresses](https://www.rfc-editor.org/rfc/rfc4193)
+- [RFC 6296: IPv6-to-IPv6 Network Prefix Translation](https://www.rfc-editor.org/rfc/rfc6296)
+- [RFC 6962: Certificate Transparency](https://www.rfc-editor.org/rfc/rfc6962)
+- [RFC 9162: Certificate Transparency Version 2.0](https://www.rfc-editor.org/rfc/rfc9162)
