@@ -1,7 +1,7 @@
 # The Accountable Internet: a network engineer's guide
 
-> **Status:** draft. Chapters 1 to 15 and the appendices are
-> written.
+> **Status:** complete: chapters 1 to 15 and the appendices. The
+> specifications it teaches are proposed as BRC-283 to BRC-288.
 
 This guide is for network engineers and cloud architects. It explains how
 the Accountable Internet is built, addressed, configured and run: unicast
@@ -168,7 +168,7 @@ vector numbers; they are never prices.
 Code blocks carry a language tag (`console`, `text`, `nft`,
 `pf`, `frr`, `ini`, `json`, `yaml`). Port numbers belong to chapter 9 and
 appendix B; other chapters name the service, not the port (a hex dump
-or a locator in a transcript may show one). Link to a specification as `../brc-tbd-*.md` and to the
+or a locator in a transcript may show one). Link to a specification as `../brc-NNN-*.md` and to the
 overview as `../../DESIGN.md`.
 
 **Topology and flow figures** are written by hand as SVG, 960 wide, in the

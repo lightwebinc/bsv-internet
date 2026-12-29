@@ -330,13 +330,13 @@ column.
 
 ## Specifications
 
-- [C: Certified addresses](../brc-tbd-certified-addresses.md),
-  [D: Payment channel](../brc-tbd-payment-channel.md),
-  [E: IP over BEEF](../brc-tbd-ip-over-beef.md) (sections 5 and 6: the
+- [C: Certified addresses](../brc-285-certified-addresses.md),
+  [D: Payment channel](../brc-287-payment-channel.md),
+  [E: IP over BEEF](../brc-286-ip-over-beef.md) (sections 5 and 6: the
   gateway's tenancy and forwarding; "Ports: none claimed"),
-  [F: Virtual networks](../brc-tbd-virtual-networks.md) (section 10:
+  [F: Virtual networks](../brc-288-virtual-networks.md) (section 10:
   stock routers)
-- [A: Internet Postage](../brc-tbd-internet-postage.md): the carrier
+- [A: Internet Postage](../brc-283-internet-postage.md): the carrier
   that `beefcat` sends
 - BRC-148, BRC-149 and BRC-223, and the block header service draft, in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs)

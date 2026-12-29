@@ -833,10 +833,10 @@ the operator.
 
 | Document | Used for |
 |---|---|
-| BRC draft, Virtual network records (document F of the set) | the whole chapter |
-| BRC draft, IP over BEEF (document E) | the envelope, the static table, forwarding and the border roles (chapter 6) |
-| BRC draft, Internet Postage (document A) | the carrier and the stamp of a record (chapter 4) |
-| BRC draft, Certified addresses (document C) | prefix derivation (chapter 5) |
+| BRC-288, Virtual network records (document F of the set) | the whole chapter |
+| BRC-286, IP over BEEF (document E) | the envelope, the static table, forwarding and the border roles (chapter 6) |
+| BRC-283, Internet Postage (document A) | the carrier and the stamp of a record (chapter 4) |
+| BRC-285, Certified addresses (document C) | prefix derivation (chapter 5) |
 | BRC-42, BRC-43 | the signing key |
 | BRC-223 | interest in the control topic (the multicast guide, Chapter 6) |
 | RFC 8949 | deterministic CBOR |
@@ -844,7 +844,7 @@ the operator.
 | RFC 9323 | the RPKI Signed Checklist |
 | RFC 9234 | the customer and peer relations of a transit record |
 
-The draft is in the [docs directory](../) of this repository. The
+The specification is in the [docs directory](../) of this repository. The
 records, their checks, the lookup service and a command line are
 implemented in [bvpc](https://github.com/lightwebinc/bvpc), whose
 `vrec/testdata` holds the record vectors quoted in this chapter; they

@@ -1,11 +1,13 @@
-# BRC-TBD: IP over BEEF
+# BRC-286: IP over BEEF
 
 Jeff Harris (jeff@lightweb.net)
 
-> **Status:** draft. Document E of the BEEF over IP set (see
-> [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No BRC number is assigned. Nothing here is
-> frozen: every identifier is provisional until its first publish
-> (section 10).
+> **Status:** proposed as BRC-286 in a [pull
+> request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC
+> repository; the number is final when it merges. Document E of the BEEF
+> over IP set (see [DESIGN.md](../DESIGN.md) and
+> [architecture.md](architecture.md)). Nothing here is frozen: every
+> identifier is provisional until its first publish (section 10).
 
 ## Abstract
 
@@ -37,7 +39,7 @@ This BRC is licensed under the Apache License 2.0.
 Two carriers move a batch, with the same record on both. How a carrier
 crosses an IP network on each (link frames, opening and liveness of a
 link, the topic's object, the same carrier twice) is
-[document T](brc-tbd-beef-over-ip.md); this document adds what is
+[document T](brc-284-beef-over-ip.md); this document adds what is
 particular to IP packets:
 
 | Carrier | Reaches | Sealed |
@@ -47,7 +49,7 @@ particular to IP packets:
 
 This document covers the encapsulation and the forwarding a site gateway
 does with a static signed file. The transport underneath is document T. Addresses are document C. The stamp and
-the sheet are [document A](brc-tbd-internet-postage.md) (the stamp in its
+the sheet are [document A](brc-283-internet-postage.md) (the stamp in its
 section 2, the carrier in section 3, the stamp proof in section 4); this
 document gives the gateway's profile of them (section 3.1). Records that are looked up, not read
 from a file, are document F.
@@ -827,11 +829,11 @@ The files are described in [vectors.md](vectors.md).
 - [BRC-148: Multicast Shard Domain Partitioning and the BEEF Object Plane](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0148.md)
 - [BRC-149: Multicast BEEF Object Frame Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0149.md)
 - [BRC-223: Multicast Topic Interest Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md)
-- [document A](brc-tbd-internet-postage.md): Internet Postage
-- [document T](brc-tbd-beef-over-ip.md): BEEF over IP
-- [document C](brc-tbd-certified-addresses.md): Certified Addresses on BSV
-- [document D](brc-tbd-payment-channel.md): Payment Channel for Metered Service
-- [document F](brc-tbd-virtual-networks.md): Virtual Networks
+- [document A](brc-283-internet-postage.md): Internet Postage
+- [document T](brc-284-beef-over-ip.md): BEEF over IP
+- [document C](brc-285-certified-addresses.md): Certified Addresses on BSV
+- [document D](brc-287-payment-channel.md): Payment Channel for Metered Service
+- [document F](brc-288-virtual-networks.md): Virtual Networks
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
 - [RFC 4443: Internet Control Message Protocol (ICMPv6) for the Internet Protocol Version 6 (IPv6) Specification](https://www.rfc-editor.org/rfc/rfc4443)
 - [RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)](https://www.rfc-editor.org/rfc/rfc5869)

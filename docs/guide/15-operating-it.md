@@ -1,7 +1,5 @@
 # Chapter 15: Operating it
 
-> **Status:** draft.
-
 ## In this chapter
 
 After this chapter you will be able to:
@@ -297,12 +295,12 @@ The answer says what to add.
 
 ## Specifications
 
-- [IP over BEEF](../brc-tbd-ip-over-beef.md): sections 6 to 8 for the
+- [IP over BEEF](../brc-286-ip-over-beef.md): sections 6 to 8 for the
   refusal names
-- [Payment Channel](../brc-tbd-payment-channel.md): section 6 for the
+- [Payment Channel](../brc-287-payment-channel.md): section 6 for the
   gate
-- [Virtual Networks](../brc-tbd-virtual-networks.md): section 12
-- [Internet Postage](../brc-tbd-internet-postage.md): section 5 for the
+- [Virtual Networks](../brc-288-virtual-networks.md): section 12
+- [Internet Postage](../brc-283-internet-postage.md): section 5 for the
   refusal codes
 - The public record host (bvpc) for the counter names
 - The multicast guide,

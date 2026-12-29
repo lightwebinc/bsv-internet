@@ -749,11 +749,11 @@ bound (once a minute on a link, chapter 6) and drops what fails.
 
 | Document | Used for |
 |---|---|
-| [Certified Addresses on BSV](../brc-tbd-certified-addresses.md) (draft), sections 1 to 3.5 | sections 5.2 to 5.5 |
+| [Certified Addresses on BSV](../brc-285-certified-addresses.md) (proposed), sections 1 to 3.5 | sections 5.2 to 5.5 |
 | Certified Addresses, section 3.6 | section 5.7 |
 | Certified Addresses, section 4 | section 5.6 |
 | Certified Addresses, sections 6 and 7 | sections 5.8, 5.10 and 5.11 |
-| [IP over BEEF](../brc-tbd-ip-over-beef.md) (draft), section 3.7 | the certificate frames of section 5.8 (chapter 6 covers the link in full) |
+| [IP over BEEF](../brc-286-ip-over-beef.md) (proposed), section 3.7 | the certificate frames of section 5.8 (chapter 6 covers the link in full) |
 | RFC 3972, Cryptographically Generated Addresses; RFC 3971, SEND | sections 5.1 and 5.9 |
 | RFC 4193, Unique Local IPv6 Unicast Addresses | section 5.7 |
 | RFC 6962, RFC 9162 | the modifier tree and its proof |

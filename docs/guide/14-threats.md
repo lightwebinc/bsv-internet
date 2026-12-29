@@ -1,7 +1,5 @@
 # Chapter 14: Threats
 
-> **Status:** draft.
-
 ## In this chapter
 
 After this chapter you will be able to:
@@ -388,13 +386,13 @@ plant, and its security is ordinary work.
 
 ## Specifications
 
-- [Internet Postage](../brc-tbd-internet-postage.md): sections 5 and 6,
+- [Internet Postage](../brc-283-internet-postage.md): sections 5 and 6,
   security considerations
-- [Certified Addresses](../brc-tbd-certified-addresses.md): sections 7
+- [Certified Addresses](../brc-285-certified-addresses.md): sections 7
   and 9
-- [IP over BEEF](../brc-tbd-ip-over-beef.md): sections 7, 8, 11 and 13
-- [Payment Channel](../brc-tbd-payment-channel.md): sections 6, 10 and
+- [IP over BEEF](../brc-286-ip-over-beef.md): sections 7, 8, 11 and 13
+- [Payment Channel](../brc-287-payment-channel.md): sections 6, 10 and
   12
-- [Virtual Networks](../brc-tbd-virtual-networks.md): section 12
+- [Virtual Networks](../brc-288-virtual-networks.md): section 12
 - The multicast guide, [Chapter 14](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/14-threats.md): the
   threats to the network underneath

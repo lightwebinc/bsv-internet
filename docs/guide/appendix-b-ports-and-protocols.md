@@ -1,7 +1,5 @@
 # Appendix B: Ports and protocols
 
-> **Status:** draft.
-
 One register of every magic value, tag, code point and refusal name the
 guide uses. Each table names the chapter that teaches it and the
 document that defines it. Where a value here and a specification

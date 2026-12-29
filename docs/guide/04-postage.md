@@ -937,7 +937,7 @@ period ends.
 
 | Document | Used for |
 |---|---|
-| [Internet Postage](../brc-tbd-internet-postage.md) (draft), sections 1 to 4 | sections 4.4 to 4.7 |
+| [Internet Postage](../brc-283-internet-postage.md) (proposed), sections 1 to 4 | sections 4.4 to 4.7 |
 | Internet Postage, sections 5 and 6 | section 4.8 |
 | Internet Postage, section 7 | section 4.9 |
 | Internet Postage, section 8 | sections 4.10 and 4.11 |

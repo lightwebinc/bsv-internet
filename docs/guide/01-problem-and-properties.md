@@ -243,10 +243,10 @@ receiver knows when one is missing.
 ## Specifications
 
 - [DESIGN.md](../../DESIGN.md): the overview of the set
-- [Internet Postage](../brc-tbd-internet-postage.md): stamps, sheets,
+- [Internet Postage](../brc-283-internet-postage.md): stamps, sheets,
   carriers
-- [Certified Addresses on BSV](../brc-tbd-certified-addresses.md)
-- [IP over BEEF](../brc-tbd-ip-over-beef.md): batches and sealing
-- [Virtual Networks](../brc-tbd-virtual-networks.md): grants
+- [Certified Addresses on BSV](../brc-285-certified-addresses.md)
+- [IP over BEEF](../brc-286-ip-over-beef.md): batches and sealing
+- [Virtual Networks](../brc-288-virtual-networks.md): grants
 - BCP 38 (RFC 2827), BCP 84 (RFC 3704, RFC 8704), RFC 6480 (RPKI),
   RFC 4301 (IPsec), IEEE 802.1AE (MACsec), RFC 7011 (IPFIX), RFC 8815
