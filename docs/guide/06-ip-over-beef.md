@@ -650,7 +650,7 @@ chapter 15.
 | 2 | the carrier parses within bounds and its record is version 2 | `refused` |
 | 3 | the record names the peer as publisher | `not_allowed` |
 | 4 | the sheet is held; if not, the carrier waits and the sheet is asked for | `park_full`, `park_aged` |
-| 5 | the carrier checks on its sheet: it cannot be mined, its keys derive from the publisher, the face value, the stamp was not used here, the signatures | `duplicates`, `double_use`, `stale`, `refused` |
+| 5 | the carrier checks on its sheet: it cannot be mined, its keys derive from the publisher, the face value, the stamp was not used here, the signatures | `duplicate`, `double_use`, `stale`, `refused` |
 | 6 | the record is for this network | `wrong_network` |
 | 7 | the payload type is known; an offer, a handover and a probe go to their own handling | `skipped`, `bad_offer`, `other_offer`, `bad_handover` |
 | 8 | packets are sealed | `clear_refused` |
@@ -724,7 +724,7 @@ falls through to the host's own routing table.
 
 | What arrived | Gateway does | Counter |
 |---|---|---|
-| The same carrier on a stamp used here | drops it quietly | duplicates |
+| The same carrier on a stamp used here | drops it quietly | duplicate |
 | Another carrier on a stamp used here | drops it | double use |
 | A stamp on a sheet too old or too young | drops it | stale |
 
@@ -978,7 +978,7 @@ a counter, per network. Learn them by family.
 | `in_*` | packets from the network, refused after a batch opened | 10.10 |
 | link batch checks: `link_screened`, `not_allowed`, `park_full`, `park_aged`, `wrong_network`, `skipped`, `bad_offer`, `other_offer`, `bad_handover`, `clear_refused`, `unopened`, `bad_body` | batches refused on a link | 10.10 |
 | topic batch checks: `topic_framing`, `topic_wrong_net`, `oversize`, `malformed`, `shape`, `type`, `topic_closed`, `sealed`, `no_key`, `sheet_miss`, `bad_sheet`, `topic_not_member` | batches refused on the topic | 10.10 |
-| `duplicates`, `double_use`, `stale`, `refused` | the stamp and carrier check | 10.10 |
+| `duplicate`, `double_use`, `stale`, `refused` | the stamp and carrier check | 10.10 |
 | `transit_refused_*`, `transit_*` | hop carriers, at a station and at the destination | 10.12 |
 
 A short field guide, symptom first:
@@ -990,7 +990,7 @@ A short field guide, symptom first:
 | `in_source` rising for one peer | that peer sends from addresses its grant does not cover, or its grant has expired |
 | `unopened` after a restart | the peer sealed to an offer this gateway no longer holds; a new stream starts clean and offers again |
 | `no_key` on the topic | topic batches arrive before the handover of their period |
-| `duplicates` steady | normal with more than one path |
+| `duplicate` steady | normal with more than one path |
 | `double_use` above zero | a publisher signed two batches on one stamp: investigate that publisher |
 | `stale` rising | the sender's sheets are older than the age limit, or this gateway's headers lag |
 | `out_too_big` steady | the site's MTU is above the network's inner size limit |
@@ -1054,7 +1054,7 @@ A short field guide, symptom first:
    first showing a valid, fresh offer on a stamp of its own.
 5. Once. One verifier and one record of stamps used serve every link
    and the topic. The second copy is the same carrier on a stamp used
-   here: `duplicates`.
+   here: `duplicate`.
 6. The gateway drops it, counts `out_too_big` and answers with ICMPv6
    Packet Too Big carrying 1280. The operator should set the MTU of the
    site's hand-off to 1280, or have the owner raise the limit in the
