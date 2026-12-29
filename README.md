@@ -7,7 +7,7 @@ pays to carry it, and any station can check that from block headers alone.
 
 ![Hosts at a site send plain IP to bgateway, which carries it in signed, sealed batches across a transit station to a bgateway at an Internet border, which hands plain IP to traditional networks; every batch proves from block headers who answers, whose address, which network and who pays](docs/figures/system.svg)
 
-> **Status:** every document here is a draft, unpublished.
+> **Status:** every document here is a draft.
 
 ## Documentation
 

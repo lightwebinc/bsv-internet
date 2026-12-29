@@ -1,6 +1,6 @@
 # Vectors from a second generator
 
-> **Status:** draft, unpublished, like the documents it tests.
+> **Status:** draft, like the documents it tests.
 
 `vectors/` holds a second reader and generator for the drafts in this
 directory. It was written from the text of the documents and shares no
@@ -84,89 +84,7 @@ reconciliation, settled state across periods), or
 run document F's checks across records (section 4) and its evidence kinds
 2 and 3. No two implementations have exchanged traffic.
 
-## Where the text was not enough
-
-Writing from the text alone found the gaps below. Each was settled then by
-reading the first implementation for that one point. The documents have
-since been changed so that the tool could be written from the text alone.
-
-### Resolved in the text
-
-| Document | Was missing or unclear | Now in |
-|---|---|---|
-| E | a table's grants and route records are nested maps, not byte strings | E 3.8 |
-| E, F | list order is bytewise over each element's whole encoding | E 3.8; F 2 |
-| E | the file check refuses a route whose site is not its grant's | E 7.4, step 14 |
-| E | which bounds hold inside a static file | E 3.8, "Bounds" |
-| F | a record body carries its magic at key 0; nested maps do not | F 2, 3.2 to 3.5, 3.10 |
-| F | the forms of an authority and of terms | F 3.6 |
-| F | the grant prefix floor (/16 for IPv6, /8 for IPv4) | F 3.2 |
-| D | the net period document's members | D 5 |
-| D | which half-channel labels a net settlement | D 3.3, 5 |
-| D | `owed_sat` is a cumulative floor; the position | D 5 |
-| D | the net transaction's inputs and outputs | D 3.11; D 5, steps 3 to 6 |
-| D | the lane signature's digest and the form of `sig` | D 3.4 |
-| D | the credit keys | D 3.3, 4.5 |
-| C | the vector file's names for two refusals and for the test rule; a collision count of 3 refused at decode | C 3.4, 4 |
-| C | the vector file's second parameter set (version 9) | C 3.6 |
-
-### Resolved in the text, second pass (document A and the offer's carrier)
-
-The reader of document A was first written from its text alone and then
-run on the first implementation's 124 cases: 110 agreed. The 14 that did
-not, and what else the text left open, came to the gaps below; each is now
-in the text.
-
-| Document | Was missing or unclear | Now in |
-|---|---|---|
-| A | which refusal wins inside step 1 when a proof has more than one fault (a carrier with a path, a missing sheet and a sheet with no path are refused before the count of transactions) | A 5, steps 1a to 1g |
-| A | a host record's NotAfter of 0 was written as a rule of the layout; the check takes it and a hop refuses it | A 7.2 |
-| A | which BEEF version a proof is in (either; the first implementation's vectors use version 2), and that a transaction given by its txid only is refused | A 4 |
-| A | what makes a payload "a record of the profile" at step 1, and that another version or length of the profile's record is refused there, not at step 4 | A 7 |
-| A | an identity that is not a key is refused at step 5 with REFUSED-DECODE | A 5, step 5 |
-| A | the first implementation's main vector file runs the check under a sample profile that only the file describes | A, "Test Vectors" |
-| A, E | the carrier's lock time: A said exactly 4102444800, E said that or later. The check takes exactly that value and sequence 0 for every profile of this set | E 3.1 |
-| E | the offer could not be produced past its record | `e-offer-carrier.json` |
-| E, F | how nesting levels are counted. A batch record counts its own map as level 1 and allows 8; a signed file and a record of document F allow 16 levels below the outermost item, which is 17 counted the same way | E 3.2, 3.8; F 2 |
-
-One refusal name in `e-static-file.json` changed and no byte of the file
-did: "a route under another site than its grant's" is now refused as
-`site` (it was `authority`), as section 7.4 step 14 names it. The first
-version of this tool checked the site inside the authority step.
-
-### Resolved in the text, third pass (the closing pass)
-
-| Document | Was missing or unclear | Now in |
-|---|---|---|
-| A | how a door knows the right height of a path: it does not need to. The path states a block height, and the root computed from the sheet must be the root the header source holds at that height | A 5, steps 8a to 8d |
-| A | the size of a carrier ("about 300 bytes"; 314 to 364 in these vectors) | A 3, table by profile |
-| A | where stamps sit among a sheet's outputs | A 2 |
-| C | no bound on a search for someone else's address | C 7 |
-| C | the vectors were said to use a synthetic header where two cases use Bitcoin's genesis header | C, Test Vectors |
-| D | a leaf could not be built from the text: the members of both schemas, the key, the primary unit, the dimensions | D 3.7 |
-| D | the tree's entries are leaf hashes; the proof document | D 3.8 |
-| D | the members and rules of `METER_SUMMARY` and of the usage summary; what a receiver does with a bad leaf | D 3.9 |
-| D | what a reconciled leaf is, and that a key only one side reports settles nothing | D 4.3 |
-| D, E | which condition gives each of a station's three gate refusals | D 6; E 3.10 |
-| E | what a link end does with a certificate frame, and what it changes | E 3.7 |
-| E | the order of a station's checks (the gate is asked about the sending neighbor first) | E 3.10 |
-| E | which rows of the destination table give `out_local` and `out_no_route` | E 6.1 |
-| F | what each lookup question returns, the context, the order and paging | F 3.11 |
-| F | an exported prefix inside no grant is accepted | F 9, 15 |
-
-### Resolved in the text, fourth pass (A section 8 and T)
-
-The four points of A section 8 were ruled to the first implementation's behavior. `a-wire.json` pins each: 5 more PROOF objects and 1 more proof extension value.
-
-| Document | Was missing or unclear | Now in |
-|---|---|---|
-| T | the byte order of the txid in "send me this sheet", and what a receiver does with an object that is not 32 bytes (the first implementation: the order the chain hashes it; skipped and counted) | T 2 |
-| A | which answer wins when a PROOF object breaks two rules: Total, then Hash, then the door's kind check last | A 8.1 |
-| A | a piece of another object (another Kind, Total or Hash): it starts that object and the unfinished one is dropped | A 8.1 |
-| A | Reserved bytes of a PROOF piece: a sender writes zero, a reader ignores them | A 8.1 |
-| A | a kind 2 proof value that is not 32 bytes at a door with no channel source: 0x09, the shape judged before the kind (this tool answered 0x05 before, and now follows the text) | A 8.3 |
-
-### Still open
+## Still open
 
 | Document | Section | What is missing |
 |---|---|---|

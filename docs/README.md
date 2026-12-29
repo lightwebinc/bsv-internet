@@ -1,6 +1,6 @@
 # Documentation Index
 
-Every document here is a draft, unpublished. No BRC number is assigned.
+Every document here is a draft. No BRC number is assigned.
 
 ## Documents
 
@@ -32,12 +32,8 @@ Every document here is a draft, unpublished. No BRC number is assigned.
   multicast network has a guide of its own, beside its specifications
 
 - [Vectors from a second generator](vectors.md): an independent reader
-  and generator for the formats of A, C, D, E and F, what it checks both
-  ways, and where the text was not enough
-
-- [Filing the drafts as BRCs](filing.md): the form upstream uses, how
-  the numbers are chosen, the one command that writes the files to file,
-  and what must be true first
+  and generator for the formats of A, T, C, D, E and F, what it checks both
+  ways, and what is still open
 
 ## Related specifications
 

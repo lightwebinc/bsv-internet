@@ -1,6 +1,6 @@
 # The Accountable Internet: IP over BEEF
 
-> **Status:** draft, unpublished. The full architecture is
+> **Status:** draft. The full architecture is
 > [docs/architecture.md](docs/architecture.md); this is the short overview.
 
 ## The problem
@@ -77,7 +77,7 @@ Example addresses in every document use the documentation ranges
 
 ## Status
 
-Every document is a draft and unpublished. Nothing is frozen. Open
+Every document is a draft. Nothing is frozen. Open
 implementations: [bcommon](https://github.com/lightwebinc/bcommon)
 (Internet Postage, certified addresses) and [bvpc](https://github.com/lightwebinc/bvpc)
 (virtual network records). No document yet has a second, independent

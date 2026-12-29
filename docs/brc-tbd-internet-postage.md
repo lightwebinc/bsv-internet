@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. No BRC number is assigned. Document A of
+> **Status:** draft. No BRC number is assigned. Document A of
 > the set in [DESIGN.md](../DESIGN.md).
 
 ## Abstract
@@ -43,8 +43,7 @@ requests give the first but pay the receiver, who must then be online and
 known. A stamp gives a cost in committed coin, checked from block headers
 alone, and by default the coin returns to the minter.
 
-The mechanism was in use in several applications before it was written down,
-and the copies had begun to differ. One definition, one check order and one
+One definition, one check order and one
 set of vectors keep every implementation in agreement.
 
 ## Specification
@@ -611,37 +610,20 @@ of section 2 and the check order of section 5 do not change.
   evidence it holds and drops those no longer on the chain. Topics already
   bought stay held until their period ends.
 
-## Implementations
-
-Go: `github.com/lightwebinc/bcommon` packages `postage` (the check, the
-profiles, the provable topic name), `carrier` and `mint` (building carriers
-and sheets), `door` (a hop's side: sheets, carriers,
-terms, host evidence) and `hoststamp` (a host keeping a sheet and a carrier
-per topic); `github.com/lightwebinc/shard-common` package `interest` (the
-BRC-223 messages and extensions).
-
 ## Test Vectors
 
-Three files in the reference implementation's `testdata/vectors`, written
-by a generator that shares no code with the reference verifier. Every
-transaction in them is on a test chain built for the vectors (three or four
-blocks, tip 110); no key or transaction of a real chain appears. Every case is built to pass, or to fail at exactly one step of its
-order with every step before it whole, and records the code a door must
-report:
+Every transaction in the vectors is on a test chain built for them; no key
+or transaction of a real chain appears. Every case is built to pass, or to
+fail at exactly one step of the check's order with every step before it
+whole, and records the code a door must report.
 
 | File | Covers |
 |---|---|
-| `postage-v1.json` (49 cases, 10 sheets, 12 carriers on held sheets, 7 interest) | the check of section 5 and the door's policy knobs, the sheet object (section 4), carriers on a held sheet, and the interest profile. Most cases run the check under a sample profile that the file itself describes (protocol `[1, "vector sample"]`, fixed key ids, tag `767805`, a payload of a version byte, the identity and a note), so that the check is tested apart from any one profile. Its cases marked `atLeast` use an older rule (lock time at least 4102444800, an input that is not final) and are informative only |
-| `host-v1.json` (18 cases) | the host profile, checked with no door |
-| `topic-v1.json` (14 names, 21 cases) | provable topic names that pass and fail, and the ownership check of 7.3 |
+| `a-postage.json` | sections 2 to 5 and 7: a sheet, a stamp, a carrier, a stamp proof and a sheet object for the interest and host profiles; an ownership proof with its provable topic name; 24 refusals, one or more for each code of section 5 |
+| `a-wire.json` | sections 3 and 8: carriers of the three profiles at each size met; terms values taken and refused; PROOF objects in pieces; proof extension values and the status each decides; evidence values |
 
-A second generator and reader, written from this text and sharing no code
-with the reference implementation, is described in
-[vectors.md](vectors.md): it reads all three files above with the same
-verdicts, and its own file `a-postage.json` (a stamp, a carrier, a stamp
-proof and a sheet object for the interest and host profiles, an ownership
-proof, and 24 refusals) is read by the reference implementation with the
-same verdicts.
+The files, the generator that writes them and the reader that checks them
+are described in [vectors.md](vectors.md).
 
 ## References
 

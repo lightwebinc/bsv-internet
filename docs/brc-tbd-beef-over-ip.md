@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. Document T of the BEEF over IP set (see
+> **Status:** draft. Document T of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No
 > BRC number is assigned. Nothing here is frozen: every identifier is
 > provisional until its first publish (section 7).
@@ -183,12 +183,6 @@ hiding how much flows and when.
 | Question | Why open |
 |---|---|
 | Datagrams for the link | one carrier per datagram is the natural form; not built |
-
-## Implementations
-
-Go: bgateway, the first implementation of the link and the topic carrier
-for document E; it is not public yet. The stamp and carrier checks are
-[bcommon](https://github.com/lightwebinc/bcommon) (`postage`, `verify`).
 
 ## Test Vectors
 

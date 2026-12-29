@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. Document C of the BEEF over IP set (see
+> **Status:** draft. Document C of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Every identifier
 > is provisional until the format's first registration, then frozen.
 
@@ -192,8 +192,8 @@ subnet  = the network, then a subnet number in the bits up to /64, big-endian
 A set MUST leave room for a /64: the root's length plus n is at most 64,
 and a subnet number MUST fit the bits between. Version 1 gives a /48 and a
 16-bit subnet number. Version 1 is the only set assigned; a reader derives
-nothing under a version it does not know. The first implementation's
-vector file also derives under a set made for the test alone (version 9,
+nothing under a version it does not know. The test vectors
+also derive under a set made for the test alone (version 9,
 root `2001:20::/28`, 20 bits), to show that the rule does not depend on
 the root; that set is not assigned and MUST NOT be used on a network.
 
@@ -222,10 +222,9 @@ Steps 0 to 6 and 8 to 10 need nothing but the certificate, the key and
 the address. Step 7 asks the header source for one header. Step 11 is
 OPTIONAL and is the only step that needs a view of spends.
 
-The names in the right-hand column are this document's. The first
-implementation's vector file writes two of them differently
-(`tx-proof` for transaction proof, `modifier-proof` for modifier proof)
-and calls the test work rule `lab`; they mean the same.
+The names in the right-hand column are this document's. The test vectors write two of them differently (`tx-proof` for
+transaction proof, `modifier-proof` for modifier proof) and call the test
+work rule `lab`; they mean the same.
 
 Before step 0, a call made without what a check needs (no certificate, no
 key, no header source), or an encoder given a value outside its bounds, is
@@ -322,26 +321,16 @@ All provisional until the first registration on the real chain.
 | More than 32 modifiers, or modifiers added later | a second registration does both today |
 | Another hash or curve | a new tag version; nothing else moves |
 
-## Implementations
-
-Go: [bcommon](https://github.com/lightwebinc/bcommon), package `bca`. No
-second implementation that writes registrations exists yet. The format
-freezes only with vectors that a second, independent implementation
-reproduces.
-
 ## Test Vectors
 
-bcommon `testdata/vectors/bca-v1.json` holds 75 vectors in six groups
-(`cases` 32, `blocks` 14, `decode` 13, `sec` 8, `work` 4, `prefixes` 4)
-from a generator that shares no code with the package. The two `work`
-cases of the mainnet rule use Bitcoin's genesis block header (difficulty
-1, so 32 leading zero bits), a public header of another party; every
-transaction, key, registration and other header in the file is made for
-the vectors on a test chain.
-
-A second reader, written from this text and sharing no code with the
-package, reads every case of that file and agrees with it
-([vectors.md](vectors.md)).
+75 vectors in six groups (`cases` 32, `blocks` 14, `decode` 13, `sec` 8,
+`work` 4, `prefixes` 4) cover every step of the check, each refusal by
+name, the encodings, the work rules and the derived prefixes. The two
+`work` cases of the mainnet rule use Bitcoin's genesis block header
+(difficulty 1, so 32 leading zero bits), a public header; every
+transaction, key, registration and other header is made for the vectors on
+a test chain. Where the vectors are kept, and the independent reader that
+checks them, is described in [vectors.md](vectors.md).
 
 ## References
 

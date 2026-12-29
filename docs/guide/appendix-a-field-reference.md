@@ -1,6 +1,6 @@
 # Appendix A: Field reference
 
-> **Status:** draft, unpublished.
+> **Status:** draft.
 
 Every frame, message and record of Part II, one entry each: its figure, a
 compact field table, the chapter of the guide that teaches it and the

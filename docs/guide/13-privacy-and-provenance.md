@@ -1,6 +1,6 @@
 # Chapter 13: Privacy and provenance, end to end
 
-> **Status:** draft, unpublished.
+> **Status:** draft.
 
 ## In this chapter
 
