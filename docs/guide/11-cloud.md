@@ -226,10 +226,10 @@ offers, handovers, and one probe an interval on a quiet link.
 
 ## Specifications
 
-- [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E): the link
+- [IP over BEEF](../brc-286-ip-over-beef.md) (document E): the link
   (section 4.1), the size limit (section 6.4)
-- [BEEF over IP](../brc-tbd-beef-over-ip.md) (document T): link frames and
+- [BEEF over IP](../brc-284-beef-over-ip.md) (document T): link frames and
   the link (sections 2 and 3)
-- [Virtual Networks](../brc-tbd-virtual-networks.md) (document F):
+- [Virtual Networks](../brc-288-virtual-networks.md) (document F):
   locators, a site's gateways
 - RFC 7348 (VXLAN), RFC 8926 (Geneve), RFC 8200 (IPv6)

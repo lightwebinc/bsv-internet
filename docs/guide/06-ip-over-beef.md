@@ -406,7 +406,7 @@ use the same one. The rules for whoever is shown an offer:
 ## 6.8 The link
 
 A link is a TCP stream between two gateways of one network; its frames
-and bounds are document T ([BEEF over IP](../brc-tbd-beef-over-ip.md)), sections 2 and 3. The stream
+and bounds are document T ([BEEF over IP](../brc-284-beef-over-ip.md)), sections 2 and 3. The stream
 is trusted for nothing. Everything is checked from the carrier, its sheet
 and block headers, so an attacker who takes over the stream can drop
 frames and learn nothing more.
@@ -1075,16 +1075,16 @@ A short field guide, symptom first:
 
 | Document | Used for |
 |---|---|
-| BRC draft, IP over BEEF (document E of the set) | the whole chapter |
-| BRC draft, Internet Postage (document A) | the stamp, the sheet and the carrier (chapter 4 covers them in full) |
-| BRC draft, Virtual network records (document F) | grants, route records, borders and transit records (chapter 8) |
-| BRC draft, Payment channel (document D) | the gate a paying transit station reads (chapter 7) |
+| BRC-286, IP over BEEF (document E of the set) | the whole chapter |
+| BRC-283, Internet Postage (document A) | the stamp, the sheet and the carrier (chapter 4 covers them in full) |
+| BRC-288, Virtual network records (document F) | grants, route records, borders and transit records (chapter 8) |
+| BRC-287, Payment channel (document D) | the gate a paying transit station reads (chapter 7) |
 | BRC-148, BRC-149 | the topic's carrier (the multicast guide, Chapter 5) |
 | BRC-223 | interest in the topic (the multicast guide, Chapter 6) |
 | BRC-42, BRC-43, BRC-95 | key derivation and Atomic BEEF |
 | RFC 8949, RFC 5869, RFC 4443 | deterministic CBOR, HKDF, ICMPv6 |
 
-The drafts are in the
+The specifications are in the
 [docs directory](../) of this repository, with the published vectors in
 `vectors/` and a second, independent reader in `vectors/beefip.py`.
 `tools/examples-ch06-08` builds every worked example of this chapter

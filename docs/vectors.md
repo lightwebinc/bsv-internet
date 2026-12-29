@@ -1,8 +1,9 @@
 # Vectors from a second generator
 
-> **Status:** draft, like the documents it tests.
+> **Status:** the documents it tests are proposed as BRC-283 to BRC-288;
+> no format is frozen yet.
 
-`vectors/` holds a second reader and generator for the drafts in this
+`vectors/` holds a second reader and generator for the specifications in this
 directory. It was written from the text of the documents and shares no
 code with the first implementations. Each format in the set freezes only
 with vectors from an independent generator; these are the first for the
@@ -79,9 +80,9 @@ used on a network.
 
 A second reader of the formats: it encodes, decodes, signs, verifies,
 seals and opens, and it builds and checks stamps, carriers, stamp proofs
-and sheet objects ([document A](brc-tbd-internet-postage.md) sections 2 to
+and sheet objects ([document A](brc-283-internet-postage.md) sections 2 to
 5 and 7), the values of A section 8 (terms, PROOF pieces, the proof and
-evidence extensions) and link frames ([document T](brc-tbd-beef-over-ip.md)
+evidence extensions) and link frames ([document T](brc-284-beef-over-ip.md)
 section 2). It is not a second gateway or a second door. It does not keep a
 record of stamps used or a view of spends (a case states them), follow a
 chain (a case gives the roots), check that a Merkle path has the height of

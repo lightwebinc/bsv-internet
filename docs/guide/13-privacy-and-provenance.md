@@ -1,7 +1,5 @@
 # Chapter 13: Privacy and provenance, end to end
 
-> **Status:** draft.
-
 ## In this chapter
 
 After this chapter you will be able to:
@@ -280,14 +278,14 @@ it has measured it.
 
 | Property | Delivered by | Chapter | Specification |
 |---|---|---|---|
-| A key answers for traffic | a stamp spent by a signed carrier | 4 | [Internet Postage](../brc-tbd-internet-postage.md), sections 2 to 5 |
-| A request cannot be replayed as new | a record of stamps used | 4, 6 | Internet Postage, section 5; [IP over BEEF](../brc-tbd-ip-over-beef.md), section 11 |
-| A source address belongs to its sender | a grant, checked at sender and receiver | 6, 8 | IP over BEEF, section 7; [Virtual Networks](../brc-tbd-virtual-networks.md), section 3.2 |
-| An interface identifier belongs to one key | a certified address | 5 | [Certified Addresses](../brc-tbd-certified-addresses.md), sections 3 and 4 |
+| A key answers for traffic | a stamp spent by a signed carrier | 4 | [Internet Postage](../brc-283-internet-postage.md), sections 2 to 5 |
+| A request cannot be replayed as new | a record of stamps used | 4, 6 | Internet Postage, section 5; [IP over BEEF](../brc-286-ip-over-beef.md), section 11 |
+| A source address belongs to its sender | a grant, checked at sender and receiver | 6, 8 | IP over BEEF, section 7; [Virtual Networks](../brc-288-virtual-networks.md), section 3.2 |
+| An interface identifier belongs to one key | a certified address | 5 | [Certified Addresses](../brc-285-certified-addresses.md), sections 3 and 4 |
 | A batch belongs to a named network | the network field of the signed record | 6 | IP over BEEF, section 3.2 |
 | The middle cannot read packets | sealing, suites 1 and 2 | 6 | IP over BEEF, sections 3.4 to 3.6 and 3.9 |
 | A key taken later opens nothing on a link | one-time keys from the offer | 6 | IP over BEEF, section 3.5 |
-| Carriage is paid as metered, and neither side's count rules | two meters, the lower settles | 7 | [Payment Channel](../brc-tbd-payment-channel.md), section 4 |
+| Carriage is paid as metered, and neither side's count rules | two meters, the lower settles | 7 | [Payment Channel](../brc-287-payment-channel.md), section 4 |
 | One usage record can be shown and no other | a leaf and its path to a mined root | 7 | Payment Channel, section 3.7 |
 
 The properties of the network underneath (an object is what it claims,
@@ -368,12 +366,12 @@ in the same table of the multicast guide's Chapter 13.
 
 ## Specifications
 
-- [Internet Postage](../brc-tbd-internet-postage.md): security
+- [Internet Postage](../brc-283-internet-postage.md): security
   considerations
-- [Certified Addresses](../brc-tbd-certified-addresses.md): section 7
-- [IP over BEEF](../brc-tbd-ip-over-beef.md): section 11
-- [Payment Channel](../brc-tbd-payment-channel.md): section 10
-- [Virtual Networks](../brc-tbd-virtual-networks.md): section 12
+- [Certified Addresses](../brc-285-certified-addresses.md): section 7
+- [IP over BEEF](../brc-286-ip-over-beef.md): section 11
+- [Payment Channel](../brc-287-payment-channel.md): section 10
+- [Virtual Networks](../brc-288-virtual-networks.md): section 12
 - [Design overview](../../DESIGN.md)
 - The multicast guide,
   [Chapter 13](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/guide/13-privacy-and-provenance.md):

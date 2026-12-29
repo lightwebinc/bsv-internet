@@ -1,11 +1,12 @@
-# BRC-TBD: Virtual Networks
+# BRC-288: Virtual Networks
 
 Jeff Harris (jeff@lightweb.net)
 
-> **Status:** draft. Document F of the BEEF over IP set (see
-> [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
-> frozen: every identifier is provisional until its first publish
-> (section 14).
+> **Status:** proposed as BRC-288 in a [pull
+> request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC
+> repository; the number is final when it merges. Document F of the BEEF
+> over IP set (see [DESIGN.md](../DESIGN.md)). Nothing here is frozen: every
+> identifier is provisional until its first publish (section 14).
 
 ## Abstract
 
@@ -215,7 +216,7 @@ network's configuration names the station and its transit topic.
 
 A record travels as the one output of a carrier in document A's default
 form: it cannot be mined, and it spends one stamp of its signer
-([document A](brc-tbd-internet-postage.md) sections 2 to 4; document E
+([document A](brc-283-internet-postage.md) sections 2 to 4; document E
 section 3.1). The proof is
 Atomic BEEF with the carrier, the stamp's sheet and its Merkle path, at
 most 131,328 bytes.
@@ -581,10 +582,10 @@ grants and route records by form are described with it in
 
 - [BRC-42: BSV Key Derivation Scheme (BKDS)](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md)
 - [BRC-43: Security Levels, Protocol IDs, Key IDs and Counterparties](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0043.md)
-- [document A](brc-tbd-internet-postage.md): Internet Postage
-- [document T](brc-tbd-beef-over-ip.md): BEEF over IP
-- [document C](brc-tbd-certified-addresses.md): Certified Addresses on BSV
-- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [document A](brc-283-internet-postage.md): Internet Postage
+- [document T](brc-284-beef-over-ip.md): BEEF over IP
+- [document C](brc-285-certified-addresses.md): Certified Addresses on BSV
+- [document E](brc-286-ip-over-beef.md): IP over BEEF
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
 - [RFC 6811: BGP Prefix Origin Validation](https://www.rfc-editor.org/rfc/rfc6811)
 - [RFC 8210: The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 1](https://www.rfc-editor.org/rfc/rfc8210)

@@ -1,11 +1,13 @@
-# BRC-TBD: BEEF over IP
+# BRC-284: BEEF over IP
 
 Jeff Harris (jeff@lightweb.net)
 
-> **Status:** draft. Document T of the BEEF over IP set (see
-> [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No
-> BRC number is assigned. Nothing here is frozen: every identifier is
-> provisional until its first publish (section 7).
+> **Status:** proposed as BRC-284 in a [pull
+> request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC
+> repository; the number is final when it merges. Document T of the BEEF
+> over IP set (see [DESIGN.md](../DESIGN.md) and
+> [architecture.md](architecture.md)). Nothing here is frozen: every
+> identifier is provisional until its first publish (section 7).
 
 ## Abstract
 
@@ -195,6 +197,6 @@ lengths a receiver takes and refuses.
 - [BRC-148: Multicast Shard Domain Partitioning and the BEEF Object Plane](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0148.md)
 - [BRC-149: Multicast BEEF Object Frame Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0149.md)
 - [BRC-223: Multicast Topic Interest Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md)
-- [document A](brc-tbd-internet-postage.md): Internet Postage
-- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [document A](brc-283-internet-postage.md): Internet Postage
+- [document E](brc-286-ip-over-beef.md): IP over BEEF
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words

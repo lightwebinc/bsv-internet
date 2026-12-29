@@ -738,8 +738,8 @@ should know them:
 
 | Document | Used for |
 |---|---|
-| BRC draft, Payment channel (document D of the set) | the whole chapter |
-| BRC draft, IP over BEEF (document E) | the meters and the transit station's gate checks (chapter 6) |
+| BRC-287, Payment channel (document D of the set) | the whole chapter |
+| BRC-286, IP over BEEF (document E) | the meters and the transit station's gate checks (chapter 6) |
 | BRC-42, BRC-43 | derived keys and protocol ids |
 | BRC-48 | the PushDrop form of the token |
 | BRC-95 | Atomic BEEF, for funding and net settlement proofs |
@@ -748,7 +748,7 @@ should know them:
 | RFC 9234 | the customer, provider and peer relations |
 | RFC 3339 | time in canonical JSON |
 
-The draft is in the [docs directory](../) of this repository. Vectors
+The specification is in the [docs directory](../) of this repository. Vectors
 from an independent generator exist for the version 4 contract, the net
 key, the net period, the payload, the token and the net transaction
 (`vectors/`). Leaves, trees, usage summaries and whole commitment,

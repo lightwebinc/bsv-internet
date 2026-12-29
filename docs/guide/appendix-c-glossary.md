@@ -1,7 +1,5 @@
 # Appendix C: Glossary
 
-> **Status:** draft.
-
 One definition for each term the guide uses, with the chapter that
 defines it. Where a chapter and a specification differ, the
 specification's meaning is given. A word with two meanings has two

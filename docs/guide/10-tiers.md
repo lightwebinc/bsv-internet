@@ -416,17 +416,17 @@ every observer.
 
 ## Specifications
 
-- [BEEF over IP](../brc-tbd-beef-over-ip.md) (document T): how a carrier
+- [BEEF over IP](../brc-284-beef-over-ip.md) (document T): how a carrier
   crosses IP
-- [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E): transit
+- [IP over BEEF](../brc-286-ip-over-beef.md) (document E): transit
   stations, hop carriers, border roles
-- [Payment Channel for Metered Service](../brc-tbd-payment-channel.md)
+- [Payment Channel for Metered Service](../brc-287-payment-channel.md)
   (document D): contracts, meters, gates
-- [Virtual Networks](../brc-tbd-virtual-networks.md) (document F):
+- [Virtual Networks](../brc-288-virtual-networks.md) (document F):
   grants, route records and locators, transit records, stock routers,
   the Internet border
-- [Internet Postage](../brc-tbd-internet-postage.md) (document A) and
-  [Certified Addresses](../brc-tbd-certified-addresses.md) (document C)
+- [Internet Postage](../brc-283-internet-postage.md) (document A) and
+  [Certified Addresses](../brc-285-certified-addresses.md) (document C)
 - RFC 2827 and RFC 3704 (source filtering), RFC 6811 (route origin
   validation), RFC 8210 and RFC 8416 (router protocol and local
   assertions), RFC 8212 and RFC 7454 (BGP policy and operations)

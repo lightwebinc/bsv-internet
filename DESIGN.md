@@ -1,6 +1,6 @@
 # The Accountable Internet: IP over BEEF
 
-> **Status:** draft. The full architecture is
+> **Status:** the specifications are proposed as BRC-283 to BRC-288. The full architecture is
 > [docs/architecture.md](docs/architecture.md); this is the short overview.
 
 ## The problem
@@ -41,12 +41,12 @@ deposit.
 |---|---|---|
 | 1 | BRC-129 to 135, 139, 142 to 144, 148, 149 ([bsv-multicast](https://github.com/lightwebinc/bsv-multicast)) | a network that moves numbered, loss-free objects to many receivers |
 | 2 | BRC-223 | a receiver says which topics it wants |
-| 3 | [A: Internet Postage](docs/brc-tbd-internet-postage.md) | a sender shows it answers for its traffic: stamps, by default paid to oneself and taken back |
-| 4 | [T: BEEF over IP](docs/brc-tbd-beef-over-ip.md) | carriers cross an IP network between two stations or on a topic |
-| 5 | [C: Certified addresses](docs/brc-tbd-certified-addresses.md) | an address is provably its owner's, and a network prefix follows from its name |
-| 6 | [E: IP over BEEF](docs/brc-tbd-ip-over-beef.md) | IP packets ride inside carriers, sealed, checked in a fixed order, forwarded with proof across stations |
-| 7 | [D: Payment channel](docs/brc-tbd-payment-channel.md) | carrying is paid as it is metered: prepaid, or both ways with the difference settled |
-| 8 | [F: Virtual networks](docs/brc-tbd-virtual-networks.md) | networks of members built from the parts above: grants, routes, peering, transit, borders to the Internet |
+| 3 | [A: Internet Postage](docs/brc-283-internet-postage.md) | a sender shows it answers for its traffic: stamps, by default paid to oneself and taken back |
+| 4 | [T: BEEF over IP](docs/brc-284-beef-over-ip.md) | carriers cross an IP network between two stations or on a topic |
+| 5 | [C: Certified addresses](docs/brc-285-certified-addresses.md) | an address is provably its owner's, and a network prefix follows from its name |
+| 6 | [E: IP over BEEF](docs/brc-286-ip-over-beef.md) | IP packets ride inside carriers, sealed, checked in a fixed order, forwarded with proof across stations |
+| 7 | [D: Payment channel](docs/brc-287-payment-channel.md) | carrying is paid as it is metered: prepaid, or both ways with the difference settled |
+| 8 | [F: Virtual networks](docs/brc-288-virtual-networks.md) | networks of members built from the parts above: grants, routes, peering, transit, borders to the Internet |
 
 Read in order, the set says: a network moves objects; a receiver says what
 it wants; a sender shows it answers for what it sends; carriers cross
@@ -77,7 +77,8 @@ Example addresses in every document use the documentation ranges
 
 ## Status
 
-Every document is a draft. Nothing is frozen. Open
+The six specifications are proposed as BRC-283 to BRC-288 in a
+[pull request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC repository. Nothing is frozen. Open
 implementations: [bcommon](https://github.com/lightwebinc/bcommon)
 (Internet Postage, certified addresses) and [bvpc](https://github.com/lightwebinc/bvpc)
 (virtual network records). No document yet has a second, independent

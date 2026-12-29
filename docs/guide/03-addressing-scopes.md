@@ -242,13 +242,13 @@ the same table in the multicast guide.
 
 ## Specifications
 
-- [Internet Postage](../brc-tbd-internet-postage.md), section 7.3:
+- [Internet Postage](../brc-283-internet-postage.md), section 7.3:
   provable topics
-- [Certified Addresses on BSV](../brc-tbd-certified-addresses.md),
+- [Certified Addresses on BSV](../brc-285-certified-addresses.md),
   sections 3.5 and 3.6
-- [Virtual Networks](../brc-tbd-virtual-networks.md), sections 3.2, 3.3,
+- [Virtual Networks](../brc-288-virtual-networks.md), sections 3.2, 3.3,
   3.6 and 11
-- [IP over BEEF](../brc-tbd-ip-over-beef.md), section 6.5
+- [IP over BEEF](../brc-286-ip-over-beef.md), section 6.5
 - BRC-129 (group addressing) and BRC-149 (TopicID), in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs),
   for Section 3.2 only

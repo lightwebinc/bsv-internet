@@ -321,10 +321,10 @@ enrolled anywhere first.
 - BRC-148, BRC-149 (the object plane) and BRC-223 (topic interest), in
   [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs),
   for Section 2.3 only
-- [Internet Postage](../brc-tbd-internet-postage.md)
-- [Certified Addresses on BSV](../brc-tbd-certified-addresses.md)
-- [BEEF over IP](../brc-tbd-beef-over-ip.md)
-- [IP over BEEF](../brc-tbd-ip-over-beef.md)
-- [Payment Channel for Metered Service](../brc-tbd-payment-channel.md)
-- [Virtual Networks](../brc-tbd-virtual-networks.md)
+- [Internet Postage](../brc-283-internet-postage.md)
+- [Certified Addresses on BSV](../brc-285-certified-addresses.md)
+- [BEEF over IP](../brc-284-beef-over-ip.md)
+- [IP over BEEF](../brc-286-ip-over-beef.md)
+- [Payment Channel for Metered Service](../brc-287-payment-channel.md)
+- [Virtual Networks](../brc-288-virtual-networks.md)
 - BRC-62, BRC-74, BRC-95, BRC-96 (BEEF and Merkle paths)

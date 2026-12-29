@@ -1,9 +1,11 @@
-# BRC-TBD: Internet Postage
+# BRC-283: Internet Postage
 
 Jeff Harris (jeff@lightweb.net)
 
-> **Status:** draft. No BRC number is assigned. Document A of
-> the set in [DESIGN.md](../DESIGN.md).
+> **Status:** proposed as BRC-283 in a [pull
+> request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC
+> repository; the number is final when it merges. Document A of the set in
+> [DESIGN.md](../DESIGN.md).
 
 ## Abstract
 

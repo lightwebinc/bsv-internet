@@ -1,11 +1,12 @@
-# BRC-TBD: Payment Channel for Metered Service
+# BRC-287: Payment Channel for Metered Service
 
 Jeff Harris (jeff@lightweb.net)
 
-> **Status:** draft. Document D of the BEEF over IP set (see
-> [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
-> frozen: every identifier is provisional until its first publish
-> (section 9).
+> **Status:** proposed as BRC-287 in a [pull
+> request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC
+> repository; the number is final when it merges. Document D of the BEEF
+> over IP set (see [DESIGN.md](../DESIGN.md)). Nothing here is frozen: every
+> identifier is provisional until its first publish (section 9).
 
 ## Abstract
 
@@ -820,7 +821,7 @@ whole commitment, re-anchor and refund transaction vectors.
 - [BRC-48: Pay to Push Drop](https://github.com/bsv-blockchain/BRCs/blob/master/scripts/0048.md)
 - [BRC-95: Atomic BEEF Transactions](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0095.md)
 - [BRC-103: Peer-to-Peer Mutual Authentication and Certificate Exchange Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/peer-to-peer/0103.md)
-- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [document E](brc-286-ip-over-beef.md): IP over BEEF
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
 - [RFC 3339: Date and Time on the Internet: Timestamps](https://www.rfc-editor.org/rfc/rfc3339)
 - [RFC 5952: A Recommendation for IPv6 Address Text Representation](https://www.rfc-editor.org/rfc/rfc5952)

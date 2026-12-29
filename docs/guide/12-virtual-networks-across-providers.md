@@ -439,8 +439,7 @@ denying everything; nothing learned from BGP becomes a record.
 
 Not run here: a grant by evidence kind 2 needs a resource certificate
 to sign the checklist, and none exists for documentation space outside
-a test rig. Document F, section 10.1, reports such a rig
-(`2001:db8:100::/40`, AS 64500); bvpc's `evidence bind`, `evidence
+a test rig; bvpc's `evidence bind`, `evidence
 frame` and `evidence check` commands build and check the evidence.
 
 ### IPv6 only on the inside
@@ -544,8 +543,8 @@ listed next.
 |---|---|
 | A site with several gateways delivers topic traffic more than once | document F, section 15 |
 | Topic traffic does not cross a border; nothing is translated between clashing prefixes | document F, section 15 |
-| A shared gateway's per-network bounds have not been measured against a tenant that exceeds them | document F, section 15 |
-| Routers that do not re-run policy need a soft clear after each export | document F, section 15 |
+| A shared gateway's per-network bounds have not been measured against a tenant that exceeds them | not yet tested |
+| Routers that do not re-run policy need a soft clear after each export | router behavior |
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes | document F, section 15 |
 | IPv4 inside: valid in a record, carried nowhere | document E, section 13 |
 | Datagrams for the link: not built; a link is a TCP stream | document E, section 13 |
@@ -627,14 +626,14 @@ listed next.
 
 ## Specifications
 
-- [Virtual Networks](../brc-tbd-virtual-networks.md) (document F):
+- [Virtual Networks](../brc-288-virtual-networks.md) (document F):
   records (section 3), checks (4), members (5), a site's gateways (8),
   peering (9), stock routers (10), assigned space (10.1), the Internet
   border (11), known limits (16)
-- [IP over BEEF](../brc-tbd-ip-over-beef.md) (document E): the hop
+- [IP over BEEF](../brc-286-ip-over-beef.md) (document E): the hop
   carrier (3.10), the link (4.1), the topic (4.2), forwarding (6),
   security considerations (11), open questions (13)
-- [Internet Postage](../brc-tbd-internet-postage.md) (document A): the
+- [Internet Postage](../brc-283-internet-postage.md) (document A): the
   stamp each record and batch is spent on
 - RFC 4193 (unique local addresses), RFC 4364 (BGP/MPLS IP VPNs), RFC
   6811 (origin validation), RFC 8210 (the RPKI to router protocol),
