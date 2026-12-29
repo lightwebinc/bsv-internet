@@ -48,7 +48,7 @@
   <rect class="box" x="690" y="186.5" width="230" height="60.5" rx="8"/>
   <text class="s" x="702" y="205.5">Same carrier on a used stamp:</text>
   <text class="s" x="702" y="221.0">dropped quietly. Counter:</text>
-  <text class="s" x="702" y="236.5">duplicates.</text>
+  <text class="s" x="702" y="236.5">duplicate.</text>
   <text class="rl" x="357.0" y="276.0" text-anchor="middle">a faulty A signs another batch on stamp s</text>
   <path class="rline" d="M125.0 283.0 L567.0 283.0" marker-end="url(#m-rline)"/>
   <path class="rline" d="M573.0 277.0 L585.0 289.0"/>

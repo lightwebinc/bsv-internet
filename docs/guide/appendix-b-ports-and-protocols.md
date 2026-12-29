@@ -110,7 +110,7 @@ Defined by document E. A gateway counts each name, per network.
 | Table file | `bounds`, `form`, `critical`, `signature`, `signer`, `kind`, `field`, `network`, `expired`, `sequence`, `authority`, `site` |
 | Batch on a link | `link_screened`, `refused`, `not_allowed`, `park_full`, `park_aged`, `wrong_network`, `skipped`, `bad_offer`, `other_offer`, `bad_handover`, `clear_refused`, `unopened`, `bad_body` |
 | Batch on the topic | `topic_framing`, `topic_wrong_net`, `oversize`, `malformed`, `shape`, `not_allowed`, `wrong_network`, `type`, `topic_closed`, `sealed`, `no_key`, `bad_body`, `sheet_miss`, `bad_sheet`, `unopened`, `topic_not_member` |
-| Stamp and carrier | `duplicates` (on a link; `duplicate` on the topic), `double_use`, `stale`, `refused` |
+| Stamp and carrier | `duplicate`, `double_use`, `stale`, `refused` |
 | Packet from the network | `in_malformed`, `in_not_ipv6`, `in_oversize`, `in_source_routed`, `in_source`, `in_not_ours` |
 | Packet from the site | `out_malformed`, `out_not_ipv6`, `out_scope`, `out_source`, `out_source_routed`, `out_too_big`, `out_local`, `out_no_path`, `out_no_route`, `out_queue_full` |
 | Hop carrier at a station | `transit_refused_malformed`, `transit_refused_loop`, `transit_refused_hops`, `transit_refused_origin`, `transit_refused_sheet`, `transit_refused_duplicate`, `transit_refused_double_use`, `transit_refused_no_path`, `transit_refused_unfunded`, `transit_refused_slow`, `transit_refused_unmetered`, `transit_refused_network`, `transit_queue_full` |

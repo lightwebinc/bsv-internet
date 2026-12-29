@@ -89,7 +89,7 @@ per network. Chapter 6 gives the families:
 | `in_*` | packets refused after a batch opened: `in_source` |
 | link batch checks | `wrong_network`, `bad_offer`, `clear_refused`, `unopened`, `park_full`, `park_aged` and the others of Chapter 6 |
 | topic batch checks | `no_key`, `sheet_miss`, `bad_sheet` and the others of Chapter 6 |
-| the stamp and carrier | `duplicates`, `double_use`, `stale`, `refused` |
+| the stamp and carrier | `duplicate`, `double_use`, `stale`, `refused` |
 | `transit_refused_*` | hop carriers at a station |
 
 Appendix B lists every name.
@@ -131,7 +131,7 @@ Everything else is a ticket, read in working hours.
 | A period flagged | ticket | evidence; the lower count settled (Chapter 7) |
 | A record or grant near its expiry | ticket | renew in working hours, before it becomes a page |
 | `in_source` rising for one peer | ticket | talk to that peer about its grant |
-| `duplicates` | neither | normal with more than one path |
+| `duplicate` | neither | normal with more than one path |
 | `unopened` or `no_key` briefly after a restart | neither | clears by itself; a ticket if it stays |
 
 Alarm on the cause, not on its symptom: a stalled header tip shows as
@@ -250,7 +250,7 @@ The answer says what to add.
 | Where do I start | the inventory of 15.1: saturation and errors, every row |
 | What do I watch | Figure 15-1: one working signal and a few failing ones per plane |
 | What wakes someone | a stalled header tip, a lapsed gate, `double_use` |
-| What is normal | `duplicates`; brief `unopened` or `no_key` after a restart |
+| What is normal | `duplicate`; brief `unopened` or `no_key` after a restart |
 | Refusals at a gateway | the counter's family: headers, grants, keys, channel |
 | A flagged period | evidence; the lower count settled |
 | Lost routes | headers, expiry, lookup, evidence, links |
@@ -261,7 +261,7 @@ The answer says what to add.
 1. Why check saturation and errors before utilization?
 2. Which four rows of the inventory are not network resources, and why
    are they on the list?
-3. `duplicates` and `double_use` both rise at a gateway. Which matters?
+3. `duplicate` and `double_use` both rise at a gateway. Which matters?
 4. A channel's period is flagged and traffic through the station has
    stopped. Are the two related?
 5. Every sheet from every peer is suddenly refused as `stale`. What do
@@ -278,7 +278,7 @@ The answer says what to add.
 2. The gateway, the payment channel, the header source and the record
    host. They fail quietly, with everything else looking healthy
    (15.1).
-3. `double_use`. `duplicates` is the same carrier arriving twice, normal
+3. `double_use`. `duplicate` is the same carrier arriving twice, normal
    with more than one path. `double_use` is two different batches signed
    on one stamp (15.4).
 4. Not as cause and effect. A flag gates nothing. Traffic stops when

@@ -412,7 +412,7 @@ name the checker reports:
 prefix           a zoned address
 key              another key
 registration     two registrations
-registration     the tag in the lock-after form
+registration     the tag as the first push, fields before the key
 consent          locked to another wallet's registration key
 acceptance       a copy of the lock, with the first registration's acceptance
 acceptance       a copy of the lock, accepted by a stranger's key

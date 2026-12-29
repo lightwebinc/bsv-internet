@@ -78,7 +78,7 @@ An attacker copies something valid and shows it again.
 
 | What is shown again | What happens | Where |
 |---|---|---|
-| A batch in its carrier | one use of a stamp per gateway and network, kept on disk. The same carrier again is dropped quietly (`duplicates`); a different carrier on the same stamp is counted (`double_use`) | Chapter 6; BEEF over IP section 5 |
+| A batch in its carrier | one use of a stamp per gateway and network, kept on disk. The same carrier again is dropped quietly (`duplicate`); a different carrier on the same stamp is counted (`double_use`) | Chapter 6; BEEF over IP section 5 |
 | A key offer | an offer names its receiver and its end; the first on a stream must be fresh; a link carries traffic only once an offer made on this stream is answered | Chapter 6 |
 | A handover or a probe | each is a batch on its own stamp, sealed under the link's key: a copy is a duplicate, and on another stream it does not open | IP over BEEF section 11 |
 | A sealed body under another record | the associated data binds publisher, network, payload type, suite and key reference | Chapter 6 |
@@ -88,7 +88,7 @@ An attacker copies something valid and shows it again.
 
 ![A batch shown again is dropped; a second batch on one stamp is counted](figures/fig-14-replay-ladder.svg)
 
-*Figure 14-4. One stamp, one use. `duplicates` is normal with more than
+*Figure 14-4. One stamp, one use. `duplicate` is normal with more than
 one path. `double_use` never is.*
 
 One replay is aimed at the defense itself: showing a sealed batch
@@ -316,7 +316,7 @@ plant, and its security is ordinary work.
 | # | Attack | Outcome | Counter or code |
 |---|---|---|---|
 | 1 | Source spoofing | refused at sender and receiver | `out_source`, `in_source` |
-| 2 | Replay | refused: one use per stamp; sequence floors | `duplicates`, `double_use`, `REFUSED-REPLAY`, `REFUSED-FORK` |
+| 2 | Replay | refused: one use per stamp; sequence floors | `duplicate`, `double_use`, `REFUSED-REPLAY`, `REFUSED-FORK` |
 | 3 | A stamp reused | refused at one door; open after a take-back without a view of spends | `REFUSED-UNBOUND` |
 | 4 | Flooding a door | bounded by stamps and bounded work | the door's own |
 | 5 | Flooding a funded channel | bounded by the gate | `transit_refused_unfunded`, `_slow`, `_unmetered` |
@@ -335,7 +335,7 @@ plant, and its security is ordinary work.
 
 1. A member gateway signs a batch that holds a packet with a source
    outside its grant. Where is it refused, and which counter moves?
-2. What is the difference between `duplicates` and `double_use`, and
+2. What is the difference between `duplicate` and `double_use`, and
    which one should wake someone?
 3. A door sets a floor of some value per stamp and has no view of
    spends. What does the floor protect against?
@@ -357,7 +357,7 @@ plant, and its security is ordinary work.
    source against the sender's live grant: `in_source`, against the
    sender's key. A correct sender would have refused it first as
    `out_source` (14.1).
-2. `duplicates` is the same carrier seen again, which is normal with
+2. `duplicate` is the same carrier seen again, which is normal with
    more than one path. `double_use` is a different carrier on a stamp
    already used: the publisher signed two batches on one stamp. That
    one needs a person (14.2).
