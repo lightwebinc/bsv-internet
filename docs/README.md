@@ -1,6 +1,9 @@
 # Documentation Index
 
-Every document here is a draft. No BRC number is assigned.
+Every document here is a draft. The six specifications are proposed as
+BRC-283 to BRC-288 in a
+[draft pull request](https://github.com/bsv-blockchain/BRCs/pull/419);
+the numbers are not assigned until it merges.
 
 ## Documents
 
