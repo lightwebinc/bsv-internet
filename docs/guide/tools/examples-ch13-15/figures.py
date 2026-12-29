@@ -193,16 +193,16 @@ table("fig-15-signals.svg", "A few signals per plane, saturation and errors firs
 # --- appendix D ----------------------------------------------------------
 f = Fig(400, "The specifications, in reading order",
         "Seven steps: the multicast network underneath, then Internet Postage, BEEF over IP, certified addresses, "
-        "IP over BEEF, the payment channel and virtual networks, each with its draft letter and the chapters "
+        "IP over BEEF, the payment channel and virtual networks, each with its proposed number and the chapters "
         "that teach it.")
 f.heading("The specifications, in reading order", y=36)
 steps = [("node", "The multicast network", ["BRC-124 to 149, BRC-223", "the multicast guide"]),
-         ("proof", "1 Internet Postage", ["draft A", "chapter 4"]),
-         ("proof", "2 BEEF over IP", ["draft T", "chapters 6, 10 and 12"]),
-         ("proof", "3 Certified addresses", ["draft C", "chapters 3 and 5"]),
-         ("proof", "4 IP over BEEF", ["draft E", "chapters 6 and 12"]),
-         ("proof", "5 Payment channel", ["draft D", "chapters 7 and 10"]),
-         ("proof", "6 Virtual networks", ["draft F", "chapters 8 and 12"])]
+         ("proof", "1 Internet Postage", ["BRC-283", "chapter 4"]),
+         ("proof", "2 BEEF over IP", ["BRC-284", "chapters 6, 10 and 12"]),
+         ("proof", "3 Certified addresses", ["BRC-285", "chapters 3 and 5"]),
+         ("proof", "4 IP over BEEF", ["BRC-286", "chapters 6 and 12"]),
+         ("proof", "5 Payment channel", ["BRC-287", "chapters 7 and 10"]),
+         ("proof", "6 Virtual networks", ["BRC-288", "chapters 8 and 12"])]
 for i, (cls, head, lines) in enumerate(steps):
     x, y = 32 + (i % 4) * 230, 64 + (i // 4) * 120
     f.box(cls, x, y, 206, 90, head, lines)
@@ -213,5 +213,5 @@ f.text("s", 32, 304, "A network moves numbered objects and a receiver says what 
 f.text("s", 32, 321, "sends; carriers cross IP; an address is provably its owner's; packets ride in the same objects; carrying is")
 f.text("s", 32, 338, "paid as it is metered; networks are built from those parts.")
 f.text("bl", 32, 366, "Blue: published, and taught in the multicast guide.")
-f.text("pl", 400, 366, "Amber: drafts, unpublished, no number assigned.")
+f.text("pl", 400, 366, "Amber: proposed, in a pull request to the BRC repository.")
 f.save(os.path.join(OUT, "fig-d-reading-order.svg"))
