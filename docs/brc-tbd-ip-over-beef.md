@@ -1,6 +1,6 @@
 # BRC-TBD: IP over BEEF
 
-Lightweb Inc.
+Jeff Harris (jeff@lightweb.net)
 
 > **Status:** draft. Document E of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No BRC number is assigned. Nothing here is
@@ -824,6 +824,17 @@ The files are described in [vectors.md](vectors.md).
 
 ## References
 
-- RFC 2119, RFC 4443, RFC 5869, RFC 8174, RFC 8949, RFC 9420
-- BRC-42, BRC-43, BRC-95, BRC-148, BRC-149, BRC-223
-- Documents A, T, C, D and F of this repository
+- [BRC-148: Multicast Shard Domain Partitioning and the BEEF Object Plane](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0148.md)
+- [BRC-149: Multicast BEEF Object Frame Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0149.md)
+- [BRC-223: Multicast Topic Interest Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md)
+- [document A](brc-tbd-internet-postage.md): Internet Postage
+- [document T](brc-tbd-beef-over-ip.md): BEEF over IP
+- [document C](brc-tbd-certified-addresses.md): Certified Addresses on BSV
+- [document D](brc-tbd-payment-channel.md): Payment Channel for Metered Service
+- [document F](brc-tbd-virtual-networks.md): Virtual Networks
+- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
+- [RFC 4443: Internet Control Message Protocol (ICMPv6) for the Internet Protocol Version 6 (IPv6) Specification](https://www.rfc-editor.org/rfc/rfc4443)
+- [RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)](https://www.rfc-editor.org/rfc/rfc5869)
+- [RFC 7049: Concise Binary Object Representation (CBOR)](https://www.rfc-editor.org/rfc/rfc7049)
+- [RFC 8949: Concise Binary Object Representation (CBOR)](https://www.rfc-editor.org/rfc/rfc8949)
+- [RFC 9420: The Messaging Layer Security (MLS) Protocol](https://www.rfc-editor.org/rfc/rfc9420)

@@ -1,6 +1,6 @@
 # BRC-TBD: BEEF over IP
 
-Lightweb Inc.
+Jeff Harris (jeff@lightweb.net)
 
 > **Status:** draft. Document T of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No
@@ -191,6 +191,10 @@ lengths a receiver takes and refuses.
 
 ## References
 
-- RFC 2119, RFC 8174
-- BRC-95, BRC-148, BRC-149, BRC-223
-- Documents A and E of this repository
+- [BRC-95: Atomic BEEF Transactions](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0095.md)
+- [BRC-148: Multicast Shard Domain Partitioning and the BEEF Object Plane](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0148.md)
+- [BRC-149: Multicast BEEF Object Frame Format](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0149.md)
+- [BRC-223: Multicast Topic Interest Protocol](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md)
+- [document A](brc-tbd-internet-postage.md): Internet Postage
+- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words

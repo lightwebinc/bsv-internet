@@ -1,6 +1,6 @@
 # BRC-TBD: Virtual Networks
 
-Lightweb Inc.
+Jeff Harris (jeff@lightweb.net)
 
 > **Status:** draft. Document F of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
@@ -579,6 +579,15 @@ grants and route records by form are described with it in
 
 ## References
 
-- RFC 2119, RFC 6811, RFC 8174, RFC 8210, RFC 8416, RFC 8949, RFC 9234, RFC 9323
-- BRC-42, BRC-43, BRC-223
-- Documents A, C, D and E of this repository
+- [BRC-42: BSV Key Derivation Scheme (BKDS)](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0042.md)
+- [BRC-43: Security Levels, Protocol IDs, Key IDs and Counterparties](https://github.com/bsv-blockchain/BRCs/blob/master/key-derivation/0043.md)
+- [document A](brc-tbd-internet-postage.md): Internet Postage
+- [document T](brc-tbd-beef-over-ip.md): BEEF over IP
+- [document C](brc-tbd-certified-addresses.md): Certified Addresses on BSV
+- [document E](brc-tbd-ip-over-beef.md): IP over BEEF
+- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): requirement key words
+- [RFC 6811: BGP Prefix Origin Validation](https://www.rfc-editor.org/rfc/rfc6811)
+- [RFC 8210: The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 1](https://www.rfc-editor.org/rfc/rfc8210)
+- [RFC 8416: Simplified Local Internet Number Resource Management with the RPKI (SLURM)](https://www.rfc-editor.org/rfc/rfc8416)
+- [RFC 8949: Concise Binary Object Representation (CBOR)](https://www.rfc-editor.org/rfc/rfc8949)
+- [RFC 9323: A Profile for RPKI Signed Checklists (RSCs)](https://www.rfc-editor.org/rfc/rfc9323)
