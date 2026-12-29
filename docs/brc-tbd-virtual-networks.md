@@ -394,7 +394,7 @@ ROA payloads refuses as `no_vrp_source`.
 | A member | a key with a live grant in the group's current epoch |
 | Reading the group | from the chain, against the gateway's own headers. A host can withhold, not show an older state as current |
 | A proven state | used for one period; then no key is a member until a read proves the group again |
-| The floor | the highest epoch seen is kept on disk; a read below it fails |
+| The floor | the highest epoch seen is kept durably; a read below it fails |
 | Without a group | every key with a live grant is a member |
 | Removing a member | the owner withdraws the grant, then changes the group's epoch; a gateway cuts the key off at whichever it learns first |
 
@@ -514,7 +514,7 @@ record.
 |---|---|
 | A forged or altered record | signature, signer's standing for the kind, owner proven from the topic, all from headers at every holder |
 | An overlay host that lies | it can only withhold. A gateway asks every named host, also hears the control topic, takes the highest sequence any gives, and uses no record past its expiry |
-| A rollback | sequence and hash kept per name on disk |
+| A rollback | sequence and hash kept durably per name |
 | A flood of records | each costs a stamp; a host keeps nothing for a key the owner never granted |
 | A route outside a grant, or at another site | refused (`no_authority`, `wrong_site`) |
 | A border publishing more than agreed | refused by import and export lists |

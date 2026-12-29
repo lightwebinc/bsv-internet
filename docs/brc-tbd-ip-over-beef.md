@@ -785,7 +785,7 @@ now because they cannot be added after.
 | Eavesdropping on the topic | sealing to period keys handed out pairwise. A removed member reads on only to the end of the last period it was handed |
 | A sealed batch shown before its key arrives, to use up its stamp | refused as `no_key` before the stamp is looked at |
 | A captured offer shown elsewhere | an offer names its receiver; the first on a stream must be fresh |
-| A replayed or rolled-back static file | sequence floor kept on disk, with the table's hash |
+| A replayed or rolled-back static file | sequence floor kept durably, with the table's hash |
 | A stamp swept after use | not noticed: a gateway has no view of spends. The age limit bounds the exposure |
 | A transit station that forges or replays | it cannot sign as the origin; the origin's stamp is used once at the destination |
 | A transit station that drops or delays | not prevented: the destination's route may list other locators |
