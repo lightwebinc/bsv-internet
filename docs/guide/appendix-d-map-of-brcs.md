@@ -1,6 +1,6 @@
 # Appendix D: Map of BRCs
 
-> **Status:** draft, unpublished.
+> **Status:** draft.
 
 Every specification the guide draws on, what it specifies, where it
 stands, and the chapters that teach it. "Published" means the document is
@@ -35,12 +35,12 @@ No number is assigned to any of these. The letters are this set's own.
 
 | Draft | Title | Specifies | Status | Chapters |
 |---|---|---|---|---|
-| A | [Internet Postage](../brc-tbd-internet-postage.md) | the sheet, the stamp, the carrier, a door's check and terms | draft, unpublished | 4 |
-| T | [BEEF over IP](../brc-tbd-beef-over-ip.md) | link frames, the unicast link, the carrier on a topic, the same carrier twice | draft, unpublished | 6, 10, 12 |
-| C | [Certified Addresses on BSV](../brc-tbd-certified-addresses.md) | an IPv6 address only one key can claim; derived network prefixes | draft, unpublished | 3, 5 |
-| D | [Payment Channel for Metered Service](../brc-tbd-payment-channel.md) | the contract, two meters, commitments, net settlement | draft, unpublished | 7, 10 |
-| E | [IP over BEEF](../brc-tbd-ip-over-beef.md) | the batch record, seals, the key offer, the hop carrier, forwarding; cites T | draft, unpublished | 6, 12 |
-| F | [Virtual Networks](../brc-tbd-virtual-networks.md) | network, grant, route, peering and transit records; borders | draft, unpublished | 8, 12 |
+| A | [Internet Postage](../brc-tbd-internet-postage.md) | the sheet, the stamp, the carrier, a door's check and terms | draft | 4 |
+| T | [BEEF over IP](../brc-tbd-beef-over-ip.md) | link frames, the unicast link, the carrier on a topic, the same carrier twice | draft | 6, 10, 12 |
+| C | [Certified Addresses on BSV](../brc-tbd-certified-addresses.md) | an IPv6 address only one key can claim; derived network prefixes | draft | 3, 5 |
+| D | [Payment Channel for Metered Service](../brc-tbd-payment-channel.md) | the contract, two meters, commitments, net settlement | draft | 7, 10 |
+| E | [IP over BEEF](../brc-tbd-ip-over-beef.md) | the batch record, seals, the key offer, the hop carrier, forwarding; cites T | draft | 6, 12 |
+| F | [Virtual Networks](../brc-tbd-virtual-networks.md) | network, grant, route, peering and transit records; borders | draft | 8, 12 |
 
 There is no draft B: the second document of the set is the BRC-223
 amendment of D.1. The overview of the set is [DESIGN.md](../../DESIGN.md), the

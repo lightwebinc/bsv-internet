@@ -1,6 +1,6 @@
 # Chapter 14: Threats
 
-> **Status:** draft, unpublished.
+> **Status:** draft.
 
 ## In this chapter
 

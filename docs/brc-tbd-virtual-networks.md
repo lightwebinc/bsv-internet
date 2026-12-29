@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. Document F of the BEEF over IP set (see
+> **Status:** draft. Document F of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
 > frozen: every identifier is provisional until its first publish
 > (section 14).
@@ -577,20 +577,14 @@ independent generator.
 | A revocation reaches a border only at its next export, and an evidence acceptance is cached for minutes |
 | An exported prefix that lies inside no grant in force is accepted (section 9). Whether a signer, or a reader, should refuse it is open: refusing would tie a peering record's life to the grants under it |
 
-## Implementations
-
-| Item | Where |
-|---|---|
-| Records, checks, lookup service and command line | [bvpc](https://github.com/lightwebinc/bvpc) |
-| Stock routers and assigned space | bvpc namespace rigs (`test/routers`, `test/border`) |
-
 ## Test Vectors
 
-| Item | Where |
-|---|---|
-| Record vectors | bvpc `vrec/testdata`, from a generator that shares no code with the package |
-| Evidence kinds 2 and 3 | bvpc `evidence` tests; RSCs checked by two independent RPKI validators |
-| A second reader | written from this text, sharing no code with bvpc: it reads the record vectors and writes signed static files of its own ([vectors.md](vectors.md)) |
+`e-static-file.json` holds signed static files built from the records of
+sections 3.1 to 3.3 and 3.6: files a reader takes and files it refuses,
+each with the check that refuses it. Vectors for signed record envelopes,
+grants and route records by form are described with it in
+[vectors.md](vectors.md). Evidence kinds 2 and 3 have no vectors in that
+set yet.
 
 ## References
 

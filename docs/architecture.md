@@ -1,6 +1,6 @@
 # Architecture of BEEF over IP
 
-> **Status:** informational, draft, unpublished. This is not a specification. It
+> **Status:** informational, draft. This is not a specification. It
 > explains how the six specifications fit together. Where it and a
 > specification differ, the specification is right. The short overview is
 > [DESIGN.md](../DESIGN.md).

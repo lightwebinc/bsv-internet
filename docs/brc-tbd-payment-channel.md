@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. Document D of the BEEF over IP set (see
+> **Status:** draft. Document D of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md)). No BRC number is assigned. Nothing here is
 > frozen: every identifier is provisional until its first publish
 > (section 9).
@@ -546,8 +546,8 @@ period it opens and not after; a payer that counts less is flagged in
 every period until the cumulatives meet; and counting more on one key
 cannot hide counting less on another.
 
-A flag is evidence only. Several flagged periods in a row (3 in the first
-implementation, a local setting) are recorded as a dispute with proofs of
+A flag is evidence only. Several flagged periods in a row (the number is a local
+setting) are recorded as a dispute with proofs of
 the leaves that differ. No gate, lapse or settlement reads a flag or a
 dispute.
 
@@ -806,22 +806,14 @@ after would orphan settlements on chain.
 | A payee with lagging headers | a floor on header freshness before a lapse |
 | Which local parameters become contract terms | spend window, safety blocks, grace, waits |
 
-## Implementations
-
-Go: bflow, the first implementation of the channel (the contract, keys,
-envelope, leaves, trees, summaries, reconciliation, settlement and the
-gate), and bgateway, whose meters feed it and whose transit stations read
-its gate. Neither is public yet.
-
 ## Test Vectors
 
-This format is not frozen. Vectors from an independent generator exist for
-the version 4 contract, the net key, the net period, the payload, the token
-and the net transaction, and for leaves of both schemas, trees, usage
-roots, disclosure proofs, both parties' `METER_SUMMARY`, the reconciled
-leaves and the usage summary with its hash and payload
-([vectors.md](vectors.md)). Not yet in place: whole commitment, re-anchor
-and refund transaction vectors.
+This format is not frozen. Vectors exist for the version 4 contract, the
+net key, the net period, the payload, the token and the net transaction,
+and for leaves of both schemas, trees, usage roots, disclosure proofs,
+both parties' `METER_SUMMARY`, the reconciled leaves and the usage summary
+with its hash and payload ([vectors.md](vectors.md)). Not yet in place:
+whole commitment, re-anchor and refund transaction vectors.
 
 ## References
 

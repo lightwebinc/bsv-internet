@@ -1,6 +1,6 @@
 # Chapter 15: Operating it
 
-> **Status:** draft, unpublished.
+> **Status:** draft.
 
 ## In this chapter
 

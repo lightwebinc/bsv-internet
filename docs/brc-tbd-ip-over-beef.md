@@ -2,7 +2,7 @@
 
 Lightweb Inc.
 
-> **Status:** draft, unpublished. Document E of the BEEF over IP set (see
+> **Status:** draft. Document E of the BEEF over IP set (see
 > [DESIGN.md](../DESIGN.md) and [architecture.md](architecture.md)). No BRC number is assigned. Nothing here is
 > frozen: every identifier is provisional until its first publish
 > (section 10).
@@ -466,7 +466,7 @@ A station MUST check in this order and stop at the first failure:
 | 11 | a paying station: the carrier's network is allowed for both neighbors | `transit_refused_network` |
 | 12 | that neighbor has shown the carrier's sheet | `transit_refused_sheet` |
 | 13 | the carrier's signature and stamp verify on that sheet, against a record of stamps used apart from the hop links' | `transit_refused_origin`, `transit_refused_duplicate`, `transit_refused_double_use` |
-| 14 | a paying station: the meter can count the two links, in and out (2,048 links in the first implementation) | `transit_refused_unmetered` |
+| 14 | a paying station: the meter can count the two links, in and out | `transit_refused_unmetered` |
 | 15 | the queue to the next neighbor has room | `transit_queue_full` |
 
 Step 8 comes before the origin's stamp is used at step 13, so a frame
@@ -813,24 +813,17 @@ after the last gateway (packets leave as plain IPv6).
 | IPv4 | an IPv4 prefix is good in the file and carries nothing; nothing certifies IPv4 |
 | How much to pad a sealed body | no measurement of what sizes leak |
 
-## Implementations
-
-Go: bgateway, the first implementation of the gateway, the link end and
-the transit station; it is not public yet. The stamp and carrier checks
-are [bcommon](https://github.com/lightwebinc/bcommon) (`postage`,
-`verify`), and the records of the static file are
-[bvpc](https://github.com/lightwebinc/bvpc) (`vrec`).
-
 ## Test Vectors
 
-A second generator and reader, written from this text and sharing no code
-with the first implementation, is described in [vectors.md](vectors.md).
-Its files for this document are `e-offer.json` (the key offer, its record,
-suites 1 and 2, the handover), `e-offer-carrier.json` (the offer in its
-carrier, with its stamp proof), `e-hop-carrier.json` (the hop carrier of
-section 3.10) and `e-static-file.json` (the signed static file). The first
-implementation reads all four with the same verdicts, and the second
-reader reads the first implementation's own vectors.
+| File | Covers |
+|---|---|
+| `e-offer.json` | the key offer and its batch record, suites 1 and 2, the handover, and the offers and records a reader refuses |
+| `e-offer-carrier.json` | the offer in its carrier, with its stamp proof, and the proofs a gateway refuses |
+| `e-hop-carrier.json` | the hop carrier of section 3.10 |
+| `e-static-file.json` | the signed static file: files a gateway takes and files it refuses, each with the check that refuses it |
+
+The files, the generator that writes them and the reader that checks them
+are described in [vectors.md](vectors.md).
 
 ## References
 

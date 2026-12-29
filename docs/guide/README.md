@@ -1,6 +1,6 @@
 # The Accountable Internet: a network engineer's guide
 
-> **Status:** draft, unpublished. Chapters 1 to 15 and the appendices are
+> **Status:** draft. Chapters 1 to 15 and the appendices are
 > written.
 
 This guide is for network engineers and cloud architects. It explains how
