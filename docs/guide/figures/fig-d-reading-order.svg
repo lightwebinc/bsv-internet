@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
   <title id="t">The specifications, in reading order</title>
-  <desc id="d">Seven steps: the multicast network, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks, each with its draft letter and the chapters that teach it.</desc>
+  <desc id="d">Seven steps: the multicast network, then Internet Postage, BEEF over IP, certified addresses, IP over BEEF, the payment channel and virtual networks, each with its proposed number and the chapters that teach it.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3b5"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b93f5"/></marker>
@@ -49,31 +49,31 @@
   <text class="s" x="46" y="124">optional path; its own guide</text>
   <rect class="proof" x="262" y="64" width="206" height="90" rx="10"/>
   <text class="h" x="276" y="88">1 Internet Postage</text>
-  <text class="s" x="276" y="107">draft A</text>
+  <text class="s" x="276" y="107">BRC-283</text>
   <text class="s" x="276" y="124">chapter 4</text>
   <path class="line" d="M238 109 L262 109" marker-end="url(#a)"/>
   <rect class="proof" x="492" y="64" width="206" height="90" rx="10"/>
   <text class="h" x="506" y="88">2 BEEF over IP</text>
-  <text class="s" x="506" y="107">draft T</text>
+  <text class="s" x="506" y="107">BRC-284</text>
   <text class="s" x="506" y="124">chapters 6, 10 and 12</text>
   <path class="line" d="M468 109 L492 109" marker-end="url(#a)"/>
   <rect class="proof" x="722" y="64" width="206" height="90" rx="10"/>
   <text class="h" x="736" y="88">3 Certified addresses</text>
-  <text class="s" x="736" y="107">draft C</text>
+  <text class="s" x="736" y="107">BRC-285</text>
   <text class="s" x="736" y="124">chapters 3 and 5</text>
   <path class="line" d="M698 109 L722 109" marker-end="url(#a)"/>
   <rect class="proof" x="32" y="184" width="206" height="90" rx="10"/>
   <text class="h" x="46" y="208">4 IP over BEEF</text>
-  <text class="s" x="46" y="227">draft E</text>
+  <text class="s" x="46" y="227">BRC-286</text>
   <text class="s" x="46" y="244">chapters 6 and 12</text>
   <rect class="proof" x="262" y="184" width="206" height="90" rx="10"/>
   <text class="h" x="276" y="208">5 Payment channel</text>
-  <text class="s" x="276" y="227">draft D</text>
+  <text class="s" x="276" y="227">BRC-287</text>
   <text class="s" x="276" y="244">chapters 7 and 10</text>
   <path class="line" d="M238 229 L262 229" marker-end="url(#a)"/>
   <rect class="proof" x="492" y="184" width="206" height="90" rx="10"/>
   <text class="h" x="506" y="208">6 Virtual networks</text>
-  <text class="s" x="506" y="227">draft F</text>
+  <text class="s" x="506" y="227">BRC-288</text>
   <text class="s" x="506" y="244">chapters 8 and 12</text>
   <path class="line" d="M468 229 L492 229" marker-end="url(#a)"/>
   <path class="line" d="M825 154 L825 169 L135 169 L135 184" marker-end="url(#a)"/>
@@ -81,5 +81,5 @@
   <text class="s" x="32" y="321">sends; carriers cross IP; an address is provably its owner's; packets ride in the same objects; carrying is</text>
   <text class="s" x="32" y="338">paid as it is metered; networks are built from those parts.</text>
   <text class="bl" x="32" y="366">Blue: published, and taught in the multicast guide.</text>
-  <text class="pl" x="400" y="366">Amber: drafts, unpublished, no number assigned.</text>
+  <text class="pl" x="400" y="366">Amber: proposed, in a pull request to the BRC repository.</text>
 </svg>
