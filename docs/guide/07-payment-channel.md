@@ -123,16 +123,17 @@ Two parties that build the same document from the same values get the
 same bytes, and so the same hash. That is what lets a 32-byte hash on
 chain stand for the whole agreement.
 
-The members fall into six groups.
+The members fall into seven groups.
 
 | Group | Members | What they fix |
 |---|---|---|
-| Identity | `version`, `channel_id`, `parties` | 3 (prepaid) or 4; a random id; the two identity keys and their roles |
+| Identity | `version`, `channel_id`, `parties` | 3 (prepaid), 4 or 5; a random id; the two identity keys and their roles |
 | Arrangement | `mode`, `discipline`, `metered_directions`, `billed_directions`, `leaf_schema`, `subjects` | who pays, what is counted and in which direction, the form of a usage record |
 | Pricing | `rate_schedule_ref`, `minimum_settlement_sat`, `rounding` | the hash of the rate schedule; no rate is in the contract |
-| Settlement | `interval_sec`, `lookahead_periods`, `max_unsettled_periods`, `confirmation_depth`, `reconciliation_tolerance_bp`, `prepay_cap_sat`, the triggers | the period, how far ahead the payer stays, how much disagreement is noted |
-| Enforcement | `lapse_action`, `delinquency_action`, `dispute_window_sec`, and in version 4 `stale_windows`, `settle_blocks` | what the gate does |
+| Settlement | `interval_sec`, `lookahead_periods`, `max_unsettled_periods`, `confirmation_depth`, `reconciliation_tolerance_bp`, `prepay_cap_sat`, the triggers, and in version 5 `safety_blocks`, `min_refund_blocks`, `reanchor_cap_bp` | the period, how far ahead the payer stays, how much disagreement is noted, the refund margins |
+| Enforcement | `lapse_action`, `delinquency_action`, `dispute_window_sec`, in versions 4 and 5 `stale_windows`, `settle_blocks`, and in version 5 `refusal_budget`, `freshness_sec`, `dispute_after_flags`, `header_stale_sec` | what the gate does, and how disputes and evidence are handled |
 | Lifetime | `effective_from`, `expires_at`, `segments` | when it runs; changes of rate schedule without a new channel |
+| Agreement | `terms` (version 5) | the parties' own agreement documents, each by its SHA-256 |
 
 **Worked example.** The version 4 contract of the vectors is 1,155 bytes
 of canonical JSON. Some of its members:
@@ -183,6 +184,41 @@ unknown key  an unknown key
 > traffic classes. It pins the rate schedule by hash. Two operators can
 > prove to a third party what they agreed by showing the contract, and
 > the chain shows only that some contract with that hash was settled.
+
+**Terms and party limits (version 5).** A version 5 contract adds two
+things. The first is `terms`: the documents of the parties' agreement (a
+master agreement, service levels, an order), each named by the SHA-256 of
+its bytes. The channel never reads them. But every settlement carries the
+contract hash, and the contract names each document, so every payment on
+chain commits to the agreement. The second is the party limits: seven
+values that versions 3 and 4 leave to each side (refund margins, the
+re-anchor cap, the refusal budget, the envelope clock window, how many
+flagged periods make a dispute, and how old the newest block header may
+be). In version 5 both sides sign them, so neither can run the channel
+under limits the other did not agree to. The vectors hold one:
+
+```text
+contract_hash  ccc01336c41c52db0db99db43e805fb724be3073390febe6f0128da936a7d132
+terms
+  agreement       bfcc76ef...  (SHA-256 of the agreement's bytes)
+  service-levels  07c189f5...
+settlement
+  safety_blocks      1
+  min_refund_blocks  6
+  reanchor_cap_bp    1000
+enforcement
+  refusal_budget       3
+  freshness_sec        300
+  dispute_after_flags  3
+  header_stale_sec     10800
+```
+
+A document that is not meant to be public carries random bytes of its
+own (the vector's agreement has a 16-byte nonce line). Otherwise anyone
+shown the contract without the document could confirm a guess at it from
+its hash. `dispute_window_sec` says how long a settled period may still be
+disputed and how long each side keeps the evidence: the contract, its
+terms documents and both sides' signed summaries.
 
 ### Keys and messages
 

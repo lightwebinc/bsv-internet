@@ -73,6 +73,19 @@ def own():
     for c in d["refused"]:
         note("D contract refused", refuses(B.read_contract, c["contract"].encode()) == c["refused_as"], c["name"])
 
+    d = json.load(open(os.path.join(HERE, "d-contract-v5.json")))
+    refs = {}
+    for t in d["terms_documents"]:
+        note("D terms document", B.sha256(X(t["bytes"])).hex() == t["ref"], t["kind"])
+        refs[t["kind"]] = t["ref"]
+    for c in d["accepted"]:
+        got = B.read_contract(c["contract"].encode())
+        ok = B.sha256(c["contract"].encode()).hex() == c["contract_hash"] and got["version"] == 5
+        ok = ok and all(refs.get(t["kind"]) == t["ref"] for t in got["terms"])
+        note("D contract v5", ok, c["name"])
+    for c in d["refused"]:
+        note("D contract v5 refused", refuses(B.read_contract, c["contract"].encode()) == c["refused_as"], c["name"])
+
     d = json.load(open(os.path.join(HERE, "d-net-settlement.json")))
     doc = d["net_period"]["document"].encode()
     n = B.uncanon(doc)
