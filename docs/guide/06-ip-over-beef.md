@@ -423,6 +423,7 @@ the object, the kind byte, then the object.*
 | 3 | "send me this sheet": its 32-byte transaction ID |
 | 4 | a certificate of an inner address of the sender's (chapter 5) |
 | 5 | "show me your certificates again": no object |
+| 6 | reserved for a piece of a sheet; not defined, skipped like an unknown kind |
 
 A frame of an unknown kind is skipped and counted. A length outside 1 to
 1 MiB plus 64 KiB plus 1 ends the stream.
