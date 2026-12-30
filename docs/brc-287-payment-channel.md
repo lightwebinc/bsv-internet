@@ -796,14 +796,18 @@ Paying more than `net_sat` in one transaction is a gift: both ledgers
 follow the document.
 
 `NET_REFUSED` carries one of these reasons. A net payer MUST stop sending
-a transaction refused with a final reason; `underpaid` is not final, since
+a transaction refused with a final reason. `underpaid` is not final, since
 the payer re-pays the period and the mined try MAY become credit once the
-period is final.
+period is final. `proof_failed` is not final either: a proof can fail
+while the net payee's headers are on a losing branch, or after a reorg
+removed the block, and the same transaction can still be mined on the
+winning branch. The net payer sends it again, with a growing delay, until
+it verifies or the period is final.
 
 | Reason | When | Final |
 |---|---|---|
 | `malformed` | step 1, 3 or 4 fails | yes |
-| `proof_failed` | step 2 fails | yes |
+| `proof_failed` | step 2 fails | no |
 | `not_this_period` | step 5 fails | yes |
 | `underpaid` | step 6 fails | no |
 | `paid_by_this_try` | a credit proof of a version of the try that paid | yes |
