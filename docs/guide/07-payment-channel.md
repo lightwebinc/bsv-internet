@@ -217,8 +217,10 @@ A document that is not meant to be public carries random bytes of its
 own (the vector's agreement has a 16-byte nonce line). Otherwise anyone
 shown the contract without the document could confirm a guess at it from
 its hash. `dispute_window_sec` says how long a settled period may still be
-disputed and how long each side keeps the evidence: the contract, its
-agreement documents and both sides' signed summaries.
+disputed. It is also part of the floor below which neither side may
+discard the evidence (the contract, its agreement documents and both
+sides' signed summaries); above that floor, how long each side keeps it is
+its own setting.
 
 ### Keys and messages
 
@@ -573,6 +575,8 @@ payment pays the difference.
 | Deadlines | counted in blocks, never by the clock: the gate's on the payee's headers, the re-pay's on the payer's |
 | One coin per try | every version of a period's transaction on one try spends the same coin, so at most one of them is mined |
 | Re-pay | under version 5, a period not mined `settle_blocks` blocks after the payer put it out is paid again from a fresh coin, at most four tries; a held try that mines later is credit to the payer's next payment, and credit left after the final period is returned on chain |
+| Credit return | credit left after the final period is returned by the station that owes it, each station's separately and never netted: one transaction paying the open credit in full, its fee paid by the owing station from its own coins, within `settle_blocks` x (1 + `stale_windows`) blocks; open credit below 20 satoshis is stated once and then written off by both |
+| Retention | each side keeps a period's evidence as long as it chooses, and may discard it only once the period is past the floor: the dispute window has passed, the transaction that settled the period is buried at the confirmation depth plus the side's own reorg margin (at least 6 blocks, counted in blocks, so slow blocks only delay it), no try is still unmined or late, and no credit, return, dispute or flag still refers to it. What it discards, it replaces with a record of the amounts and transactions it counted |
 
 **Worked example.** Period 5 of the vectors:
 
