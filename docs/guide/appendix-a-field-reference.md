@@ -395,7 +395,7 @@ Taught in [Chapter 7, *The payment channel*](07-payment-channel.md). Defined by 
 
 | Key | Field | Type | Rule |
 |---|---|---|---|
-| version |  | integer | 3 (prepaid) or 4 (adds net settlement and block deadlines) |
+| version |  | integer | 3 (prepaid), 4 (adds net settlement and block deadlines) or 5 (adds agreement documents and party limits) |
 | channel_id |  | hex, 32 bytes | random; names the channel |
 | parties | payer, payee | keys and roles | two different identity keys |
 | arrangement | mode, discipline | strings | bound or sovereign; prepay or net-settle |
@@ -407,8 +407,13 @@ Taught in [Chapter 7, *The payment channel*](07-payment-channel.md). Defined by 
 | settlement | prepay_cap_sat | integer | the most a commitment pays above its floor |
 | settlement | tolerance_bp | integer | how far two meters may differ before a period is flagged |
 | settlement | confirmation_depth | integer | blocks before a transaction counts |
+| settlement | safety_blocks, min_refund_blocks | integers | version 5: the refund-safety margin both sides use; the least distance from the tip to a refund's lock time |
+| settlement | reanchor_cap_bp | integer | version 5: the most a re-anchor carries on, in basis points of the deposit; 0 forbids re-anchors |
 | enforcement | lapse_action | string | throttle or drop |
-| enforcement | stale / settle_blocks | integers | version 4: how long a gate holds its last state; block deadline of a net period |
+| enforcement | stale / settle_blocks | integers | versions 4 and 5: how long a gate holds its last state; block deadline of a net period |
+| enforcement | dispute_window_sec | integer | how long a settled period may be disputed, and how long its evidence is kept |
+| enforcement | refusal_budget, freshness_sec, dispute_after_flags, header_stale_sec | integers | version 5: refusals counted per period; the envelope clock window; flagged periods that make a dispute; how old the newest header may be before the gate's inputs are stale |
+| terms | kind, ref | array | version 5: 0 to 16 agreement documents, each by its SHA-256; the protocol never reads them |
 | effective_from | expires_at | times | periods are counted from effective_from |
 
 ## Settlement payload

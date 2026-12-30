@@ -284,6 +284,77 @@ def channel_files():
         "refused": refused,
     })
 
+    # ---- version 5: agreement documents and party limits (section 3.2)
+    agreement = ("Example master agreement between station a and station b.\n"
+                 "Not a real agreement; a test document.\n"
+                 "nonce " + H(fixed("terms nonce", 16)) + "\n").encode()
+    levels = b"Example service levels: none; a test document.\n"
+    terms = sorted([{"kind": "agreement", "ref": H(B.sha256(agreement))},
+                    {"kind": "service-levels", "ref": H(B.sha256(levels))}], key=lambda x: (x["kind"], x["ref"]))
+    v5 = {"version": 5, "terms": terms,
+          "settlement.safety_blocks": 1, "settlement.min_refund_blocks": 6, "settlement.reanchor_cap_bp": 1000,
+          "enforcement.refusal_budget": 3, "enforcement.freshness_sec": 300,
+          "enforcement.dispute_after_flags": 3, "enforcement.header_stale_sec": 10800}
+
+    def c5(cid, payer, payee, **over):
+        drop = {k for k, v in over.items() if v is None and k in v5}   # a version 5 key left out
+        merged = {**{k: v for k, v in v5.items() if k not in drop}, **{k: v for k, v in over.items() if k not in drop}}
+        return B.canon(contract(cid, payer, payee, **merged))
+
+    v5_ab, v5_ba = c5(cid_ab, a, b), c5(cid_ba, b, a)
+    v5_prepay = c5(cid_ab, a, b, **{"arrangement.mode": "bound", "arrangement.discipline": "prepay",
+                                    "enforcement.stale_windows": 1, "enforcement.settle_blocks": None, "terms": []})
+    # every limit at an edge of its range: min_refund_blocks at its lower bound
+    # (depth 1 + safety 144 + 2), no re-anchor, the longest header age
+    v5_edges = c5(cid_ab, a, b, **{"settlement.safety_blocks": 144, "settlement.min_refund_blocks": 147,
+                                  "settlement.reanchor_cap_bp": 0, "enforcement.refusal_budget": 1000,
+                                  "enforcement.freshness_sec": 1, "enforcement.dispute_after_flags": 1,
+                                  "enforcement.header_stale_sec": 604800, "enforcement.dispute_window_sec": 0})
+    for doc in (v5_ab, v5_ba, v5_prepay, v5_edges):
+        B.read_contract(doc)
+    refused = []
+    other = {"kind": "other", "ref": H(B.sha256(b"x"))}
+    refuse("version 4 with terms", B.canon(contract(cid_ab, a, b, terms=[])))
+    refuse("version 4 with safety_blocks", B.canon(contract(cid_ab, a, b, **{"settlement.safety_blocks": 1})))
+    refuse("version 4 with header_stale_sec", B.canon(contract(cid_ab, a, b, **{"enforcement.header_stale_sec": 10800})))
+    refuse("version 5 without terms", c5(cid_ab, a, b, terms=None))
+    refuse("version 5 without header_stale_sec", c5(cid_ab, a, b, **{"enforcement.header_stale_sec": None}))
+    refuse("version 5 without min_refund_blocks", c5(cid_ab, a, b, **{"settlement.min_refund_blocks": None}))
+    refuse("version 6", c5(cid_ab, a, b, version=6))
+    refuse("terms out of order", c5(cid_ab, a, b, terms=list(reversed(terms))))
+    refuse("a terms entry twice", c5(cid_ab, a, b, terms=[other, other]))
+    refuse("terms kind with a capital", c5(cid_ab, a, b, terms=[{"kind": "Agreement", "ref": other["ref"]}]))
+    refuse("terms kind starting with a digit", c5(cid_ab, a, b, terms=[{"kind": "1st", "ref": other["ref"]}]))
+    refuse("terms ref in capitals", c5(cid_ab, a, b, terms=[{"kind": "other", "ref": other["ref"].upper()}]))
+    refuse("terms ref of 31 bytes", c5(cid_ab, a, b, terms=[{"kind": "other", "ref": other["ref"][:62]}]))
+    refuse("a terms entry with another member", c5(cid_ab, a, b, terms=[{**other, "url": "x"}]))
+    refuse("17 terms entries", c5(cid_ab, a, b, terms=sorted(({"kind": "other", "ref": H(B.sha256(bytes([i])))} for i in range(17)), key=lambda x: x["ref"])))
+    refuse("min_refund_blocks below depth + safety + 2", c5(cid_ab, a, b, **{"settlement.min_refund_blocks": 3}))
+    refuse("safety_blocks 0", c5(cid_ab, a, b, **{"settlement.safety_blocks": 0}))
+    refuse("reanchor_cap_bp 10001", c5(cid_ab, a, b, **{"settlement.reanchor_cap_bp": 10001}))
+    refuse("refusal_budget 0", c5(cid_ab, a, b, **{"enforcement.refusal_budget": 0}))
+    refuse("freshness_sec 3601", c5(cid_ab, a, b, **{"enforcement.freshness_sec": 3601}))
+    refuse("dispute_after_flags 0", c5(cid_ab, a, b, **{"enforcement.dispute_after_flags": 0}))
+    refuse("header_stale_sec 7199", c5(cid_ab, a, b, **{"enforcement.header_stale_sec": 7199}))
+    refuse("version 3 with terms", B.canon(contract(cid_ab, a, b, **{"version": 3, "arrangement.discipline": "prepay", "enforcement.stale_windows": None, "enforcement.settle_blocks": None, "terms": []})))
+    refuse("version 4 with an unknown settlement key", B.canon(contract(cid_ab, a, b, **{"settlement.spend_window": 1})))
+    refuse("dispute_window_sec as a string", c5(cid_ab, a, b, **{"enforcement.dispute_window_sec": "3600"}))
+    refuse("an unknown settlement key", c5(cid_ab, a, b, **{"settlement.spend_window": 1}))
+
+    write("d-contract-v5.json", {
+        "document": "Payment Channel for Metered Service, section 3.2 (version 5: terms and party limits)",
+        "keys": {"a": {"private": "%064x" % a_priv, "public": H(a)}, "b": {"private": "%064x" % b_priv, "public": H(b)}},
+        "agreement_documents": [{"kind": "agreement", "bytes": H(agreement), "ref": H(B.sha256(agreement))},
+                            {"kind": "service-levels", "bytes": H(levels), "ref": H(B.sha256(levels))}],
+        "accepted": [
+            {"name": "a pays b (version 5, net-settle, two agreement documents)", "contract": v5_ab.decode(), "contract_hash": H(B.sha256(v5_ab))},
+            {"name": "b pays a (version 5, net-settle, two agreement documents)", "contract": v5_ba.decode(), "contract_hash": H(B.sha256(v5_ba))},
+            {"name": "version 5, prepay, bound, no agreement documents", "contract": v5_prepay.decode(), "contract_hash": H(B.sha256(v5_prepay))},
+            {"name": "version 5, every limit at an edge of its range", "contract": v5_edges.decode(), "contract_hash": H(B.sha256(v5_edges))},
+        ],
+        "refused": refused,
+    })
+
     # ---- net settlement of period 5: a owes b 9,000 in all, b owes a 2,500;
     # the position a over b was 4,000 at period 4, so a pays 2,500.
     period, prev_pos = 5, 4000
@@ -948,6 +1019,6 @@ if __name__ == "__main__":
     postage_files()
     usage_files()
     wire_files()
-    print("written: e-offer.json e-static-file.json d-contract-v4.json d-net-settlement.json "
+    print("written: e-offer.json e-static-file.json d-contract-v4.json d-contract-v5.json d-net-settlement.json "
           "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json "
           "a-wire.json t-link.json")

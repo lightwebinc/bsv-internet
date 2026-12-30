@@ -753,6 +753,40 @@ def read_token_lock(s):
             "usage_root": p[40:72], "summary_hash": p[72:104]}
 
 
+SETTLEMENT_KEYS = {"interval_sec", "interval_jitter_pct", "lookahead_periods", "max_unsettled_periods",
+                   "confirmation_depth", "reconciliation_tolerance_bp", "amount_threshold_sat",
+                   "units_threshold", "prepay_cap_sat"}
+# Version 5 party limits (section 3.2) and their bounds; min_refund_blocks
+# has a lower bound that depends on the contract, checked below.
+SETTLEMENT_LIMITS = {"safety_blocks": (1, 144), "min_refund_blocks": (1, 52560), "reanchor_cap_bp": (0, 10000)}
+ENFORCEMENT_LIMITS = {"refusal_budget": (1, 1000), "freshness_sec": (1, 3600),
+                      "dispute_after_flags": (1, 1000), "header_stale_sec": (7200, 604800)}
+TERMS_KIND = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+
+
+def _contract_v5(c, s, e):
+    for d, lims in ((s, SETTLEMENT_LIMITS), (e, ENFORCEMENT_LIMITS)):
+        for k, (lo, hi) in lims.items():
+            v = d[k]
+            if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
+                raise Refused("field", k)
+    if s["min_refund_blocks"] < s["confirmation_depth"] + s["safety_blocks"] + 2:
+        raise Refused("field", "min_refund_blocks below confirmation_depth + safety_blocks + 2")
+    t = c["terms"]
+    if not isinstance(t, list) or len(t) > 16:
+        raise Refused("terms", "0 to 16 entries")
+    for x in t:
+        if not isinstance(x, dict) or set(x) != {"kind", "ref"}:
+            raise Refused("terms", "an entry is {kind, ref}")
+        if not isinstance(x["kind"], str) or not TERMS_KIND.fullmatch(x["kind"]):
+            raise Refused("terms", "kind")
+        if not isinstance(x["ref"], str) or not re.fullmatch(r"[0-9a-f]{64}", x["ref"]):
+            raise Refused("terms", "ref is not 32 bytes of lowercase hex")
+    order = [(x["kind"].encode(), x["ref"]) for x in t]
+    if order != sorted(set(order)):
+        raise Refused("terms", "not sorted by kind then ref, or an entry twice")
+
+
 def read_contract(b):
     """Section 3.2: the rules a reader can check from the bytes alone."""
     if len(b) > 32 << 10:
@@ -760,20 +794,32 @@ def read_contract(b):
     c = uncanon(b)
     top = {"version", "channel_id", "arrangement", "parties", "pricing", "settlement", "enforcement",
            "segments", "effective_from", "expires_at"}
-    if set(c) != top:
+    if not top <= set(c) <= top | {"terms"}:
         raise Refused("unknown key", "top level")
     a, e, s = c["arrangement"], c["enforcement"], c["settlement"]
-    if c["version"] not in (3, 4):
-        raise Refused("version", "3 or 4")
+    if c["version"] not in (3, 4, 5):
+        raise Refused("version", "3, 4 or 5")
     v4only = [k for k in ("stale_windows", "settle_blocks") if k in e]
     if c["version"] == 3 and (v4only or a["discipline"] == "net-settle"):
         raise Refused("version", "a version 3 contract with a version 4 term")
-    if c["version"] == 4 and not 1 <= e.get("stale_windows", 0) <= 4:
+    v5only = [k for k in SETTLEMENT_LIMITS if k in s] + [k for k in ENFORCEMENT_LIMITS if k in e]
+    if c["version"] < 5 and (v5only or "terms" in c):
+        raise Refused("version", "a version 3 or 4 contract with a version 5 term")
+    if c["version"] == 5 and ("terms" not in c or len(v5only) != len(SETTLEMENT_LIMITS) + len(ENFORCEMENT_LIMITS)):
+        raise Refused("version", "a version 5 contract without every version 5 term")
+    if c["version"] >= 4 and not 1 <= e.get("stale_windows", 0) <= 4:
         raise Refused("field", "stale_windows")
     if "settle_blocks" in e and not 1 <= e["settle_blocks"] <= 144:
         raise Refused("field", "settle_blocks")
-    if set(e) - {"lapse_action", "delinquency_action", "dispute_window_sec", "stale_windows", "settle_blocks"}:
+    if set(e) - {"lapse_action", "delinquency_action", "dispute_window_sec", "stale_windows", "settle_blocks"} - set(ENFORCEMENT_LIMITS):
         raise Refused("unknown key", "enforcement")
+    if set(s) - SETTLEMENT_KEYS - set(SETTLEMENT_LIMITS):
+        raise Refused("unknown key", "settlement")
+    dw = e.get("dispute_window_sec")
+    if isinstance(dw, bool) or not isinstance(dw, int) or not 0 <= dw <= 31622400:
+        raise Refused("field", "dispute_window_sec")
+    if c["version"] == 5:
+        _contract_v5(c, s, e)
     if a["mode"] not in ("bound", "sovereign") or a["discipline"] not in ("prepay", "net-settle"):
         raise Refused("field", "mode or discipline")
     if a["discipline"] == "net-settle" and a["mode"] != "sovereign":
