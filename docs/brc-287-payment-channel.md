@@ -808,6 +808,7 @@ period is final.
 | `underpaid` | step 6 fails | no |
 | `paid_by_this_try` | a credit proof of a version of the try that paid | yes |
 | `not_held` | a credit proof for a period past its evidence retention (section 4.6) | yes |
+| `try_credited` | a credit proof of another transaction of a try already credited | yes |
 
 **Re-pay.** A net transaction can be held and never mined. The net payer
 then pays the period again from a fresh coin. Each coin is a try,
@@ -817,7 +818,7 @@ numbered from 1.
 |---|---|
 | The deadline | `settle_blocks` blocks of the net payer's own headers after its tip when the current try was first put out (accepted for broadcast). A try never put out starts no deadline. Passed with no try of the period mined, the net payer starts the next try. A try that a reorganization removes starts its deadline again from the tip at which it left the chain |
 | What a re-pay pays | the same net period document, payload and output 0 amount as the period's first try; only the coin and the key change. Output 0 pays the net payee's `net <n> <c>` key, c the try's number |
-| Tries | at most 4 a period. After the fourth the period stays pending, as a period with one try did, and the payer MAY still put out new versions on that coin. The cap binds the payer only: a net payee credits any try it can prove |
+| Tries | at most 4 a period. After the fourth the period stays pending, as a period with one try did, and the payer MAY still put out new versions on that coin. A try is a key: any transaction paying `net <n> <c>` with the period's payload is a version of try c |
 | Earlier tries | stay out. The net payer takes any try that mines. Once another try of the period is final, it SHOULD spend each earlier try's coin elsewhere to end it, where its chain lets it |
 | Timeline | try 2 starts no earlier than `settle_blocks` blocks after try 1 was put out, about when the net payee's gate throttles; re-pay shortens a throttle, it does not prevent one. Try k starts before the lapse at `settle_blocks` x (1 + `stale_windows`) blocks only when k is at most `stale_windows` + 1. A net payer MAY re-pay sooner than the deadline: credit covers a double payment |
 
@@ -827,9 +828,9 @@ more than once. The excess is credited to the net payer's next payment.
 | Rule | Detail |
 |---|---|
 | The payment | the first try the net payee proves pays the period |
-| A further try | once the period is final, the net payer sends the proof of every other try of its own that mined, as it sends a payment's. Proven mined, buried 6 blocks and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts a try's credit once, by its txid; the net payer takes it only for a try of its own of that period. `credit_sat` is that one transaction's value, not a balance |
+| A further try | once the period is final, the net payer sends the proof of every other try of its own that mined, as it sends a payment's. Proven mined, buried 6 blocks and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts credit at most once per try of a period, so at most 3 a period, and keeps what it counted while it holds the period; the net payer takes it only for a try of its own of that period. `credit_sat` is that one transaction's value, not a balance |
 | Early proofs | a proof of another try that arrives before the period is final MUST be kept without an answer and judged once the period is final. A repeated proof of a credited try is answered with the same `NET_ACK` again |
-| No credit | a version of the try that paid (`paid_by_this_try`), or a try of a period past its evidence retention of section 4.6 (`not_held`). A net payee MUST hold a period's tries until then. A proof the payee's headers cannot answer yet is kept, as in step 2 |
+| No credit | a version of the try that paid (`paid_by_this_try`), another transaction of a try already credited (`try_credited`), or a try of a period past its evidence retention of section 4.6 (`not_held`). A net payee MUST hold a period's tries until then. A proof the payee's headers cannot answer yet is kept, as in step 2 |
 | Reserving it | the net payer reserves credit when it builds the first try of a period in which it is the net payer: up to `net_sat` less 1 of the credit it was told of. Every try of that period pays the same output 0, `net_sat` less the reserved credit. Credit reserved for one period is not used for another |
 | Using it | in the next period in which the same station is the net payer, and those after until the credit is used. The credit used is `net_sat` less what output 0 of the try the net payee counts pays, when above 0 |
 | Both ledgers | the net payee checks step 6 against its own credit, which is never below what the net payer was told. It takes the credit used off when it counts the period paid; the net payer takes it off when it reads the same transaction proven. A try that never mines releases nothing until another try of the period is counted |
