@@ -760,7 +760,7 @@ SETTLEMENT_KEYS = {"interval_sec", "interval_jitter_pct", "lookahead_periods", "
 # has a lower bound that depends on the contract, checked below.
 SETTLEMENT_LIMITS = {"safety_blocks": (1, 144), "min_refund_blocks": (1, 52560), "reanchor_cap_bp": (0, 10000)}
 ENFORCEMENT_LIMITS = {"refusal_budget": (1, 1000), "freshness_sec": (1, 3600),
-                      "dispute_after_flags": (1, 1000), "header_stale_sec": (3600, 604800)}
+                      "dispute_after_flags": (1, 1000), "header_stale_sec": (7200, 604800)}
 TERMS_KIND = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 
 
@@ -815,7 +815,8 @@ def read_contract(b):
         raise Refused("unknown key", "enforcement")
     if set(s) - SETTLEMENT_KEYS - set(SETTLEMENT_LIMITS):
         raise Refused("unknown key", "settlement")
-    if not 0 <= e["dispute_window_sec"] <= 31622400:
+    dw = e.get("dispute_window_sec")
+    if isinstance(dw, bool) or not isinstance(dw, int) or not 0 <= dw <= 31622400:
         raise Refused("field", "dispute_window_sec")
     if c["version"] == 5:
         _contract_v5(c, s, e)

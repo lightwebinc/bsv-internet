@@ -65,7 +65,7 @@ in capitals, as shown here.
 | Party limit | a limit that a version 5 contract fixes for both parties and that versions 3 and 4 leave to each party (section 3.2) |
 | Identity key | a party's long-lived secp256k1 public key, 33 bytes compressed; never on chain |
 | Channel | one contract between one payer and one payee, named by a 32-byte random id |
-| Terms document | a document of the parties' agreement (a master agreement, service levels, an order), named in the contract by its SHA-256 |
+| Agreement document | a document of the parties' agreement (a master agreement, service levels, an order), named in the contract by its SHA-256 |
 | Half-channel | one direction of a link: a channel whose payer receives the carriage it pays for |
 | Leg | one funded 2-of-2 output of a channel. A settlement spends its leg |
 | Commitment | the payer's signature on a spend of the current leg that pays the payee a cumulative amount |
@@ -155,7 +155,7 @@ Both parties hold the same canonical bytes before anything is metered.
 | `enforcement.refusal_budget` | integer | party limit: 1 to 1,000 (section 4.2) |
 | `enforcement.freshness_sec` | integer | party limit: 1 to 3,600 (section 3.4) |
 | `enforcement.dispute_after_flags` | integer | party limit: 1 to 1,000 (section 4.3) |
-| `enforcement.header_stale_sec` | integer | party limit: 3,600 to 604,800 (section 6) |
+| `enforcement.header_stale_sec` | integer | party limit: 7,200 to 604,800 (section 6) |
 | `segments` | array | 0 to 64 entries `{effective_from, rate_schedule_ref}`, each later than the one before and on a period boundary |
 | `effective_from`, `expires_at` | time | `effective_from` before `expires_at` |
 | `terms` | array | version 5 only, required there: 0 to 16 entries `{kind, ref}`, sorted by `kind` then `ref`, no entry twice. `kind`: 1 to 32 bytes of `a-z0-9_-`, starting with a letter. `ref`: hex, 32 bytes |
@@ -166,34 +166,37 @@ Both parties hold the same canonical bytes before anything is metered.
 | A version 3 contract that carries `stale_windows`, `settle_blocks` or `net-settle` is refused | a reader of version 3 would pass over a term it does not know |
 | A version 3 or 4 contract that carries `terms` or a party limit is refused; a version 5 contract without every one of them is refused | the same; and in version 5 no limit is left to one side |
 | `net-settle` with mode `bound` is refused | net settlement needs two stations that each meter and each pay |
-| The two half-channels of a link share their period, lookahead, staleness, confirmation and minimum terms, and in version 5 their party limits | both stations number, net and close the periods of both halves together, under one set of limits |
+| The two half-channels of a link carry the same `version` and share their period, lookahead, staleness, confirmation and minimum terms, and in version 5 their party limits | both stations number, net and close the periods of both halves together, under one set of limits |
 | A station refuses a `sovereign` contract without a BRC-103 session | the session binds each lane to the peer's identity |
 | The contract carries no rates, units or classes, only the schedule's hash | the settlement layer is unit-blind |
 
 **Party limits.** In version 5 each is a term of the contract, the same
 for both parties. In versions 3 and 4 each is the party's own setting, and
-these values are RECOMMENDED:
+these values are RECOMMENDED. The contract messages (`CONTRACT_PROPOSE`,
+`CONTRACT_ACCEPT`, `CONTRACT_REJECT`) travel before any contract is
+agreed, so their envelopes are checked under the receiver's own
+`freshness_sec`; the contract's value applies from `CHANNEL_OPEN` on.
 
 | Party limit | Versions 3 and 4 |
 |---|---|
 | `safety_blocks` | 1 |
-| `min_refund_blocks` | the larger of 6 and `confirmation_depth` + `safety_blocks` + 2 |
+| `min_refund_blocks` | the larger of 6 and `confirmation_depth` + `safety_blocks` + 2; never below the latter, as in version 5 |
 | `reanchor_cap_bp` | 1,000 |
 | `refusal_budget` | 3 |
 | `freshness_sec` | 300 |
 | `dispute_after_flags` | 3 |
 | `header_stale_sec` | 10,800; a party MAY set none |
 
-**Terms documents.** `terms` names the documents of the parties'
-agreement. Because every settlement carries `contract_hash` (section
+**Agreement documents.** The `terms` key names the documents of the
+parties' agreement. Because every settlement carries `contract_hash` (section
 3.10), every settlement commits to each document the contract names.
 
 | Rule | Why |
 |---|---|
 | `ref` is SHA-256 of the document's bytes exactly as both parties hold them; the document's form (text, PDF, any other) is the parties' choice | anyone who holds the bytes checks them with a stock tool |
 | A party MUST hold every document the contract names, as bytes that give its `ref`, before it sends `CONTRACT_PROPOSE` or `CONTRACT_ACCEPT` | proposing or accepting the contract is assent to each document it names |
-| No step of this document reads a terms document. Where a terms document and a key of the contract differ, the key decides what the channel does | the channel runs the same whatever the agreement says; what follows between the parties is the agreement's matter |
-| A document that is not meant to be public SHOULD carry at least 16 random bytes of its own | a contract may be shown without its terms documents, and the `ref` of a guessable document would say what it is |
+| No step of this document reads a agreement document. Where a agreement document and a key of the contract differ, the key decides what the channel does | the channel runs the same whatever the agreement says; what follows between the parties is the agreement's matter |
+| A document that is not meant to be public SHOULD carry at least 16 random bytes of its own | a contract may be shown without its agreement documents, and the `ref` of a guessable document would say what it is |
 | One published document MAY be named by many contracts under one `ref` | a party checks that the published terms apply without a copy from the other party |
 | `kind` says what a document is for; `agreement`, `service-levels`, `order` and `other` are RECOMMENDED. A reader MUST NOT refuse a contract for a `kind` it does not know | new kinds of document without a new version |
 | An empty `terms` says the contract names no document | "no agreement documents" is stated, never inferred from a missing key |
@@ -289,6 +292,7 @@ plain mode.
 | `CLOSE` | either | `reason`, optional `final_period` (net-settle) |
 | `REANCHOR_PROPOSE` | payer | `leg`, `seq` |
 | `REANCHOR_SIGNED` | payee | `leg`, `seq`, `payee_sig` |
+| `REANCHOR_REFUSED` | payee | `leg`, `seq`, `reason` |
 | `REANCHOR_COMPLETE` | payer | `leg`, `payer_sig` |
 | `NET_SETTLEMENT` | net payer | `period`, `beef`: the mined net transaction as Atomic BEEF with its proof, at most 64 KiB |
 | `NET_ACK` | net payee | `period`, `txid` |
@@ -623,10 +627,13 @@ Triggers, in order: refund safety (the tip plus 1 plus `safety_blocks`
 reaches the leg's `refund_locktime`), deposit, elapsed periods, amount,
 units (the last three jittered). A settlement either rolls to a newly
 funded leg or re-anchors, in which the payer broadcasts first and carries
-the remainder into the next leg. A payer MUST NOT propose a re-anchor whose
-remainder is above `reanchor_cap_bp` of the leg's deposit, and a payee
-MUST NOT sign one; the leg is settled instead and the next leg funded with
-new coin. A close is
+the remainder into the next leg. In version 5 a payer MUST NOT propose a
+re-anchor whose remainder is above `reanchor_cap_bp` of the leg's deposit,
+and a payee MUST answer such a proposal with `REANCHOR_REFUSED`, reason
+`reanchor_above_cap`, and not sign it. In versions 3 and 4 a payer SHOULD
+keep within its own cap, and a payee MAY refuse a re-anchor above its own
+in the same way. A payer that is refused, or has no answer within one
+credit window, settles the leg and funds the next leg with new coin. A close is
 a commitment at seq 0xFFFFFFFF paying the payee's `close` key.
 
 #### 4.5 Prepaid credit and its return
@@ -656,19 +663,20 @@ the settled floor. Credit above it is the payer's and MUST be returned.
 
 `dispute_window_sec` bounds both how long a period stays open to dispute
 and how long its evidence is kept. Like a flag, a dispute moves no
-payment and no gate.
+payment and no gate. This section binds contracts of every version.
 
 | Rule | Detail |
 |---|---|
-| Disputing a period | a dispute of a period MAY be recorded until `dispute_window_sec` after the settlement that pays it is mined to `confirmation_depth` (under `net-settle`, after the period is final). After that the period stands as settled between the parties |
-| What each party keeps | the contract; every terms document it names; the signed `CONTRACT_ACCEPT`; both parties' signed `METER_SUMMARY` envelopes of every period; its own leaves; every settlement transaction |
-| For how long | until `dispute_window_sec` after the channel's last settlement is mined to `confirmation_depth` |
-| A window of 0 | a period cannot be disputed once its settlement is mined to depth, and the evidence is kept until the channel's last settlement is |
+| When a period's window opens | when the first transaction of the channel mined after the period's end reaches `confirmation_depth`, whatever it is: a settlement, a net transaction, a refund or the close. When none is ever mined, at the contract's `expires_at` |
+| Disputing a period | a dispute of a period MAY be recorded until `dispute_window_sec` after its window opens. After that the period stands as settled between the parties |
+| What each party keeps | the contract; every agreement document it names; the signed `CONTRACT_ACCEPT`; both parties' signed `METER_SUMMARY` envelopes of every period; its own leaves; every settlement transaction |
+| For how long | until the dispute window of every period of the channel has passed |
+| A window of 0 | a period cannot be disputed once its window opens, and the evidence is kept until the last period's window opens |
 
 ### 5. Net settlement
 
 Two stations on a link, each paying for the carriage it receives, pay one
-transaction per period for the difference (contract version 4,
+transaction per period for the difference (contract version 4 or 5,
 `net-settle`, `sovereign`). A period is paid only when the net payee holds
 the net payer's transaction with a Merkle proof that checks against the
 payee's own block headers; the messages are hints.
@@ -755,10 +763,10 @@ funded  <=>  best commitment's cumulative >= owed + lookahead
 
 A stale control input holds the last state for `stale_windows` credit
 windows, then throttles a funded subject; staleness alone never drops.
-A party whose newest block header carries a time more than
-`header_stale_sec` before its own clock treats every control input of the
-channel as stale until a newer header arrives, so headers that stop
-cannot keep a gate funded without end. The
+While a party's newest block header carries a time more than
+`header_stale_sec` before its own clock, every control input of the
+channel is stale, and the `stale_windows` hold counts from the moment that
+began. So headers that stop cannot keep a gate funded without end. The
 gate's state is published as a canonical JSON feed (version 1) that a
 gateway or transit station reads: per channel, per payer and per subject,
 the most restrictive across payers.
@@ -827,7 +835,7 @@ All provisional until first publish.
 | Domains | `channel-lane-v1`, `ip gateway site link v1` |
 | Payload | tag `MCH`, version `0x03`, 104 bytes |
 | Contract versions | 3, 4, 5 |
-| Terms document kinds (RECOMMENDED) | `agreement`, `service-levels`, `order`, `other` |
+| Agreement document kinds (RECOMMENDED) | `agreement`, `service-levels`, `order`, `other` |
 | Disciplines | `prepay`, `net-settle` |
 | Leaf schemas | `flow5-v1`, `gateway-v1` |
 | Net document | `channel-net-v1` |
@@ -871,9 +879,9 @@ after would orphan settlements on chain.
 | A re-anchor signed twice by the payee | open (section 11) |
 | A net transaction that is held and never mined | open (section 11) |
 | A payee whose headers lag | past `header_stale_sec` its control inputs are stale, so the gate holds and then throttles (section 6) |
-| A party that denies what was agreed | `CONTRACT_ACCEPT` is signed over `contract_hash`, every settlement carries it, and the contract names each terms document by SHA-256 |
+| A party that denies what was agreed | `CONTRACT_ACCEPT` is signed over `contract_hash`, every settlement carries it, and the contract names each agreement document by SHA-256 |
 | Limits that differ between the parties | a version 5 contract fixes every party limit for both |
-| A terms document read from its `ref` by guessing | a document not meant to be public carries random bytes of its own (section 3.2) |
+| A agreement document read from its `ref` by guessing | a document not meant to be public carries random bytes of its own (section 3.2) |
 | A close notice that is lost | open (section 11) |
 | More keys than a summary carries | open (section 11) |
 | Parser bounds | every document, summary and feed is bounded in bytes and in entries before it is decoded |

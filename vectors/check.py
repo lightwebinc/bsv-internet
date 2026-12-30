@@ -75,8 +75,8 @@ def own():
 
     d = json.load(open(os.path.join(HERE, "d-contract-v5.json")))
     refs = {}
-    for t in d["terms_documents"]:
-        note("D terms document", B.sha256(X(t["bytes"])).hex() == t["ref"], t["kind"])
+    for t in d["agreement_documents"]:
+        note("D agreement document", B.sha256(X(t["bytes"])).hex() == t["ref"], t["kind"])
         refs[t["kind"]] = t["ref"]
     for c in d["accepted"]:
         got = B.read_contract(c["contract"].encode())

@@ -395,7 +395,7 @@ Taught in [Chapter 7, *The payment channel*](07-payment-channel.md). Defined by 
 
 | Key | Field | Type | Rule |
 |---|---|---|---|
-| version |  | integer | 3 (prepaid), 4 (adds net settlement and block deadlines) or 5 (adds terms documents and party limits) |
+| version |  | integer | 3 (prepaid), 4 (adds net settlement and block deadlines) or 5 (adds agreement documents and party limits) |
 | channel_id |  | hex, 32 bytes | random; names the channel |
 | parties | payer, payee | keys and roles | two different identity keys |
 | arrangement | mode, discipline | strings | bound or sovereign; prepay or net-settle |

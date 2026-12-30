@@ -218,7 +218,7 @@ own (the vector's agreement has a 16-byte nonce line). Otherwise anyone
 shown the contract without the document could confirm a guess at it from
 its hash. `dispute_window_sec` says how long a settled period may still be
 disputed and how long each side keeps the evidence: the contract, its
-terms documents and both sides' signed summaries.
+agreement documents and both sides' signed summaries.
 
 ### Keys and messages
 

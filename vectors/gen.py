@@ -284,7 +284,7 @@ def channel_files():
         "refused": refused,
     })
 
-    # ---- version 5: terms documents and party limits (section 3.2)
+    # ---- version 5: agreement documents and party limits (section 3.2)
     agreement = ("Example master agreement between station a and station b.\n"
                  "Not a real agreement; a test document.\n"
                  "nonce " + H(fixed("terms nonce", 16)) + "\n").encode()
@@ -304,7 +304,13 @@ def channel_files():
     v5_ab, v5_ba = c5(cid_ab, a, b), c5(cid_ba, b, a)
     v5_prepay = c5(cid_ab, a, b, **{"arrangement.mode": "bound", "arrangement.discipline": "prepay",
                                     "enforcement.stale_windows": 1, "enforcement.settle_blocks": None, "terms": []})
-    for doc in (v5_ab, v5_ba, v5_prepay):
+    # every limit at an edge of its range: min_refund_blocks at its lower bound
+    # (depth 1 + safety 144 + 2), no re-anchor, the longest header age
+    v5_edges = c5(cid_ab, a, b, **{"settlement.safety_blocks": 144, "settlement.min_refund_blocks": 147,
+                                  "settlement.reanchor_cap_bp": 0, "enforcement.refusal_budget": 1000,
+                                  "enforcement.freshness_sec": 1, "enforcement.dispute_after_flags": 1,
+                                  "enforcement.header_stale_sec": 604800, "enforcement.dispute_window_sec": 0})
+    for doc in (v5_ab, v5_ba, v5_prepay, v5_edges):
         B.read_contract(doc)
     refused = []
     other = {"kind": "other", "ref": H(B.sha256(b"x"))}
@@ -329,18 +335,22 @@ def channel_files():
     refuse("refusal_budget 0", c5(cid_ab, a, b, **{"enforcement.refusal_budget": 0}))
     refuse("freshness_sec 3601", c5(cid_ab, a, b, **{"enforcement.freshness_sec": 3601}))
     refuse("dispute_after_flags 0", c5(cid_ab, a, b, **{"enforcement.dispute_after_flags": 0}))
-    refuse("header_stale_sec 3599", c5(cid_ab, a, b, **{"enforcement.header_stale_sec": 3599}))
+    refuse("header_stale_sec 7199", c5(cid_ab, a, b, **{"enforcement.header_stale_sec": 7199}))
+    refuse("version 3 with terms", B.canon(contract(cid_ab, a, b, **{"version": 3, "arrangement.discipline": "prepay", "enforcement.stale_windows": None, "enforcement.settle_blocks": None, "terms": []})))
+    refuse("version 4 with an unknown settlement key", B.canon(contract(cid_ab, a, b, **{"settlement.spend_window": 1})))
+    refuse("dispute_window_sec as a string", c5(cid_ab, a, b, **{"enforcement.dispute_window_sec": "3600"}))
     refuse("an unknown settlement key", c5(cid_ab, a, b, **{"settlement.spend_window": 1}))
 
     write("d-contract-v5.json", {
         "document": "Payment Channel for Metered Service, section 3.2 (version 5: terms and party limits)",
         "keys": {"a": {"private": "%064x" % a_priv, "public": H(a)}, "b": {"private": "%064x" % b_priv, "public": H(b)}},
-        "terms_documents": [{"kind": "agreement", "bytes": H(agreement), "ref": H(B.sha256(agreement))},
+        "agreement_documents": [{"kind": "agreement", "bytes": H(agreement), "ref": H(B.sha256(agreement))},
                             {"kind": "service-levels", "bytes": H(levels), "ref": H(B.sha256(levels))}],
         "accepted": [
-            {"name": "a pays b (version 5, net-settle, two terms documents)", "contract": v5_ab.decode(), "contract_hash": H(B.sha256(v5_ab))},
-            {"name": "b pays a (version 5, net-settle, two terms documents)", "contract": v5_ba.decode(), "contract_hash": H(B.sha256(v5_ba))},
-            {"name": "version 5, prepay, bound, no terms documents", "contract": v5_prepay.decode(), "contract_hash": H(B.sha256(v5_prepay))},
+            {"name": "a pays b (version 5, net-settle, two agreement documents)", "contract": v5_ab.decode(), "contract_hash": H(B.sha256(v5_ab))},
+            {"name": "b pays a (version 5, net-settle, two agreement documents)", "contract": v5_ba.decode(), "contract_hash": H(B.sha256(v5_ba))},
+            {"name": "version 5, prepay, bound, no agreement documents", "contract": v5_prepay.decode(), "contract_hash": H(B.sha256(v5_prepay))},
+            {"name": "version 5, every limit at an edge of its range", "contract": v5_edges.decode(), "contract_hash": H(B.sha256(v5_edges))},
         ],
         "refused": refused,
     })
