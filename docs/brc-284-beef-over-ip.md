@@ -75,7 +75,8 @@ length outside that.
 | 3 | "send me this sheet": its 32-byte txid, in the byte order the chain hashes it (not reversed for display). An object of another length is skipped and counted |
 | 4, 5 | assigned to document E (certificates of inner addresses, and "show me your certificates again"); a station whose profile does not use them skips them |
 | 6 | reserved for a piece of a sheet (section 10); not defined here, and skipped and counted like an unknown kind |
-| 0, 7 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
+| 7 | a beat: no object (an object is skipped). It says only that the stream still carries, so that an end can tell a cut path in about a second; it carries no stamp and costs nothing. A receiver that does not know it skips it like an unknown kind |
+| 0, 8 to 255 | not assigned; a frame of an unknown kind is skipped and counted |
 
 ### 3. The unicast link
 
@@ -152,7 +153,7 @@ All provisional until first publish.
 
 | Kind | Value | Use |
 |---|---|---|
-| Link frame kinds | 1 sheet, 2 carrier, 3 "send me this sheet"; 4 and 5 document E; 6 reserved | section 2 |
+| Link frame kinds | 1 sheet, 2 carrier, 3 "send me this sheet"; 4 and 5 document E; 6 reserved; 7 beat | section 2 |
 | Largest frame | 1 MiB plus 64 KiB plus 1, counting the kind byte | section 2 |
 | Ports | none claimed: a locator carries its port | - |
 
