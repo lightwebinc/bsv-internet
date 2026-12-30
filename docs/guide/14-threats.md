@@ -202,10 +202,9 @@ Open, from Payment Channel sections 10 and 11:
 | Open case | State |
 |---|---|
 | A re-anchor signed twice by the payee | the remainder up to the cap can be held |
-| A net transaction that is held and never mined | the payer cannot finish that period with another coin; the gate stays lapsed |
 | A payee whose headers lag | deadlines are counted on its own headers, so nothing becomes late and nothing paid |
 | A close notice that is lost | whether a close needs an acknowledged notice is not settled |
-| More than 1,024 keys in a period | use on a key past the bound is not metered on that side |
+| More keys than a period carries (1,024 in versions 3 and 4, 65,536 in version 5) | use on a key past the bound is not metered on that side |
 
 ## 14.10 Key compromise, and forward secrecy
 
