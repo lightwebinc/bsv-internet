@@ -15,7 +15,7 @@ summaries, and the stamp, carrier and stamp proof of Internet Postage.
 
 ```sh
 cd vectors
-python3 gen.py      # writes the eleven JSON files again, byte for byte
+python3 gen.py      # writes the thirteen JSON files again, byte for byte
 python3 check.py    # reads them: accepted ones accepted, refused ones refused
 python3 check.py --first DIR   # also reads the first implementations' vectors
 ```
@@ -41,9 +41,10 @@ bcommon's postage vectors is `first_postage.py`.
 | `t-link.json` | T, section 2 | a stream of six frames (a sheet object, its carrier, "send me this sheet", kinds 4, 9 and 5) read by a station of kinds 1 to 3 and by one of kinds 1 to 5; a stream cut inside a frame; 5 lengths taken or ending the stream |
 | `d-contract-v4.json` | D, sections 2 and 3.2 | 3 version 4 contracts with their hashes (both halves of one link, and one without `settle_blocks`); 11 a reader refuses |
 | `d-contract-v5.json` | D, section 3.2 | 2 agreement documents with their bytes and SHA-256; 4 version 5 contracts with their hashes (both halves of one link with two agreement documents, a prepaid one with none, and one with every limit at an edge of its range); 26 a reader refuses (version 5 terms in version 3 or 4, missing terms or limits, unsorted or malformed `terms`, limits out of range or of the wrong type, an unknown settlement key in version 4 or 5) |
-| `d-net-settlement.json` | D, sections 3.3, 3.4, 3.10, 3.11 and 5 | one net period: the position, the net period document and its hash, the net key from both sides, the 104-byte payload, the 142-byte token, the whole signed net transaction with the coin it spends, a signed `NET_ACK` envelope, 4 tokens a reader refuses |
+| `d-net-settlement.json` | D, sections 3.3, 3.4, 3.10, 3.11 and 5 | one net period: the position, the net period document and its hash, the net key from both sides, the 104-byte payload, the 142-byte token, the whole signed net transaction with the coin it spends, a signed `NET_ACK` envelope, the key and token of a re-pay (try 2), 4 tokens a reader refuses |
 | `d-usage-flow5.json` | D, sections 3.7 and 3.8 | 5 `flow5-v1` leaves (one with an IPv4 source written mapped), each with its key, key hash, leaf hash, subject, primary unit and dimensions; the tree order, leaf hashes and root; the empty tree's root; the usage root for one and for two directions; a disclosure proof for each; 12 leaves, 1 tree and 5 proofs a reader refuses |
-| `d-usage-gateway.json` | D, sections 3.7 to 3.10 and 4.3 | a contract; 3 `gateway-v1` leaves of period 2 and their tree; the payer's and the payee's `METER_SUMMARY` (the payee counted less on one key), one with `off_channel`; the 3 reconciled leaves and their root; the usage summary both sides compute, its hash, usage root and 104-byte payload; the summary of an empty period; 8 leaves, 9 usage summaries and 10 `METER_SUMMARY` documents a reader refuses (3 whose totals or leaf order are not the leaves') |
+| `d-usage-gateway.json` | D, sections 3.7 to 3.10 and 4.3 | a contract; 3 `gateway-v1` leaves of period 2 and their tree; the payer's and the payee's `METER_SUMMARY` (the payee counted less on one key), one with `off_channel`; the 3 reconciled leaves and their root; the usage summary both sides compute, its hash, usage root and 104-byte payload; the summary of an empty period; 8 leaves, 9 usage summaries and 11 `METER_SUMMARY` documents a reader refuses (3 whose totals or leaf order are not the leaves', 1 a page read alone) |
+| `d-usage-pages.json` | D, section 3.9 | one party's summary of a period of 1,025 `gateway-v1` leaves in two pages (1,024 and 1), each carrying the count, root and totals of all 1,025; the joined tree's root and usage root; a disclosure proof of the last leaf; 12 page sets a reader refuses (a page missing, out of order, twice, not full, out of range, disagreeing with the others, or pages for a period that fits one) |
 
 Every key is SHA-256 of a fixed label (`gen.py`, `key`). Addresses are from
 the documentation ranges. Nothing comes from a real chain: the coin the

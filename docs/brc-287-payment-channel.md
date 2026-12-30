@@ -213,6 +213,7 @@ decimal without leading zeros.
 | `<channel_id> <seq>` | payee | payer | output 0 of the settlement of commitment `seq` |
 | `<channel_id> close` | payee | payer | output 0 of the close |
 | `<channel_id> net <period>` | net payee | net payer | output 0 of the net settlement of `period` |
+| `<channel_id> net <period> <c>` | net payee | net payer | output 0 of the net settlement of `period` on its c-th coin, c from 2 to 4: a re-pay (section 5) |
 | `<channel_id> fund <leg>` | each party | the other | the two keys of leg `leg`'s 2-of-2 |
 | `<channel_id> change <leg>` | payer | payee | output 1 of a commitment on leg `leg` |
 | `<channel_id> refund <leg>` | payer | payee | the refund of leg `leg` |
@@ -228,8 +229,9 @@ from the owner's identity key and its own private key (BRC-42). For the
 `lane` key the counterparty is "anyone": the private key 1, so anyone
 computes it from the sender's identity key.
 
-In `<channel_id> net <period>` the channel id is that of the half-channel
-in which the net payer is the payer. The owner is the net payee.
+In `<channel_id> net <period>` and `<channel_id> net <period> <c>` the
+channel id is that of the half-channel in which the net payer is the
+payer. The owner is the net payee.
 
 | Rule | Why |
 |---|---|
@@ -283,7 +285,7 @@ plain mode.
 | `CHANNEL_OPEN` | payer | `contract_hash`, `leg`, `funding_txid`, `funding_vout`, `deposit_sat`, `settle_fee_sat`, `refund_locktime`, `refund_tx`, `payer_refund_sig`, `reanchor_of` |
 | `CHANNEL_OPEN_ACK` | payee | `leg`, `payee_refund_sig` |
 | `CHANNEL_FUNDED` | payer | `leg`, `atomic_beef` (BRC-95), at most 512 KiB |
-| `METER_SUMMARY` | both | the sender's own view of one period (section 3.9) |
+| `METER_SUMMARY` | both | the sender's own view of one period, in one page or more (section 3.9) |
 | `COMMITMENT` | payer | `channel_id`, `leg`, `seq`, `cumulative_sat`, `usage_summary_hash`, `payer_sig` |
 | `COMMITMENT_RESULT` | payee | `seq`, `reason` |
 | `SETTLE_INTENT` | payee | `leg` |
@@ -295,7 +297,7 @@ plain mode.
 | `REANCHOR_REFUSED` | payee | `leg`, `seq`, `reason` |
 | `REANCHOR_COMPLETE` | payer | `leg`, `payer_sig` |
 | `NET_SETTLEMENT` | net payer | `period`, `beef`: the mined net transaction as Atomic BEEF with its proof, at most 64 KiB |
-| `NET_ACK` | net payee | `period`, `txid` |
+| `NET_ACK` | net payee | `period`, `txid`; `credit_sat` when that transaction is credit (section 5) |
 | `NET_REFUSED` | net payee | `period`, `txid`, `reason` |
 
 `reanchor_of` is 0 for a leg funded with new coin; otherwise it is the
@@ -381,7 +383,7 @@ A tree holds the leaves of one direction in one period, all of one schema.
 | Interior node | SHA-256(`0x01` then left then right), split as RFC 6962 section 2.1 |
 | Empty tree | SHA-256 of the empty string |
 | Usage root | SHA-256(`0x02` then each metered direction's root, `egress` before `ingress`); one or two directions |
-| Bound | 65,536 leaves per tree |
+| Bound | 65,536 leaves per tree, and per period over all its trees (section 3.9) |
 
 So the tree is the RFC 6962 tree whose entries are the 32-byte leaf
 hashes, not the leaves' own bytes.
@@ -411,7 +413,7 @@ and carries its leaves. The usage summary is what both parties compute
 from the two `METER_SUMMARY` documents (section 4.3); it carries no leaves,
 and its hash is the `usage_summary_hash` of the payload (section 3.10).
 
-**`METER_SUMMARY`** (bound 1 MiB less 16 KiB):
+**`METER_SUMMARY`** (bound 1 MiB less 16 KiB a page):
 
 | Member | Type | Rule |
 |---|---|---|
@@ -419,17 +421,48 @@ and its hash is the `usage_summary_hash` of the payload (section 3.10).
 | `leaf_schema` | string | the contract's |
 | `seq` | integer | the period number n, 1 or more |
 | `period_start`, `period_end` | string | MUST be period n's bounds: `effective_from` plus (n - 1) and n times `interval_sec` |
-| `leaves` | array | at most 1,024 leaf objects; a sender MUST write them in tree order, each metered direction in turn |
+| `page`, `pages` | integer | both or neither; present only when the period takes more than one page (below) |
+| `leaves` | array | the page's leaves, at most 1,024 leaf objects; a sender MUST write the period's leaves in tree order, each metered direction in turn |
 | `directions` | object | one member per metered direction, named `egress` or `ingress` |
 | `off_channel` | array | optional, below |
 
-Each direction is an object of `leaf_count` (at most 1,024), `leaf_root`
+Each direction is an object of `leaf_count` (at most 65,536), `leaf_root`
 (the root of section 3.8 over its leaves, in hex), `units_delta` and
 `units_cumulative` (the sums of its leaves' primary unit, delta and
-cumulative, over this period's leaves only; the delta MUST NOT be above the
-cumulative). They carry no history: a first period, a period after a
-restart or a re-anchor, and a period with no leaves (both 0) follow the
-same rule.
+cumulative, over this period's leaves only, in every page; the delta MUST
+NOT be above the cumulative). They carry no history: a first period, a
+period after a restart or a re-anchor, and a period with no leaves (both
+0) follow the same rule.
+
+**Pages.** A period of at most 1,024 leaves is sent as one
+`METER_SUMMARY` without `page` and `pages`. A period of more is sent in
+`pages` messages, the least number that holds its leaves, each a
+`METER_SUMMARY` with its `page` from 1 to `pages`:
+
+| Rule | Detail |
+|---|---|
+| Leaves | the period's leaves in the order above, cut in runs of 1,024: page k carries leaves (k - 1) x 1,024 + 1 to k x 1,024. Every page but the last carries exactly 1,024 |
+| The same in every page | `channel_id`, `leaf_schema`, `seq`, `period_start`, `period_end`, `pages` and `directions`. So each page names its period, and `directions` gives the counts, roots and totals over all of the period's leaves, not the page's |
+| `off_channel` | on page 1 only |
+| Signing | each page is a message of its own in its own signed envelope (section 3.4). The shared `directions` bind every page to the whole |
+| Bound | at most 65,536 leaves in a period, over all its directions, so `pages` is 2 to 64 |
+| Repeats | a receiver keeps the first copy of each page it holds; a copy byte for byte the same is ignored |
+
+The bound is the tree bound of section 3.8, so a disclosure path keeps to
+its 16 hashes however the leaves divide between directions, and it caps
+what a receiver holds for one party's period at 64 messages. The leaf
+trees, the usage summary and the payload are those of the whole period,
+however many pages carried it.
+
+A receiver judges a party's paged summary only once it holds every page:
+it joins their leaves in page order and judges the result as one
+`METER_SUMMARY` under the rules below. Until then it holds no summary from
+that party for the period. A page that breaks a rule of the table above,
+that differs from another page of the period in a member that must be the
+same, or that differs from a copy of the same page already held, sets that
+party's whole summary of the period aside. A period reconciled while a
+page is missing or set aside is reconciled as if that party had sent no
+summary for it.
 
 A receiver MUST set a whole `METER_SUMMARY` aside, as if that party had
 sent none, when its channel, schema, `seq` or period bounds are not the
@@ -512,7 +545,7 @@ OP_2 OP_CHECKMULTISIG`.
 | Commitment on leg k | input: leg k's outpoint; output 0: the token for the cumulative less the settled base; output 1: change to the payer's `change <k>` key |
 | Re-anchor | as a commitment, with output 1 the 2-of-2 of leg k+1 |
 | Refund of leg k | nSequence 0xFFFFFFFE, nLockTime `refund_locktime` (a height); output 0: the deposit less fee to the payer's `refund <k>` key |
-| Net settlement of period n | one coin of the net payer per period, of any form the payer can spend; every input final (sequence `0xFFFFFFFF`); output 0: the token for the net amount to the net payee's `net <n>` key; output 1: change, left out when there is none. One or two outputs, never more |
+| Net settlement of period n | one coin of the net payer per try (section 5), of any form the payer can spend; every input final (sequence `0xFFFFFFFF`); output 0: the token for the net amount, less any credit used, to the net payee's `net <n>` key, or its `net <n> <c>` key on try c; output 1: change, left out when there is none. One or two outputs, never more |
 | Credit refund of leg k | inputs: only output 0 tokens of settlements of this channel; output 0: the credit returned, to the payer's `credit-refund <k>` key; output 1: the payee's change, to its `credit <k>` key. The payee pays the fee |
 | Owed return n of leg k | inputs: any coins of the payee's; output 0: the amount returned, to the payer's `credit-owed <k> <n>` key; output 1: the payee's change, to its `credit-owed-change <k> <n>` key |
 
@@ -669,7 +702,7 @@ payment and no gate. This section binds contracts of every version.
 |---|---|
 | When a period's window opens | when the first transaction of the channel mined after the period's end reaches `confirmation_depth`, whatever it is: a settlement, a net transaction, a refund or the close. When none is ever mined, at the contract's `expires_at` |
 | Disputing a period | a dispute of a period MAY be recorded until `dispute_window_sec` after its window opens. After that the period stands as settled between the parties |
-| What each party keeps | the contract; every agreement document it names; the signed `CONTRACT_ACCEPT`; both parties' signed `METER_SUMMARY` envelopes of every period; its own leaves; every settlement transaction |
+| What each party keeps | the contract; every agreement document it names; the signed `CONTRACT_ACCEPT`; both parties' signed `METER_SUMMARY` envelopes of every period, every page of each; its own leaves; every settlement transaction, and under `net-settle` every mined net transaction of each period |
 | For how long | until the dispute window of every period of the channel has passed |
 | A window of 0 | a period cannot be disputed once its window opens, and the evidence is kept until the last period's window opens |
 
@@ -687,10 +720,10 @@ payee's own block headers; the messages are hints.
 | Sides | side `a` is the station whose identity key sorts first; `b` the other |
 | Position | through period n: the cumulative rated floor of the half in which `a` pays, less that of the half in which `b` pays |
 | Payment | the change in the position since the last payment; positive `a` pays, negative `b` pays, zero pays nothing |
-| Minimum | a change below `minimum_settlement_sat` is carried forward |
+| Minimum | a change below `minimum_settlement_sat` is carried forward; in the final period (the contract's last, or a close's) it is written off by both: nothing is paid for it and the period is final |
 | Deadlines | counted in blocks of the payee's own headers, never by the clock |
 | Final | a mined period is final once buried 6 blocks |
-| One coin per period | every version of a period's transaction spends that same coin, so at most one mines |
+| One coin per try | every version of a period's transaction on one try spends that try's coin, so at most one of them mines. A re-pay is a new try on a new coin |
 
 The net period document is canonical JSON (section 2) with exactly these
 members:
@@ -726,12 +759,37 @@ on a `NET_SETTLEMENT` it holds:
 | 2 | the proof checks against the payee's own headers | headers cannot answer yet: kept for the next try; a block more than 144 above the tip, or a proof that fails: `NET_REFUSED` |
 | 3 | the transaction has at least one input and every input is final | `NET_REFUSED` |
 | 4 | it has one or two outputs, summing within the money supply | `NET_REFUSED` |
-| 5 | output 0's lock is, byte for byte, the token of the payee's own derived key and of the payload the payee builds from its own net period document | `NET_REFUSED` |
-| 6 | output 0 pays at least `net_sat` | `NET_REFUSED` |
+| 5 | output 0's lock is, byte for byte, the token of one of the payee's own derived keys for the period (`net <n>`, or `net <n> <c>` for c from 2 to 4) and of the payload the payee builds from its own net period document | `NET_REFUSED` |
+| 6 | output 0 pays at least `net_sat` less the net payer's open credit, and at least 1 satoshi | `NET_REFUSED` |
 
 What passes is acknowledged with `NET_ACK` naming that transaction. A payer
 ignores an acknowledgement that names another transaction.
-Paying more than `net_sat` is a gift: both ledgers follow the document.
+Paying more than `net_sat` in one transaction is a gift: both ledgers
+follow the document.
+
+**Re-pay.** A net transaction can be held and never mined. The net payer
+then pays the period again from a fresh coin. Each coin is a try,
+numbered from 1.
+
+| Rule | Detail |
+|---|---|
+| The deadline | `settle_blocks` blocks of the net payer's own headers after its tip when it first put out a transaction of the current try. Passed with no try of the period mined, the net payer starts the next try |
+| What a re-pay pays | the same net period document, payload and amount; only the coin and the key change. Output 0 pays the net payee's `net <n> <c>` key, c the try's number |
+| Tries | at most 4 a period. After the fourth the period stays pending, as a period with one try did |
+| Earlier tries | stay out. The net payer takes any try that mines; it MAY spend an earlier try's coin elsewhere to end it, where its chain lets it |
+| Why `settle_blocks` | the net payee's gate throttles at that distance and lapses `stale_windows` x `settle_blocks` blocks later, so a re-pay has that long to mine before the lapse |
+
+**Credit.** When more than one try of a period mines, the period is paid
+more than once. The excess is credited to the net payer's next payment.
+
+| Rule | Detail |
+|---|---|
+| The payment | the first try the net payee proves pays the period |
+| A further try | proven mined and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts a try's credit once, by its txid; the net payer takes it only for a try of its own of that period |
+| Using it | in the next period in which the same station is the net payer, and those after until the credit is used, output 0 may pay `net_sat` less the credit `NET_ACK` told the net payer of, and at least 1 satoshi. The credit used is `net_sat` less what output 0 pays, when above 0 |
+| Both ledgers | the net payee checks step 6 against its own credit, which is never below what the net payer was told; both take off the credit used, read from the same transaction |
+| The documents | unchanged: `net_sat` is still the period's change in the position. Credit moves only what output 0 pays |
+| Credit open after the final period | recorded by both as owed (section 11) |
 
 The payee's gate throttles `settle_blocks` blocks after an unpaid period's
 end and lapses at `settle_blocks` x (1 + `stale_windows`) blocks. It also
@@ -831,7 +889,7 @@ All provisional until first publish.
 | Kind | Value |
 |---|---|
 | Protocol | `[2, "metered channel"]` |
-| Key ids | `<channel_id> <seq>`, `close`, `net <period>`, `fund <leg>`, `change <leg>`, `refund <leg>`, `credit <leg>`, `credit-refund <leg>`, `credit-owed <leg> <n>`, `credit-owed-change <leg> <n>`, `credit-owed-bump <leg> <n>`, `lane` |
+| Key ids | `<channel_id> <seq>`, `close`, `net <period>`, `net <period> <c>`, `fund <leg>`, `change <leg>`, `refund <leg>`, `credit <leg>`, `credit-refund <leg>`, `credit-owed <leg> <n>`, `credit-owed-change <leg> <n>`, `credit-owed-bump <leg> <n>`, `lane` |
 | Domains | `channel-lane-v1`, `ip gateway site link v1` |
 | Payload | tag `MCH`, version `0x03`, 104 bytes |
 | Contract versions | 3, 4, 5 |
@@ -877,13 +935,14 @@ after would orphan settlements on chain.
 | A party that makes itself inconsistent on purpose | it can send totals, order or a root that its leaves do not give, so no dispute proof is drawn from its own tree; the counterparty loses nothing it is paid by, since amounts come from the leaves (lower settles), keeps its own tree's proofs and both signed summaries, and the fault is reported |
 | A flood of forged commitments | checked cheapest first; a refusal is counted against the channel only under the payer's proven identity |
 | A re-anchor signed twice by the payee | open (section 11) |
-| A net transaction that is held and never mined | open (section 11) |
+| A net transaction that is held and never mined | the net payer re-pays the period from a fresh coin after `settle_blocks` blocks, at most four tries; a held try that mines after all is credit to the net payer's next payment (section 5) |
 | A payee whose headers lag | past `header_stale_sec` its control inputs are stale, so the gate holds and then throttles (section 6) |
 | A party that denies what was agreed | `CONTRACT_ACCEPT` is signed over `contract_hash`, every settlement carries it, and the contract names each agreement document by SHA-256 |
 | Limits that differ between the parties | a version 5 contract fixes every party limit for both |
 | A agreement document read from its `ref` by guessing | a document not meant to be public carries random bytes of its own (section 3.2) |
 | A close notice that is lost | open (section 11) |
-| More keys than a summary carries | open (section 11) |
+| More keys than one message carries | a period goes in pages of 1,024 leaves, up to 65,536 leaves (section 3.9); a party set aside for a missing or bad page is unpaid for that period only, since cumulatives heal at the next |
+| A flood of pages | at most 64 pages a period, each bounded in bytes; a page that disagrees with the others sets the party's period aside |
 | Parser bounds | every document, summary and feed is bounded in bytes and in entries before it is decoded |
 | Address reuse and linking | every output pays a fresh BRC-42 key; identity keys never appear on chain |
 | What the chain shows | a contract hash, a seq, two roots, amounts and one-time keys; no units, rates or flows |
@@ -893,8 +952,7 @@ after would orphan settlements on chain.
 | Question | Why open |
 |---|---|
 | Twice-signed re-anchors | the remainder carried into the next leg can be held by a payee that signs twice; closing this needs a txid-fixed signature scheme or a refund both can sign again |
-| A net transaction that is held and never mined | the payer cannot finish that period with another coin; the period is recorded unsettled after `settle_blocks` x (1 + `stale_windows`) + 6 blocks, and the payee's gate stays lapsed. A way for the payer to finish such a period is needed |
-| More flows than a summary carries (1,024) | use on a key past 1,024 is not metered on that side and settles nothing; retiring idle flows needs a new leaf form |
+| Credit open after the final period | a try mined late, after the last period in which its owner pays, leaves credit that no later payment uses; it is recorded by both as owed, and no message returns it |
 | Final periods after lost close notices | the final period is set after two credit windows without an answer; whether the close needs an acknowledged notice is not settled |
 | Which of a party's own limits become contract terms | version 5 makes seven of them terms (section 3.2); the close wait of two credit windows, the grace before a period is closed and the other waits are still each party's own |
 
@@ -904,8 +962,9 @@ This format is not frozen. Vectors exist for the version 4 and version 5
 contracts, the
 net key, the net period, the payload, the token and the net transaction,
 and for leaves of both schemas, trees, usage roots, disclosure proofs,
-both parties' `METER_SUMMARY`, the reconciled leaves and the usage summary
-with its hash and payload ([vectors.md](vectors.md)). Not yet in place:
+both parties' `METER_SUMMARY`, a summary in two pages, the re-pay key, the
+reconciled leaves and the usage summary with its hash and payload
+([vectors.md](vectors.md)). Not yet in place:
 whole commitment, re-anchor and refund transaction vectors.
 
 ## References

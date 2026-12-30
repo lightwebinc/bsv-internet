@@ -1060,13 +1060,17 @@ def read_summary(b):
     return s
 
 
-def read_meter_summary(b, contract=None):
-    """Section 3.9: METER_SUMMARY. With the contract, the leaves are checked too."""
+PAGE_LEAVES, PERIOD_LEAVES = 1024, 65536
+
+
+def _meter_page(b):
+    """Section 3.9: one METER_SUMMARY message, a whole summary or one page,
+    without the contract."""
     if len(b) > (1 << 20) - (16 << 10):
         raise Refused("bounds", "meter summary over the bound")
     m = uncanon(b)
     must = {"channel_id", "directions", "leaf_schema", "leaves", "period_end", "period_start", "seq"}
-    if not isinstance(m, dict) or not must <= set(m) or set(m) - must - {"off_channel"}:
+    if not isinstance(m, dict) or not must <= set(m) or set(m) - must - {"off_channel", "page", "pages"}:
         raise Refused("summary", "members")
     _hex(m["channel_id"], 32)
     if m["leaf_schema"] not in LEAF_SCHEMAS:
@@ -1075,8 +1079,17 @@ def read_meter_summary(b, contract=None):
         raise Refused("summary", "seq 0")
     if not _time(m["period_start"]) < _time(m["period_end"]):
         raise Refused("summary", "period_end is not after period_start")
-    if not isinstance(m["leaves"], list) or len(m["leaves"]) > 1024:
+    if not isinstance(m["leaves"], list) or len(m["leaves"]) > PAGE_LEAVES:
         raise Refused("summary", "leaves")
+    if ("page" in m) != ("pages" in m):
+        raise Refused("summary", "page without pages")
+    if "pages" in m:
+        if not 2 <= _uint(m["pages"]) <= PERIOD_LEAVES // PAGE_LEAVES or not 1 <= _uint(m["page"]) <= m["pages"]:
+            raise Refused("summary", "page or pages out of range")
+        if m["page"] < m["pages"] and len(m["leaves"]) != PAGE_LEAVES:
+            raise Refused("summary", "a page before the last that is not full")
+        if m["page"] > 1 and "off_channel" in m:
+            raise Refused("summary", "off_channel after page 1")
     off = m.get("off_channel")
     if off is not None:
         if not isinstance(off, list) or not 1 <= len(off) <= 1024:
@@ -1093,9 +1106,42 @@ def read_meter_summary(b, contract=None):
             if last is not None and last >= k:
                 raise Refused("summary", "off_channel is not sorted and unique")
             last = k
-    _directions(m["directions"], {"leaf_count", "leaf_root", "units_cumulative", "units_delta"}, 1024)
+    _directions(m["directions"], {"leaf_count", "leaf_root", "units_cumulative", "units_delta"}, PERIOD_LEAVES)
+    return m
+
+
+def read_meter_summary(b, contract=None):
+    """Section 3.9: a METER_SUMMARY of one page. With the contract, the
+    leaves are checked too. A page of a paged summary is read with
+    read_meter_pages."""
+    m = _meter_page(b)
     if contract is None:
         return m
+    if "pages" in m:
+        raise Refused("summary", "one page of several")
+    return _meter_whole(m, contract)
+
+
+def read_meter_pages(pages, contract):
+    """Section 3.9: every page of one party's summary of a period, joined in
+    page order and read as one METER_SUMMARY."""
+    ms = [_meter_page(b) for b in pages]
+    if not ms or any("pages" not in m for m in ms):
+        raise Refused("summary", "not a paged summary")
+    shared = ("channel_id", "leaf_schema", "seq", "period_start", "period_end", "pages", "directions")
+    if any(tuple(m[k] for k in shared) != tuple(ms[0][k] for k in shared) for m in ms):
+        raise Refused("summary", "pages that differ in a shared member")
+    if [m["page"] for m in ms] != list(range(1, ms[0]["pages"] + 1)):
+        raise Refused("summary", "not every page, in order")
+    whole = dict(ms[0])
+    del whole["page"], whole["pages"]
+    whole["leaves"] = [l for m in ms for l in m["leaves"]]
+    if len(whole["leaves"]) <= PAGE_LEAVES:
+        raise Refused("summary", "pages for a period that fits one")
+    return _meter_whole(whole, contract)
+
+
+def _meter_whole(m, contract):
     a = contract["arrangement"]
     if m["channel_id"] != contract["channel_id"] or m["leaf_schema"] != a["leaf_schema"] or \
             sorted(m["directions"]) != a["metered_directions"]:

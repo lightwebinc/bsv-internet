@@ -311,7 +311,9 @@ the payee's own meter and the commitments it holds.
 commitment, one answer.*
 
 1. At the end of the period, each party sends `METER_SUMMARY`: its own
-   view, with up to 1,024 usage records.
+   view: its usage records, up to 1,024 a message. A period with more
+   goes in pages of 1,024, up to 65,536 records, and is read only once
+   every page is in.
 2. Both reconcile with the rule of section 7.4. Both must arrive at
    the same **usage summary**, byte for byte, because the next step
    signs its hash.
@@ -567,9 +569,10 @@ transaction pays the difference.
 | Sides | side `a` is the station whose identity key sorts first; `b` is the other |
 | Position | through period n: the cumulative floor of the half in which `a` pays, less that of the half in which `b` pays |
 | Payment | the change in the position since the last payment. Positive: `a` pays. Negative: `b` pays. Zero: nothing |
-| Minimum | a change below the contract's minimum is carried forward |
+| Minimum | a change below the contract's minimum is carried forward; in the final period it is written off by both |
 | Deadlines | counted in blocks of the payee's own headers, never by the clock |
-| One coin per period | every version of a period's transaction spends the same coin, so at most one is mined |
+| One coin per try | every version of a period's transaction on one try spends the same coin, so at most one of them is mined |
+| Re-pay | a period not mined `settle_blocks` blocks after the payer put it out is paid again from a fresh coin, at most four tries; a held try that mines later is credit to the payer's next payment |
 
 **Worked example.** Period 5 of the vectors:
 
@@ -694,9 +697,8 @@ should know them:
 | Case | State |
 |---|---|
 | A payee that signs a re-anchor twice | open: the capped remainder can be held |
-| A net transaction that is held and never mined | open: the payer cannot finish that period with another coin; the gate stays lapsed |
 | A payee whose block headers lag | open: deadlines are counted on its own headers, so nothing becomes late and nothing paid |
-| More than 1,024 keys in a period | open: use on a key past the bound is not metered on that side |
+| Credit left after the final period | open: a late try's credit that no later payment uses is recorded as owed |
 
 ## Summary
 

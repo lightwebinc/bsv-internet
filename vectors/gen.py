@@ -377,6 +377,12 @@ def channel_files():
     lock = B.token_lock(net_key, payload)
     assert len(lock) == 142 and B.read_token_lock(lock)["seq"] == period
 
+    # a re-pay: the same period on its second coin pays the key "net 5 2"
+    key_id2 = "%s net %d 2" % (cid_ab, period)
+    inv2 = B.channel_invoice(key_id2)
+    net_key2 = B.child_pub(b, a_priv, inv2)
+    assert net_key2 == B.pub_of(B.child_priv(b_priv, a, inv2)) and net_key2 != net_key
+
     coin_priv = key("a's coin for period 5")
     coin_pub = B.pub_of(coin_priv)
     prev_txid, prev_vout, prev_sat, fee = fixed("funding transaction of the coin", 32), 0, 10000, 30
@@ -409,6 +415,8 @@ def channel_files():
         "net_period": {"document": doc.decode(), "hash": H(net_hash)},
         "net_key": {"key_id": key_id, "invoice": inv.decode(), "owner": "b (net payee)", "counterparty": "a (net payer)",
                     "public": H(net_key), "private": "%064x" % B.child_priv(b_priv, a, inv)},
+        "net_key_repay": {"key_id": key_id2, "invoice": inv2.decode(), "try": 2, "public": H(net_key2),
+                          "token_lock": H(B.token_lock(net_key2, payload))},
         "payload": H(payload),
         "token_lock": H(lock),
         "transaction": {"spends": {"txid": H(prev_txid[::-1]), "vout": prev_vout, "satoshis": prev_sat, "lock": H(prev_lock)},
@@ -629,6 +637,7 @@ def usage_files():
             ("an unknown member", summ(note="x")),
         ]),
         "meter_summary_refused": refusals(B.read_meter_summary, [
+            ("one page of a paged summary read alone", meter(page=2, pages=2), contract),
             ("seq 0", meter(seq=0), contract),
             ("bounds of another period", meter(seq=3), contract),
             ("a root that is not the leaves'", meter(leaves=g_leaves[:2]), contract),
@@ -644,6 +653,76 @@ def usage_files():
             ("off_channel for a later period", meter(off_channel=[{"period": 3, "subject": H(payer)}]), contract),
             ("off_channel empty", meter(off_channel=[]), contract),
         ]),
+    })
+
+    pages_file(contract, c_raw, payer, payee, cid, policy, start, end)
+
+
+def pages_file(contract, c_raw, payer, payee, cid, policy, start, end):
+    """D 3.9: one party's summary of a period of 1,025 leaves, in two pages."""
+    import ipaddress
+
+    def gw(i):
+        net = ipaddress.ip_network("2001:db8:b:%x::/64" % i)
+        return {"schema": "gateway-v1", "publisher": H(payer), "topic": NETWORK_NAME, "dst_class": str(net),
+                "policy": policy, "period_start": start, "period_end": end, "batches": 1, "batches_cumulative": 2,
+                "bytes": 100 + i, "bytes_cumulative": 300 + i, "packets": 1, "packets_cumulative": 3}
+    n = B.PAGE_LEAVES + 1
+    order, root = B.usage_tree([B.canon(gw(i)) for i in range(n)], "gateway-v1")
+    leaves = [B.uncanon(b) for b in order]
+    egress = {"leaf_count": n, "leaf_root": H(root), "units_delta": sum(B.leaf_primary(l)[0] for l in leaves),
+              "units_cumulative": sum(B.leaf_primary(l)[1] for l in leaves)}
+
+    def page(k, ls, **over):
+        m = {"channel_id": cid, "leaf_schema": "gateway-v1", "seq": 2, "period_start": start, "period_end": end,
+             "page": k, "pages": 2, "leaves": ls, "directions": {"egress": egress}}
+        m.update(over)
+        return B.canon({x: v for x, v in m.items() if v is not None})
+    p1, p2 = page(1, leaves[:B.PAGE_LEAVES]), page(2, leaves[B.PAGE_LEAVES:])
+    assert max(len(p1), len(p2)) <= (1 << 20) - (16 << 10)
+    joined = B.read_meter_pages([p1, p2], contract)
+    assert joined["leaves"] == leaves
+    usage = B.usage_root({"egress": root})
+    hashes = [B.sha256(b) for b in order]
+    proof = B.canon({"count": n, "direction": "egress", "index": n - 1, "leaf": leaves[-1], "others": {},
+                     "path": [H(x) for x in B.audit_path(hashes, n - 1)]})
+    B.read_usage_proof(proof, usage, "gateway-v1")
+    one = [leaves[-1]]
+    cases = [
+        ("the last page missing", [1]),
+        ("pages out of order", [2, 1]),
+        ("page 1 twice", [1, 1]),
+        ("page 2 with other totals", [1, page(2, one, directions={"egress": dict(egress, units_delta=egress["units_delta"] - 1)})]),
+        ("page 2 of another period", [1, page(2, one, seq=3)]),
+        ("page 2 with off_channel", [1, page(2, one, off_channel=[{"period": 2, "subject": H(payer)}])]),
+        ("page 1 of 2 that is not full", [page(1, one), 2]),
+        ("pages 1", [page(1, one, pages=1)]),
+        ("page 3 of 2", [1, 2, page(3, one)]),
+        ("pages 65", [page(1, one, pages=65)]),
+        ("page without pages", [page(1, one, pages=None)]),
+        ("page 2 with no leaves: the period fits one", [1, page(2, [])]),
+    ]
+    refused = []
+    for name, parts in cases:
+        docs = [p1 if x == 1 else p2 if x == 2 else x for x in parts]
+        try:
+            B.read_meter_pages(docs, contract)
+        except B.Refused as e:
+            refused.append({"name": name, "pages": [x if isinstance(x, int) else x.decode() for x in parts],
+                            "refused_as": e.args[0]})
+            continue
+        raise SystemExit("not refused: " + name)
+    write("d-usage-pages.json", {
+        "document": "Payment Channel for Metered Service, section 3.9: a summary in pages",
+        "contract": {"document": c_raw.decode(), "hash": H(B.sha256(c_raw))},
+        "period": {"n": 2, "start": start, "end": end},
+        "note": "the payer's own summary of period 2, 1,025 gateway-v1 leaves: page 1 holds the first 1,024 in tree "
+                "order, page 2 the last; both carry the totals, count and root of all 1,025",
+        "pages": [p1.decode(), p2.decode()],
+        "tree": {"direction": "egress", "leaf_count": n, "root": H(root), "usage_root": H(usage)},
+        "proof_of_the_last_leaf": proof.decode(),
+        "refused": refused,
+        "refused_note": "a number in pages stands for that page of pages above",
     })
 
 
@@ -1020,5 +1099,5 @@ if __name__ == "__main__":
     usage_files()
     wire_files()
     print("written: e-offer.json e-static-file.json d-contract-v4.json d-contract-v5.json d-net-settlement.json "
-          "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json "
+          "a-postage.json e-offer-carrier.json e-hop-carrier.json d-usage-flow5.json d-usage-gateway.json d-usage-pages.json "
           "a-wire.json t-link.json")

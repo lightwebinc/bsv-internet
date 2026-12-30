@@ -95,6 +95,11 @@ def own():
     inv = d["net_key"]["invoice"].encode()
     note("D net key", B.child_pub(X(n["b"]), a_priv, inv).hex() == d["net_key"]["public"] ==
          B.pub_of(B.child_priv(b_priv, X(n["a"]), inv)).hex())
+    rp = d["net_key_repay"]
+    inv2 = rp["invoice"].encode()
+    note("D net key", rp["key_id"] == d["net_key"]["key_id"] + " 2" and inv2 != inv and
+         B.child_pub(X(n["b"]), a_priv, inv2).hex() == rp["public"] == B.pub_of(B.child_priv(b_priv, X(n["a"]), inv2)).hex() and
+         B.read_token_lock(X(rp["token_lock"]))["key"].hex() == rp["public"], "re-pay key")
     tx = B.read_tx(X(d["transaction"]["bytes"]))
     tok = B.read_token_lock(tx["outs"][0][1])
     note("D net transaction", tok["key"].hex() == d["net_key"]["public"] and tok["seq"] == n["period"] and
@@ -386,6 +391,23 @@ def own_usage():
         note("D summary refused", refuses(B.read_summary, c["document"].encode()) == c["refused_as"], c["name"])
     for c in d["meter_summary_refused"]:
         note("D meter summary refused", refuses(B.read_meter_summary, c["document"].encode(), contract) == c["refused_as"], c["name"])
+
+    d = json.load(open(os.path.join(HERE, "d-usage-pages.json")))
+    contract = B.read_contract(d["contract"]["document"].encode())
+    pages = [p.encode() for p in d["pages"]]
+    m = B.read_meter_pages(pages, contract)
+    order, root = B.usage_tree([B.canon(l) for l in m["leaves"]], "gateway-v1")
+    t = d["tree"]
+    note("D pages", len(order) == t["leaf_count"] == B.PAGE_LEAVES + 1 and root.hex() == t["root"] and
+         B.usage_root({"egress": root}).hex() == t["usage_root"] and
+         [len(B.uncanon(p)["leaves"]) for p in pages] == [B.PAGE_LEAVES, 1] and
+         all(B.uncanon(p)["directions"]["egress"]["leaf_root"] == t["root"] for p in pages))
+    note("D pages", refuses(B.read_meter_summary, pages[1], contract) is not None, "a page read alone")
+    note("D pages", refuses(B.read_usage_proof, d["proof_of_the_last_leaf"].encode(), X(t["usage_root"]), "gateway-v1") is None,
+         "proof of the last leaf")
+    for c in d["refused"]:
+        docs = [pages[x - 1] if isinstance(x, int) else x.encode() for x in c["pages"]]
+        note("D pages refused", refuses(B.read_meter_pages, docs, contract) == c["refused_as"], c["name"])
 
 
 if __name__ == "__main__":
