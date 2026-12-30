@@ -424,7 +424,7 @@ the object, the kind byte, then the object.*
 | 4 | a certificate of an inner address of the sender's (chapter 5) |
 | 5 | "show me your certificates again": no object |
 | 6 | reserved for a piece of a sheet; not defined, skipped like an unknown kind |
-| 7 | a beat: no object and no stamp; it says only that the stream still carries, so a cut path is noticed in about a second. An end that does not know it skips it |
+| 7 | a beat: no object and no stamp, sent only after the opening; it says only that the stream still carries, so a cut path can be noticed quickly. An end that does not know it skips it |
 
 A frame of an unknown kind is skipped and counted. A length outside 1 to
 1 MiB plus 64 KiB plus 1 ends the stream.
