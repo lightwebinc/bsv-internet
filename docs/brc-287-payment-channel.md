@@ -721,17 +721,32 @@ the settled floor. Credit above it is the payer's and MUST be returned.
 
 #### 4.6 Disputes and what each party keeps
 
-`dispute_window_sec` bounds both how long a period stays open to dispute
-and how long its evidence is kept. Like a flag, a dispute moves no
-payment and no gate. This section binds contracts of every version.
+`dispute_window_sec` bounds how long a period stays open to dispute. How
+long its evidence is kept is each party's own policy above a floor that
+this section sets. Like a flag, a dispute moves no payment and no gate.
+This section binds contracts of every version.
 
 | Rule | Detail |
 |---|---|
 | When a period's window opens | when the first transaction of the channel mined after the period's end reaches `confirmation_depth`, whatever it is: a settlement, a net transaction, a refund or the close. When none is ever mined, at the contract's `expires_at` |
 | Disputing a period | a dispute of a period MAY be recorded until `dispute_window_sec` after its window opens. After that the period stands as settled between the parties |
 | What each party keeps | the contract; every agreement document it names; the signed `CONTRACT_ACCEPT`; both parties' signed `METER_SUMMARY` envelopes of every period, every page of each; its own leaves; every settlement transaction, and under `net-settle` every mined net transaction of each period |
-| For how long | until the dispute window of every period of the channel has passed |
-| A window of 0 | a period cannot be disputed once its window opens, and the evidence is kept until the last period's window opens |
+| For how long | at least until the period is past the floor below. Above the floor a party MAY keep evidence longer, by its own policy, and MAY discard it at any time after |
+| A window of 0 | a period cannot be disputed once its window opens; the floor still holds |
+
+**The floor.** A party MUST NOT discard a period's evidence until all of
+the following hold. A period that meets them is past the floor.
+
+| Condition | Detail |
+|---|---|
+| The dispute window | the period's dispute window has passed |
+| Buried | the transaction that settled the period (its settlement, the close, or under `net-settle` the net transaction counted as its payment) is buried at `confirmation_depth` plus the party's reorg margin, at least 6 blocks. Depth is counted in blocks of the party's own headers, never by the clock: slow blocks only delay collection. A reorganization that removes the transaction resets the count |
+| Nothing depends on it | no try of the period is unmined or late; no credit of the period is still to be granted, returned or stated (section 4.5 and section 5); no open dispute or flag cites the period; no re-anchor, refund or credit return still refers to it |
+
+A party that discards evidence keeps, in its place, a record of each
+period it discarded, and of what it counted for it: the settled amounts,
+the credit, and its position. Its later periods are judged from that
+record.
 
 ### 5. Net settlement
 
@@ -811,7 +826,7 @@ it verifies or the period is final.
 | `not_this_period` | step 5 fails | yes |
 | `underpaid` | step 6 fails | no |
 | `paid_by_this_try` | a credit proof of a version of the try that paid | yes |
-| `not_held` | a credit proof for a period past its evidence retention (section 4.6) | yes |
+| `not_held` | a credit proof for a period past the floor of section 4.6 whose evidence the net payee no longer holds. Not for any period short of the floor | yes |
 | `try_credited` | a credit proof of another transaction of a try already credited | yes |
 
 **Re-pay.** A net transaction can be held and never mined. The net payer
@@ -834,7 +849,7 @@ more than once. The excess is credited to the net payer's next payment.
 | The payment | the first try the net payee proves pays the period |
 | A further try | once the period is final, the net payer sends the proof of every other try of its own that mined, as it sends a payment's. Proven mined, buried 6 blocks and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts credit at most once per try of a period, so at most 3 a period, and keeps what it counted while it holds the period; the net payer takes it only for a try of its own of that period. `credit_sat` is that one transaction's value, not a balance |
 | Early proofs | a proof of another try that arrives before the period is final MUST be kept without an answer and judged once the period is final. A repeated proof of a credited try is answered with the same `NET_ACK` again |
-| No credit | a version of the try that paid (`paid_by_this_try`), another transaction of a try already credited (`try_credited`), or a try of a period past its evidence retention of section 4.6 (`not_held`). A net payee MUST hold a period's tries until then. A proof the payee's headers cannot answer yet is kept, as in step 2 |
+| No credit | a version of the try that paid (`paid_by_this_try`), another transaction of a try already credited (`try_credited`), or a try of a period past the floor of section 4.6 whose evidence is discarded (`not_held`). A net payee MUST hold a period's tries until the period is past that floor. A proof the payee's headers cannot answer yet is kept, as in step 2 |
 | Reserving it | the net payer reserves credit when it builds the first try of a period in which it is the net payer: up to `net_sat` less 1 of the credit it was told of. Every try of that period pays the same output 0, `net_sat` less the reserved credit. Credit reserved for one period is not used for another |
 | Using it | in the next period in which the same station is the net payer, and those after until the credit is used. The credit used is `net_sat` less what output 0 of the try the net payee counts pays, when above 0 |
 | Both ledgers | the net payee checks step 6 against its own credit, which is never below what the net payer was told. It takes the credit used off when it counts the period paid; the net payer takes it off when it reads the same transaction proven. A try that never mines releases nothing until another try of the period is counted |
@@ -1014,6 +1029,7 @@ after would orphan settlements on chain.
 | Withheld pages | the same as sending no summary; the sender resends every page on each new connection until the period is reconciled, since summaries are not acknowledged |
 | Parser bounds | every document, summary and feed is bounded in bytes and in entries before it is decoded |
 | Address reuse and linking | every output pays a fresh BRC-42 key; identity keys never appear on chain |
+| Evidence discarded too early | a party that discards before the floor loses only its own evidence: it cannot prove its own case in a dispute, and the counterparty's evidence and the chain are unchanged. A reorganization deeper than `confirmation_depth` plus the reorg margin after a period was discarded is outside this model |
 | What the chain shows | a contract hash, a seq, two roots, amounts and one-time keys; no units, rates or flows |
 
 ### 11. Open questions
