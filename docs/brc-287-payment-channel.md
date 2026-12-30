@@ -785,7 +785,8 @@ more than once. The excess is credited to the net payer's next payment.
 | Rule | Detail |
 |---|---|
 | The payment | the first try the net payee proves pays the period |
-| A further try | proven mined and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts a try's credit once, by its txid; the net payer takes it only for a try of its own of that period |
+| A further try | once the period is final, the net payer sends the proof of every other try of its own that mined, as it sends a payment's. Proven mined, buried 6 blocks and passing steps 1 to 5, its output 0 value is credit of the net payer. The net payee acknowledges it with `NET_ACK` naming it, `credit_sat` that value. Each side counts a try's credit once, by its txid; the net payer takes it only for a try of its own of that period |
+| No credit | a version of the try that paid, or a try of a period the net payee no longer holds: `NET_REFUSED`, and the net payer stops sending it. A proof the payee's headers cannot answer yet is kept, as in step 2 |
 | Using it | in the next period in which the same station is the net payer, and those after until the credit is used, output 0 may pay `net_sat` less the credit `NET_ACK` told the net payer of, and at least 1 satoshi. The credit used is `net_sat` less what output 0 pays, when above 0 |
 | Both ledgers | the net payee checks step 6 against its own credit, which is never below what the net payer was told; both take off the credit used, read from the same transaction |
 | The documents | unchanged: `net_sat` is still the period's change in the position. Credit moves only what output 0 pays |
