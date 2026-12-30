@@ -50,6 +50,135 @@
     "public": "03e4442497f2a14bb7983295168b7ed13ced4716dd44eccbf3d890011ae84affba",
     "token_lock": "2103e4442497f2a14bb7983295168b7ed13ced4716dd44eccbf3d890011ae84affbaac4c684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075"
   },
+  "net_key_tries": [
+    {
+      "try": 2,
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 2",
+      "public": "03e4442497f2a14bb7983295168b7ed13ced4716dd44eccbf3d890011ae84affba"
+    },
+    {
+      "try": 3,
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 3",
+      "public": "025a9a0ed680fee7f69870361e1aa79ce01aea29164f606cfde6258866a330e9c7"
+    },
+    {
+      "try": 4,
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 4",
+      "public": "03de3d67b8c93a55e8178497bb12bcae578d85fa9780f2c196fdc58d56443136f6"
+    }
+  ],
+  "net_key_refused": [
+    {
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 1",
+      "version": 5,
+      "refused_as": "net"
+    },
+    {
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 5",
+      "version": 5,
+      "refused_as": "net"
+    },
+    {
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 02",
+      "version": 5,
+      "refused_as": "net"
+    },
+    {
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 5 2",
+      "version": 4,
+      "refused_as": "net"
+    },
+    {
+      "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net 6 2",
+      "version": 5,
+      "refused_as": "net"
+    }
+  ],
+  "credit_cases": [
+    {
+      "net_sat": 2500,
+      "credit_told": 0,
+      "output0_sat": 2500,
+      "reserved_sat": 0,
+      "used_sat": 0,
+      "credit_left": 0
+    },
+    {
+      "net_sat": 100,
+      "credit_told": 30,
+      "output0_sat": 70,
+      "reserved_sat": 30,
+      "used_sat": 30,
+      "credit_left": 0
+    },
+    {
+      "net_sat": 100,
+      "credit_told": 150,
+      "output0_sat": 1,
+      "reserved_sat": 99,
+      "used_sat": 99,
+      "credit_left": 51
+    },
+    {
+      "net_sat": 100,
+      "credit_told": 100,
+      "output0_sat": 1,
+      "reserved_sat": 99,
+      "used_sat": 99,
+      "credit_left": 1
+    },
+    {
+      "net_sat": 1,
+      "credit_told": 50,
+      "output0_sat": 1,
+      "reserved_sat": 0,
+      "used_sat": 0,
+      "credit_left": 50
+    }
+  ],
+  "step6_refused": [
+    {
+      "net_sat": 100,
+      "reserved_sat": 30,
+      "output0_sat": 69,
+      "refused_as": "underpaid"
+    },
+    {
+      "net_sat": 100,
+      "reserved_sat": 0,
+      "output0_sat": 99,
+      "refused_as": "underpaid"
+    },
+    {
+      "net_sat": 100,
+      "reserved_sat": 99,
+      "output0_sat": 0,
+      "refused_as": "underpaid"
+    }
+  ],
+  "net_ack_credit": {
+    "note": "b acknowledges a's try 2 of period 5, mined after try 1 paid it, as credit",
+    "signed": "{\"body\":{\"credit_sat\":2500,\"period\":5,\"txid\":\"7c8e716527a83840262b0105aeb6c9dbc45d00d4fdd629cbe8437e58f08d4e57\"},\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"lane_seq\":20,\"nonce\":\"9628699a8ec848748f9289e6f2f47599\",\"sender\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"sig\":\"3044022012c9e38c56db7d37eb121cc790ce5f6a6756e1b64577d17d25ad9be6249d2e1e022002fc723d65432bff77d6e503602e9af6552af83c0c844574dbd373fc9bfeb856\",\"ts\":\"2027-01-01T01:00:00Z\",\"type\":\"NET_ACK\",\"v\":1}"
+  },
+  "net_credit_owed": {
+    "note": "after the final period 6, b states what it owes a",
+    "signed": "{\"body\":{\"credit_sat\":2500,\"final_period\":6,\"returned_sat\":0,\"used_sat\":0},\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"lane_seq\":21,\"nonce\":\"e22cbf3ac120fe35a07076fb7fd5eb73\",\"sender\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"sig\":\"30440220083a09ef68d196cc647ec14ede7b36a13d5dcfe4c596d0aacfbe6e0afc945603022032dbb3e676c4687a997ac346346744ebd1b8da6667958243e2ba369f37ec73f9\",\"ts\":\"2027-01-01T01:00:00Z\",\"type\":\"NET_CREDIT_OWED\",\"v\":1}"
+  },
+  "net_return_key": {
+    "key_id": "780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net-return 1",
+    "invoice": "2-metered channel-780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba net-return 1",
+    "owner": "a (owed station)",
+    "counterparty": "b (owing station)",
+    "public": "02e998151cf89ea8c8b3648b56fdd150d7ad25a9a8cbeba9e7ee95585afce232fa",
+    "lock": "76a914867a929d6e9ef8c317ca67d714a4b1c1d19cdf6088ac"
+  },
+  "write_off": {
+    "note": "period 6 is the final period; the position rose 40 since period 5, below the minimum of 100, so both write it off: payer none, net_sat 0, nothing paid",
+    "minimum_settlement_sat": 100,
+    "change_sat": 40,
+    "document": "{\"a\":\"02c641f54e6fd292e1654b864a81b4d330e1a1e8e872732932e64a233f32bd2b9a\",\"a_to_b\":{\"channel_id\":\"780ab72a7875db73e5606e9b002d2bc24a6fb54c64dc6dab97b78b47b1ccd6ba\",\"owed_sat\":9040,\"summary_hash\":\"077296bcd01ae70e355603b39cd6858c41594faaa956348819cd3ba32b4e4bc4\",\"usage_root\":\"9dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b\"},\"b\":\"03e5f788984168636f1bd2cca23bdb58c24e055519501a74dd4c0d95b493a2ad9f\",\"b_to_a\":{\"channel_id\":\"50151def705a38bc03dd101b23c8ab451f14a5d7387a25acf27f9dbdda237745\",\"owed_sat\":2500,\"summary_hash\":\"a146e3ccb19d46161983ad4b19836093a49225a4cfe712203022e24a2f5efaf4\",\"usage_root\":\"7f6b058f0e8a2a6026f0b8b97377ebbadfb3e51c77851b5b40ea0d959e9a17b8\"},\"net_sat\":0,\"payer\":\"none\",\"period\":6,\"schema\":\"channel-net-v1\"}",
+    "hash": "0d2616729aed1160041665e4f2ea81726b58bbf999c1c9161a4a3585a8759039"
+  },
   "payload": "4d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd0",
   "token_lock": "210282b8c722f89676398dc97d387129b26ae09b182493f4fa22e8acdfcb914d90ddac4c684d4348031d77441164b41d3ef34c71524da3aabc9cba52e18be8a08dc7b71e0f9c87eeb0000000059dd99abffb5d59a92e73b7d75795d9d204e16f8267003181af1e3299321a8b1b226b0b9f84724816cd5530497be94bcf9dc1e6df9561f68d91bf71b1ba785bd075",
   "transaction": {

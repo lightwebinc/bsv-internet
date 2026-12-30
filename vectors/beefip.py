@@ -742,6 +742,35 @@ def token_lock(key, payload):
     return b"\x21" + key + b"\xac" + b"\x4c\x68" + payload + b"\x75"
 
 
+NET_TRIES = 4
+
+
+def net_try(key_id, channel_id, period, version=5):
+    """Section 5: the try a net key id names (1 for `net <n>`), or refused."""
+    base = "%s net %d" % (channel_id, period)
+    if key_id == base:
+        return 1
+    if version == 5 and key_id.startswith(base + " "):
+        c = key_id[len(base) + 1:]
+        if c.isdigit() and c[0] != "0" and 2 <= int(c) <= NET_TRIES:
+            return int(c)
+    raise Refused("net", "not a key of this period's tries")
+
+
+def net_output0(net_sat, credit):
+    """Section 5, version 5: what every try of a period pays in output 0, and
+    the credit reserved for it, from the credit the net payer was told of."""
+    reserved = min(credit, net_sat - 1) if net_sat > 0 else 0
+    return net_sat - reserved, reserved
+
+
+def net_step6(paid, net_sat, reserved):
+    """Section 5, step 6, as the net payee checks it against its own credit."""
+    if paid < max(net_sat - reserved, 1):
+        raise Refused("underpaid", "output 0 below net_sat less the credit reserved")
+    return max(net_sat - paid, 0)       # the credit used
+
+
 def read_token_lock(s):
     if len(s) != 142 or s[0] != 0x21 or s[34] != 0xAC or s[35:37] != b"\x4c\x68" or s[141] != 0x75:
         raise Refused("token", "not the 142-byte commitment token")
@@ -1088,6 +1117,8 @@ def _meter_page(b):
             raise Refused("summary", "page or pages out of range")
         if m["page"] < m["pages"] and len(m["leaves"]) != PAGE_LEAVES:
             raise Refused("summary", "a page before the last that is not full")
+        if m["page"] == m["pages"] and not m["leaves"]:
+            raise Refused("summary", "an empty last page: pages is not the least")
         if m["page"] > 1 and "off_channel" in m:
             raise Refused("summary", "off_channel after page 1")
     off = m.get("off_channel")
@@ -1107,6 +1138,8 @@ def _meter_page(b):
                 raise Refused("summary", "off_channel is not sorted and unique")
             last = k
     _directions(m["directions"], {"leaf_count", "leaf_root", "units_cumulative", "units_delta"}, PERIOD_LEAVES)
+    if sum(v["leaf_count"] for v in m["directions"].values()) > PERIOD_LEAVES:
+        raise Refused("summary", "leaf_count over all directions above 65,536")
     return m
 
 
@@ -1119,20 +1152,35 @@ def read_meter_summary(b, contract=None):
         return m
     if "pages" in m:
         raise Refused("summary", "one page of several")
+    if contract.get("version") != 5 and sum(v["leaf_count"] for v in m["directions"].values()) > PAGE_LEAVES:
+        raise Refused("summary", "leaf_count above 1,024 under a version 3 or 4 contract")
     return _meter_whole(m, contract)
 
 
 def read_meter_pages(pages, contract):
     """Section 3.9: every page of one party's summary of a period, joined in
     page order and read as one METER_SUMMARY."""
-    ms = [_meter_page(b) for b in pages]
-    if not ms or any("pages" not in m for m in ms):
+    if contract.get("version") != 5:
+        raise Refused("summary", "pages under a version 3 or 4 contract")
+    held, first = {}, None
+    for b in pages:                      # in the order they arrived
+        m = _meter_page(b)
+        if "pages" not in m:
+            raise Refused("summary", "an unpaged summary and pages for one period")
+        if m["page"] in held:
+            if held[m["page"]][0] != b:
+                raise Refused("summary", "a page that differs from the copy held")
+            continue                     # the same body again: ignored
+        held[m["page"]] = (b, m)
+        first = first or m
+    if first is None:
         raise Refused("summary", "not a paged summary")
     shared = ("channel_id", "leaf_schema", "seq", "period_start", "period_end", "pages", "directions")
-    if any(tuple(m[k] for k in shared) != tuple(ms[0][k] for k in shared) for m in ms):
+    ms = [held[k][1] for k in sorted(held)]
+    if any(tuple(m[k] for k in shared) != tuple(first[k] for k in shared) for m in ms):
         raise Refused("summary", "pages that differ in a shared member")
-    if [m["page"] for m in ms] != list(range(1, ms[0]["pages"] + 1)):
-        raise Refused("summary", "not every page, in order")
+    if sorted(held) != list(range(1, first["pages"] + 1)):
+        raise Refused("summary", "not every page")
     whole = dict(ms[0])
     del whole["page"], whole["pages"]
     whole["leaves"] = [l for m in ms for l in m["leaves"]]
@@ -2248,3 +2296,31 @@ def read_frames(stream, kinds=(1, 2, 3)):
             skipped += 1
         at += 4 + n
     return out, skipped, stream[at:]
+
+
+def page_vector_leaf(i, publisher, topic, policy, start, end, less=0):
+    """The i-th gateway-v1 leaf of the page vectors (d-usage-pages.json): a
+    /64 of 2001:db8::/32 per leaf, so any count up to 2^16 x 0xff is unique."""
+    return {"schema": "gateway-v1", "publisher": publisher, "topic": topic,
+            "dst_class": str(ipaddress.ip_network("2001:db8:%x:%x::/64" % (0xb + (i >> 16), i & 0xFFFF))),
+            "policy": policy, "period_start": start, "period_end": end, "batches": 1, "batches_cumulative": 2,
+            "bytes": 100 + i % 1000 - less, "bytes_cumulative": 300 + i % 1000 - less, "packets": 1, "packets_cumulative": 3}
+
+
+def meter_pages(leaves, head, pages=None):
+    """Section 3.9: one party's period as METER_SUMMARY pages, leaves in tree
+    order already. head carries the members every page shares but
+    directions; pages may be forced to break the least-number rule."""
+    n = len(leaves)
+    order, root = usage_tree([canon(l) for l in leaves], head["leaf_schema"])
+    ls = [uncanon(b) for b in order]
+    eg = {"leaf_count": n, "leaf_root": root.hex(), "units_delta": sum(leaf_primary(l)[0] for l in ls),
+          "units_cumulative": sum(leaf_primary(l)[1] for l in ls)}
+    k = pages or max(1, -(-n // PAGE_LEAVES))
+    out = []
+    for p in range(1, k + 1):
+        m = dict(head, directions={"egress": eg}, leaves=ls[(p - 1) * PAGE_LEAVES:p * PAGE_LEAVES])
+        if k > 1:
+            m.update(page=p, pages=k)
+        out.append(canon(m))
+    return out, root, ls

@@ -382,6 +382,46 @@ def channel_files():
     inv2 = B.channel_invoice(key_id2)
     net_key2 = B.child_pub(b, a_priv, inv2)
     assert net_key2 == B.pub_of(B.child_priv(b_priv, a, inv2)) and net_key2 != net_key
+    tries = []
+    for c in (2, 3, 4):
+        kid = "%s net %d %d" % (cid_ab, period, c)
+        assert B.net_try(kid, cid_ab, period) == c
+        tries.append({"try": c, "key_id": kid, "public": H(B.child_pub(b, a_priv, B.channel_invoice(kid)))})
+    try_refused = []
+    for kid, ver in (("%s net %d 1" % (cid_ab, period), 5), ("%s net %d 5" % (cid_ab, period), 5),
+                     ("%s net %d 02" % (cid_ab, period), 5), ("%s net %d 2" % (cid_ab, period), 4),
+                     ("%s net %d 2" % (cid_ab, period + 1), 5)):
+        try:
+            B.net_try(kid, cid_ab, period, ver)
+            raise SystemExit("not refused: " + kid)
+        except B.Refused as e:
+            try_refused.append({"key_id": kid, "version": ver, "refused_as": e.args[0]})
+
+    # credit: what output 0 pays, the credit reserved and used, step 6
+    credit_cases = []
+    for nsat, credit in ((2500, 0), (100, 30), (100, 150), (100, 100), (1, 50)):
+        pay, reserved = B.net_output0(nsat, credit)
+        used = B.net_step6(pay, nsat, reserved)
+        credit_cases.append({"net_sat": nsat, "credit_told": credit, "output0_sat": pay, "reserved_sat": reserved,
+                             "used_sat": used, "credit_left": credit - used})
+    step6_refused = []
+    for nsat, reserved, paid in ((100, 30, 69), (100, 0, 99), (100, 99, 0)):
+        try:
+            B.net_step6(paid, nsat, reserved)
+            raise SystemExit("not refused: step 6")
+        except B.Refused as e:
+            step6_refused.append({"net_sat": nsat, "reserved_sat": reserved, "output0_sat": paid, "refused_as": e.args[0]})
+
+    # the return of open credit: a (the net payer that over-paid) is owed
+    ret_id = "%s net-return 1" % cid_ab
+    ret_inv = B.channel_invoice(ret_id)
+    ret_key = B.child_pub(a, b_priv, ret_inv)                 # as b, the owing station, computes it
+    assert ret_key == B.pub_of(B.child_priv(a_priv, b, ret_inv))   # a's own
+
+    # the final period written off: a change of 40 below the minimum of 100
+    wo_half_ab = dict(half_ab, owed_sat=owed_ab + 40)
+    wo_doc = B.canon({"schema": "channel-net-v1", "period": period + 1, "a": H(a), "b": H(b), "a_to_b": wo_half_ab,
+                      "b_to_a": half_ba, "payer": "none", "net_sat": 0})
 
     coin_priv = key("a's coin for period 5")
     coin_pub = B.pub_of(coin_priv)
@@ -404,6 +444,16 @@ def channel_files():
     sig = B.sign_digest(lane_priv, B.domain_hash("channel-lane-v1", unsigned))
     signed = B.canon(dict(env, sig=H(sig)))
 
+    def signed_env(body, kind, seq):
+        e = {"body": body, "channel_id": cid_ab, "lane_seq": seq, "nonce": H(fixed("nonce %d" % seq, 16)),
+             "sender": H(b), "ts": "2027-01-01T01:00:00Z", "type": kind, "v": 1}
+        u = B.canon(e)
+        return B.canon(dict(e, sig=H(B.sign_digest(lane_priv, B.domain_hash("channel-lane-v1", u)))))
+    credit_txid = H(fixed("a later try 2 of period 5", 32))
+    ack_credit = signed_env({"credit_sat": net, "period": period, "txid": credit_txid}, "NET_ACK", 20)
+    owed_stmt = signed_env({"credit_sat": net, "final_period": period + 1, "returned_sat": 0, "used_sat": 0},
+                           "NET_CREDIT_OWED", 21)
+
     write("d-net-settlement.json", {
         "document": "Payment Channel for Metered Service, sections 3.3, 3.4, 3.10, 3.11 and 5",
         "keys": {"a": {"private": "%064x" % a_priv, "public": H(a)}, "b": {"private": "%064x" % b_priv, "public": H(b)},
@@ -417,6 +467,20 @@ def channel_files():
                     "public": H(net_key), "private": "%064x" % B.child_priv(b_priv, a, inv)},
         "net_key_repay": {"key_id": key_id2, "invoice": inv2.decode(), "try": 2, "public": H(net_key2),
                           "token_lock": H(B.token_lock(net_key2, payload))},
+        "net_key_tries": tries,
+        "net_key_refused": try_refused,
+        "credit_cases": credit_cases,
+        "step6_refused": step6_refused,
+        "net_ack_credit": {"note": "b acknowledges a's try 2 of period 5, mined after try 1 paid it, as credit",
+                           "signed": ack_credit.decode()},
+        "net_credit_owed": {"note": "after the final period 6, b states what it owes a", "signed": owed_stmt.decode()},
+        "net_return_key": {"key_id": ret_id, "invoice": ret_inv.decode(), "owner": "a (owed station)",
+                           "counterparty": "b (owing station)", "public": H(ret_key),
+                           "lock": H(B.p2pkh(ret_key))},
+        "write_off": {"note": "period 6 is the final period; the position rose 40 since period 5, below the minimum "
+                              "of 100, so both write it off: payer none, net_sat 0, nothing paid",
+                      "minimum_settlement_sat": 100, "change_sat": 40, "document": wo_doc.decode(),
+                      "hash": H(B.sha256(wo_doc))},
         "payload": H(payload),
         "token_lock": H(lock),
         "transaction": {"spends": {"txid": H(prev_txid[::-1]), "vout": prev_vout, "satoshis": prev_sat, "lock": H(prev_lock)},
@@ -658,71 +722,136 @@ def usage_files():
     pages_file(contract, c_raw, payer, payee, cid, policy, start, end)
 
 
-def pages_file(contract, c_raw, payer, payee, cid, policy, start, end):
-    """D 3.9: one party's summary of a period of 1,025 leaves, in two pages."""
-    import ipaddress
+def pages_file(contract4, c4_raw, payer, payee, cid, policy, start, end):
+    """D 3.9: summaries in pages under a version 5 contract."""
+    contract = json.loads(json.dumps(contract4))
+    contract["version"] = 5
+    contract["terms"] = []
+    contract["settlement"].update(safety_blocks=1, min_refund_blocks=4, reanchor_cap_bp=1000)
+    contract["enforcement"].update(refusal_budget=3, freshness_sec=300, dispute_after_flags=3, header_stale_sec=10800)
+    c_raw = B.canon(contract)
+    B.read_contract(c_raw)
+    head = {"channel_id": cid, "leaf_schema": "gateway-v1", "seq": 2, "period_start": start, "period_end": end}
 
-    def gw(i):
-        net = ipaddress.ip_network("2001:db8:b:%x::/64" % i)
-        return {"schema": "gateway-v1", "publisher": H(payer), "topic": NETWORK_NAME, "dst_class": str(net),
-                "policy": policy, "period_start": start, "period_end": end, "batches": 1, "batches_cumulative": 2,
-                "bytes": 100 + i, "bytes_cumulative": 300 + i, "packets": 1, "packets_cumulative": 3}
+    def leaves(n, less_first=0):
+        return [B.page_vector_leaf(i, H(payer), NETWORK_NAME, policy, start, end, less_first if i == 0 else 0)
+                for i in range(n)]
+
     n = B.PAGE_LEAVES + 1
-    order, root = B.usage_tree([B.canon(gw(i)) for i in range(n)], "gateway-v1")
-    leaves = [B.uncanon(b) for b in order]
-    egress = {"leaf_count": n, "leaf_root": H(root), "units_delta": sum(B.leaf_primary(l)[0] for l in leaves),
-              "units_cumulative": sum(B.leaf_primary(l)[1] for l in leaves)}
-
-    def page(k, ls, **over):
-        m = {"channel_id": cid, "leaf_schema": "gateway-v1", "seq": 2, "period_start": start, "period_end": end,
-             "page": k, "pages": 2, "leaves": ls, "directions": {"egress": egress}}
-        m.update(over)
-        return B.canon({x: v for x, v in m.items() if v is not None})
-    p1, p2 = page(1, leaves[:B.PAGE_LEAVES]), page(2, leaves[B.PAGE_LEAVES:])
+    (p1, p2), root, ls = B.meter_pages(leaves(n), head)
     assert max(len(p1), len(p2)) <= (1 << 20) - (16 << 10)
     joined = B.read_meter_pages([p1, p2], contract)
-    assert joined["leaves"] == leaves
+    assert joined["leaves"] == ls
     usage = B.usage_root({"egress": root})
-    hashes = [B.sha256(b) for b in order]
-    proof = B.canon({"count": n, "direction": "egress", "index": n - 1, "leaf": leaves[-1], "others": {},
+    hashes = [B.sha256(B.canon(l)) for l in ls]
+    proof = B.canon({"count": n, "direction": "egress", "index": n - 1, "leaf": ls[-1], "others": {},
                      "path": [H(x) for x in B.audit_path(hashes, n - 1)]})
     B.read_usage_proof(proof, usage, "gateway-v1")
-    one = [leaves[-1]]
-    cases = [
-        ("the last page missing", [1]),
+
+    # the payee counted 10 bytes less on the first leaf; both reconcile the paged period
+    (q1, q2), q_root, q_ls = B.meter_pages(leaves(n, 10), head)
+    B.read_meter_pages([q1, q2], contract)
+    by_key = {B.leaf_key(l): l for l in q_ls}
+    rec = [B.canon(B.settle_leaf(l, by_key[B.leaf_key(l)], {}, (start, end))) for l in ls]
+    r_order, r_root = B.usage_tree(rec, "gateway-v1")
+    r_ls = [B.uncanon(b) for b in r_order]
+    dims = {}
+    for l in r_ls:
+        for k, v in B.leaf_dims(l).items():
+            dims[k] = dims.get(k, 0) + v
+    ref = contract["pricing"]["rate_schedule_ref"]
+    s_raw = B.canon(dict(head, rate_schedule_ref=ref, segment_base={"sat": 0, "units": {}},
+                         directions={"egress": {"dims": dims, "leaf_count": n, "leaf_root": H(r_root),
+                                                "units_delta": sum(B.leaf_primary(l)[0] for l in r_ls),
+                                                "units_cumulative": sum(B.leaf_primary(l)[1] for l in r_ls)}}))
+    s = B.read_summary(s_raw)
+
+    # the edges: 1,024 leaves unpaged; 65,536 in 64 pages; 65,537 refused
+    one, one_root, _ = B.meter_pages(leaves(B.PAGE_LEAVES), head)
+    assert len(one) == 1 and b'"page"' not in one[0]
+    B.read_meter_summary(one[0], contract)
+    big, big_root, _ = B.meter_pages(leaves(B.PERIOD_LEAVES), head)
+    assert len(big) == 64
+    B.read_meter_pages(big, contract)
+    # 65,537 leaves take 65 pages: the 64 above relabeled, and one more
+    extra = B.page_vector_leaf(B.PERIOD_LEAVES, H(payer), NETWORK_NAME, policy, start, end)
+    over = [B.canon(dict(B.uncanon(x), pages=65)) for x in big] + \
+        [B.canon(dict(B.uncanon(big[0]), page=65, pages=65, leaves=[extra]))]
+    try:
+        B.read_meter_pages(over, contract)
+        raise SystemExit("not refused: 65,537 leaves")
+    except B.Refused as e:
+        over_refused = e.args[0]
+
+    def page(k, ls_, **o):
+        m = dict(head, page=k, pages=2, leaves=ls_, directions=B.uncanon(p1)["directions"])
+        m.update(o)
+        return B.canon({x: v for x, v in m.items() if v is not None})
+    last = [ls[-1]]
+    eg = B.uncanon(p1)["directions"]["egress"]
+    two = leaves(2 * B.PAGE_LEAVES)
+    t3, _, _ = B.meter_pages(two, head, pages=3)
+    p1_other = page(1, ls[:B.PAGE_LEAVES][:-1] + [dict(ls[B.PAGE_LEAVES - 1], packets=2, packets_cumulative=4)])
+    accepted = [
         ("pages out of order", [2, 1]),
-        ("page 1 twice", [1, 1]),
-        ("page 2 with other totals", [1, page(2, one, directions={"egress": dict(egress, units_delta=egress["units_delta"] - 1)})]),
-        ("page 2 of another period", [1, page(2, one, seq=3)]),
-        ("page 2 with off_channel", [1, page(2, one, off_channel=[{"period": 2, "subject": H(payer)}])]),
-        ("page 1 of 2 that is not full", [page(1, one), 2]),
-        ("pages 1", [page(1, one, pages=1)]),
-        ("page 3 of 2", [1, 2, page(3, one)]),
-        ("pages 65", [page(1, one, pages=65)]),
-        ("page without pages", [page(1, one, pages=None)]),
-        ("page 2 with no leaves: the period fits one", [1, page(2, [])]),
+        ("an identical repeat of page 1", [1, 1, 2]),
+        ("an identical repeat after the set", [1, 2, 2]),
+    ]
+    for name, parts in accepted:
+        got = B.read_meter_pages([p1 if x == 1 else p2 for x in parts], contract)
+        assert got["leaves"] == ls, name
+    cases = [
+        ("the last page missing", [1], contract),
+        ("page 1 twice, page 2 missing", [1, 1], contract),
+        ("a copy of page 1 that differs from the copy held", [1, p1_other, 2], contract),
+        ("page 2 with other totals", [1, page(2, last, directions={"egress": dict(eg, units_delta=eg["units_delta"] - 1)})], contract),
+        ("page 2 of another period", [1, page(2, last, seq=3)], contract),
+        ("page 2 with off_channel", [1, page(2, last, off_channel=[{"period": 2, "subject": H(payer)}])], contract),
+        ("page 1 of 2 that is not full", [page(1, last), 2], contract),
+        ("pages 1", [page(1, last, pages=1)], contract),
+        ("page 3 of 2", [1, 2, page(3, last)], contract),
+        ("pages 65", [page(1, last, pages=65)], contract),
+        ("page without pages", [page(1, last, pages=None)], contract),
+        ("page 2 with no leaves: the period fits one", [1, page(2, [])], contract),
+        ("2,048 leaves in 3 pages, the last empty: pages is not the least", list(t3), contract),
+        ("an unpaged summary and pages for one period", [one[0], 1, 2], contract),
+        ("leaf_count 65,537", [page(1, ls[:B.PAGE_LEAVES], directions={"egress": dict(eg, leaf_count=65537)})], contract),
+        ("pages under a version 4 contract", [1, 2], contract4),
     ]
     refused = []
-    for name, parts in cases:
+    for name, parts, c in cases:
         docs = [p1 if x == 1 else p2 if x == 2 else x for x in parts]
         try:
-            B.read_meter_pages(docs, contract)
+            B.read_meter_pages(docs, c)
         except B.Refused as e:
             refused.append({"name": name, "pages": [x if isinstance(x, int) else x.decode() for x in parts],
-                            "refused_as": e.args[0]})
+                            "version": c["version"], "refused_as": e.args[0]})
             continue
         raise SystemExit("not refused: " + name)
     write("d-usage-pages.json", {
-        "document": "Payment Channel for Metered Service, section 3.9: a summary in pages",
+        "document": "Payment Channel for Metered Service, section 3.9: summaries in pages (version 5)",
         "contract": {"document": c_raw.decode(), "hash": H(B.sha256(c_raw))},
+        "contract_v4": {"document": c4_raw.decode(), "hash": H(B.sha256(c4_raw))},
         "period": {"n": 2, "start": start, "end": end},
         "note": "the payer's own summary of period 2, 1,025 gateway-v1 leaves: page 1 holds the first 1,024 in tree "
                 "order, page 2 the last; both carry the totals, count and root of all 1,025",
         "pages": [p1.decode(), p2.decode()],
         "tree": {"direction": "egress", "leaf_count": n, "root": H(root), "usage_root": H(usage)},
         "proof_of_the_last_leaf": proof.decode(),
+        "payee_pages": [q1.decode(), q2.decode()],
+        "reconciled": {"note": "the payee counted 10 bytes less on one key; each unit settles at the lower cumulative",
+                       "root": H(r_root), "summary": s_raw.decode(), "hash": H(s["hash"]),
+                       "usage_root": H(s["usage_root"]),
+                       "payload": H(B.mch_payload(B.sha256(c_raw), 2, s["usage_root"], s["hash"]))},
+        "edges": {"note": "leaf i is page_vector_leaf(i) of the reference reader: dst_class 2001:db8:(b + i / 65536):(i mod 65536)::/64, "
+                          "bytes 100 + i mod 1000, bytes_cumulative 300 + i mod 1000, batches 1 of 2, packets 1 of 3",
+                  "unpaged_1024": {"leaf_count": B.PAGE_LEAVES, "root": H(one_root), "document_sha256": H(B.sha256(one[0]))},
+                  "pages_64": {"leaf_count": B.PERIOD_LEAVES, "pages": 64, "root": H(big_root),
+                               "largest_page_bytes": max(len(x) for x in big)},
+                  "refused_65537": {"leaf_count": B.PERIOD_LEAVES + 1, "pages": len(over), "refused_as": over_refused}},
+        "accepted": [{"name": nm, "pages": parts} for nm, parts in accepted],
         "refused": refused,
-        "refused_note": "a number in pages stands for that page of pages above",
+        "refused_note": "a number in pages stands for that page of pages above; version names the contract read under",
     })
 
 

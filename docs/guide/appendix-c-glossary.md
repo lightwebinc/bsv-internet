@@ -183,7 +183,7 @@ A few are kept here in one line because this guide leans on them.
 | Term | Meaning | Defined in |
 |---|---|---|
 | **Net period document** | the canonical JSON document, schema `channel-net-v1`, that a net settlement commits to | 7 |
-| **Net settlement** | one transaction per period that pays the change in the position between two stations, with no deposit | 7 |
+| **Net settlement** | one payment per period that pays the change in the position between two stations, with no deposit | 7 |
 | **Network access list** | a stateless cloud filter: each direction needs its own rule | 11 |
 | **Network record** | the owner's record of what every gateway of a network agrees on | 8 |
 

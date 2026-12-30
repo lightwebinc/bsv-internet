@@ -100,6 +100,38 @@ def own():
     note("D net key", rp["key_id"] == d["net_key"]["key_id"] + " 2" and inv2 != inv and
          B.child_pub(X(n["b"]), a_priv, inv2).hex() == rp["public"] == B.pub_of(B.child_priv(b_priv, X(n["a"]), inv2)).hex() and
          B.read_token_lock(X(rp["token_lock"]))["key"].hex() == rp["public"], "re-pay key")
+    cid = d["contracts"]["a_to_b"]["channel_id"]
+    for t in d["net_key_tries"]:
+        inv_t = B.channel_invoice(t["key_id"])
+        note("D net key", B.net_try(t["key_id"], cid, n["period"]) == t["try"] and
+             B.child_pub(X(n["b"]), a_priv, inv_t).hex() == t["public"] == B.pub_of(B.child_priv(b_priv, X(n["a"]), inv_t)).hex(),
+             "try %d" % t["try"])
+    for t in d["net_key_refused"]:
+        note("D net key refused", refuses(B.net_try, t["key_id"], cid, n["period"], t["version"]) == t["refused_as"], t["key_id"][65:])
+    for c in d["credit_cases"]:
+        pay, reserved = B.net_output0(c["net_sat"], c["credit_told"])
+        used = B.net_step6(c["output0_sat"], c["net_sat"], c["reserved_sat"])
+        note("D net credit", (pay, reserved, used, c["credit_told"] - used) ==
+             (c["output0_sat"], c["reserved_sat"], c["used_sat"], c["credit_left"]) and pay >= 1,
+             "net %d credit %d" % (c["net_sat"], c["credit_told"]))
+    for c in d["step6_refused"]:
+        note("D net credit refused", refuses(B.net_step6, c["output0_sat"], c["net_sat"], c["reserved_sat"]) == c["refused_as"])
+    lane_b = B.child_pub(X(n["b"]), B.ANYONE, B.channel_invoice(cid + " lane"))
+    for k, kind in (("net_ack_credit", "NET_ACK"), ("net_credit_owed", "NET_CREDIT_OWED")):
+        e = B.uncanon(d[k]["signed"].encode())
+        sg = X(e.pop("sig"))
+        note("D net credit", e["type"] == kind and
+             refuses(B.verify_digest, lane_b, B.domain_hash("channel-lane-v1", B.canon(e)), sg) is None, kind)
+    rk = d["net_return_key"]
+    inv_r = B.channel_invoice(rk["key_id"])
+    note("D net return key", rk["key_id"] == cid + " net-return 1" and
+         B.child_pub(X(n["a"]), b_priv, inv_r).hex() == rk["public"] == B.pub_of(B.child_priv(a_priv, X(n["b"]), inv_r)).hex() and
+         B.p2pkh(X(rk["public"])).hex() == rk["lock"])
+    wo = d["write_off"]
+    w = B.uncanon(wo["document"].encode())
+    note("D net write-off", B.sha256(wo["document"].encode()).hex() == wo["hash"] and w["payer"] == "none" and
+         w["net_sat"] == 0 and 0 < wo["change_sat"] < wo["minimum_settlement_sat"] and
+         w["a_to_b"]["owed_sat"] - w["b_to_a"]["owed_sat"] - (n["a_to_b"]["owed_sat"] - n["b_to_a"]["owed_sat"]) == wo["change_sat"])
     tx = B.read_tx(X(d["transaction"]["bytes"]))
     tok = B.read_token_lock(tx["outs"][0][1])
     note("D net transaction", tok["key"].hex() == d["net_key"]["public"] and tok["seq"] == n["period"] and
@@ -405,9 +437,39 @@ def own_usage():
     note("D pages", refuses(B.read_meter_summary, pages[1], contract) is not None, "a page read alone")
     note("D pages", refuses(B.read_usage_proof, d["proof_of_the_last_leaf"].encode(), X(t["usage_root"]), "gateway-v1") is None,
          "proof of the last leaf")
+    c4 = B.read_contract(d["contract_v4"]["document"].encode())
+    for c in d["accepted"]:
+        note("D pages", B.read_meter_pages([pages[x - 1] for x in c["pages"]], contract)["leaves"] == m["leaves"], c["name"])
     for c in d["refused"]:
         docs = [pages[x - 1] if isinstance(x, int) else x.encode() for x in c["pages"]]
-        note("D pages refused", refuses(B.read_meter_pages, docs, contract) == c["refused_as"], c["name"])
+        note("D pages refused", refuses(B.read_meter_pages, docs, contract if c["version"] == 5 else c4) == c["refused_as"], c["name"])
+    # the paged period reconciled: the payee's pages, the reconciled tree, summary and payload
+    q = B.read_meter_pages([p.encode() for p in d["payee_pages"]], contract)
+    by_key = {B.leaf_key(l): l for l in q["leaves"]}
+    p0 = d["period"]
+    rec = [B.canon(B.settle_leaf(l, by_key[B.leaf_key(l)], {}, (p0["start"], p0["end"]))) for l in m["leaves"]]
+    _, r_root = B.usage_tree(rec, "gateway-v1")
+    rc = d["reconciled"]
+    s = B.read_summary(rc["summary"].encode())
+    note("D pages reconciled", r_root.hex() == rc["root"] == B.uncanon(rc["summary"].encode())["directions"]["egress"]["leaf_root"] and
+         s["hash"].hex() == rc["hash"] and s["usage_root"].hex() == rc["usage_root"] and
+         B.mch_payload(X(d["contract"]["hash"]), 2, s["usage_root"], s["hash"]).hex() == rc["payload"])
+    # the edges, built again from the leaf rule
+    ed = d["edges"]
+    head = {"channel_id": contract["channel_id"], "leaf_schema": "gateway-v1", "seq": 2,
+            "period_start": p0["start"], "period_end": p0["end"]}
+    pub, pol = m["leaves"][0]["publisher"], m["leaves"][0]["policy"]
+    lv = lambda k: [B.page_vector_leaf(i, pub, m["leaves"][0]["topic"], pol, p0["start"], p0["end"]) for i in range(k)]
+    one, one_root, _ = B.meter_pages(lv(B.PAGE_LEAVES), head)
+    note("D pages edges", len(one) == 1 and one_root.hex() == ed["unpaged_1024"]["root"] and
+         B.sha256(one[0]).hex() == ed["unpaged_1024"]["document_sha256"] and
+         refuses(B.read_meter_summary, one[0], contract) is None, "1,024 leaves unpaged")
+    big, big_root, _ = B.meter_pages(lv(B.PERIOD_LEAVES), head)
+    note("D pages edges", len(big) == 64 and big_root.hex() == ed["pages_64"]["root"] and
+         refuses(B.read_meter_pages, big, contract) is None, "65,536 leaves in 64 pages")
+    extra = B.page_vector_leaf(B.PERIOD_LEAVES, pub, m["leaves"][0]["topic"], pol, p0["start"], p0["end"])
+    over = [B.canon(dict(B.uncanon(x), pages=65)) for x in big] + [B.canon(dict(B.uncanon(big[0]), page=65, pages=65, leaves=[extra]))]
+    note("D pages edges", refuses(B.read_meter_pages, over, contract) == ed["refused_65537"]["refused_as"], "65,537 leaves refused")
 
 
 if __name__ == "__main__":
