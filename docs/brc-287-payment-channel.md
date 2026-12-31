@@ -740,8 +740,8 @@ the following hold. A period that meets them is past the floor.
 | Condition | Detail |
 |---|---|
 | The dispute window | the period's dispute window has passed |
-| Buried | the transaction that settled the period (its settlement, the close, or under `net-settle` the net transaction counted as its payment) is buried at `confirmation_depth` plus the party's reorg margin, at least 6 blocks. Depth is counted in blocks of the party's own headers, never by the clock: slow blocks only delay collection. A reorganization that removes the transaction resets the count. For a period with no payment of its own (`payer` `none`, a carried change or a write-off), the transaction is the first net transaction, close or settlement of the channel mined after the period's end; when there is none, it is the close, and when there is no close either, the condition holds at `expires_at` plus `dispute_window_sec` |
-| Nothing depends on it | no try of the period is unmined or late; for the net payee, every try of the period it has been told of, and every coin of a try named in a `NET_SETTLEMENT`, is spent and buried as above; no credit of the period is still to be granted, returned or stated (section 4.5 and section 5), credit written off as dust counting as closed; no open dispute or flag cites the period; no re-anchor, refund or credit return still refers to it |
+| Buried | the transaction that settled the period (its settlement, the close, or under `net-settle` the net transaction counted as its payment) is buried at `confirmation_depth` plus the party's reorg margin, at least 6 blocks. Depth is counted in blocks of the party's own headers, never by the clock: slow blocks only delay collection. A reorganization that removes the transaction resets the count. For a period with no payment of its own (`payer` `none`, a carried change or a write-off), the transaction is the first net transaction, close or settlement of the channel mined after the period's end; when none is mined, the condition holds at `expires_at` plus `dispute_window_sec` |
+| Nothing depends on it | no try of the period is unmined or late; for the net payee, every try of the period it has been told of, and every coin of a try named in a `NET_SETTLEMENT`, is spent and buried as above, or `expires_at` plus `dispute_window_sec` has passed; no credit of the period is still to be granted, returned or stated (section 4.5 and section 5), credit written off as dust counting as closed; no open dispute or flag cites the period; no re-anchor, refund or credit return still refers to it |
 
 A party that discards a period's evidence MUST keep, for that period: the
 hash of each half's reconciled usage summary; each half's cumulative rated
@@ -810,7 +810,7 @@ on a `NET_SETTLEMENT` it holds:
 | 3 | the transaction has at least one input and every input is final | `NET_REFUSED` |
 | 4 | it has one or two outputs, summing within the money supply | `NET_REFUSED` |
 | 5 | output 0's lock is, byte for byte, the token of one of the payee's own derived keys for the period (`net <n>`, or in version 5 `net <n> <c>` for c from 2 to 4) and of the payload the payee builds from its own net period document | `NET_REFUSED` |
-| 6 | output 0 pays at least `net_sat` less the open credit the net payee counts for the net payer, and at least 1 satoshi | `NET_REFUSED`, reason `underpaid` |
+| 6 | output 0 pays at least `net_sat` less the credit reserved for this period (the net payee's open credit for the net payer, not counting credit an earlier period's payment used), and at least 1 satoshi | `NET_REFUSED`, reason `underpaid` |
 
 What passes is acknowledged with `NET_ACK` naming that transaction. A payer
 ignores an acknowledgement that names another transaction.
@@ -845,7 +845,7 @@ numbered from 1.
 | The deadline | `settle_blocks` blocks of the net payer's own headers after its tip when the current try was first put out (accepted for broadcast). A try never put out starts no deadline. Passed with no try of the period mined, the net payer starts the next try. A try that a reorganization removes starts its deadline again from the tip at which it left the chain |
 | What a re-pay pays | the same net period document, payload and output 0 amount as the period's first try; only the coin and the key change. Output 0 pays the net payee's `net <n> <c>` key, c the try's number |
 | Tries | at most 4 a period. After the fourth the period stays pending, as a period with one try did, and the payer MAY still put out new versions on that coin. A try is a key: any transaction paying `net <n> <c>` with the period's payload is a version of try c |
-| Earlier tries | stay out. The net payer takes any try that mines. Once another try of the period is final, the net payer MUST spend each earlier try's coin in a transaction that does not pay `net <n> <c>`. A net payer that cannot do this MUST NOT use a coin of that form for a try |
+| Earlier tries | stay out. The net payer takes any try that mines. Once another try of the period is final, the net payer MUST spend each earlier try's coin in a transaction that does not pay `net <n> <c>`. A net payer MUST NOT fund a try from a coin it cannot later spend alone, without that try's signature |
 | Timeline | try 2 starts no earlier than `settle_blocks` blocks after try 1 was put out, about when the net payee's gate first throttles; re-pay shortens a throttle, it does not prevent one. Try k starts before the lapse at `settle_blocks` x (1 + `stale_windows`) blocks only when k is at most `stale_windows` + 1. A net payer MAY re-pay sooner than the deadline: credit covers a double payment |
 
 **Credit.** When more than one try of a period mines, the period is paid
@@ -876,7 +876,7 @@ returned separately: credit is never netted between the two stations.
 | What the owed station checks | the return by SPV to depth; exactly `return_sat` paid to that key; each txid taken once; the sum of returns not above the open credit it counts. The transaction on chain is what counts; the message only names it |
 | A statement that disagrees | the owed station keeps its own count, records the fault, and holds both the statement and its ledger as evidence |
 | Late credit | a try credited after a return adds to the open credit, and a further return pays it |
-| Deadline | the owing station MUST return open credit within `settle_blocks` x (1 + `stale_windows`) blocks of its own headers after the final period is final. Past that, the owed station records the credit as unpaid and a fault, as for an unpaid net period |
+| Deadline | the owing station MUST return open credit within `settle_blocks` x (1 + `stale_windows`) blocks of its own headers after the final period is final, or after the credit is granted, whichever is later. Past that, the owed station records the credit as unpaid and a fault, as for an unpaid net period |
 | Dust | open credit below 20 satoshis is stated once in `NET_CREDIT_OWED` and then written off by both stations, not sent. Written-off credit is closed for the floor of section 4.6 |
 | Records | both stations record the open credit, each statement and each return with the channel's evidence (section 4.6) |
 
