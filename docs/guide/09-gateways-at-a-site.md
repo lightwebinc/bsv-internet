@@ -120,8 +120,10 @@ forward, slow or drop. When the feed goes stale the gateway holds the
 last state for a set number of windows, then slows a funded subject;
 staleness alone never drops.
 
-bgateway and bflow are not published as source. Their defaults are not
-listed here; the behavior above is what the specifications fix.
+[bgateway](https://github.com/lightwebinc/bgateway) and
+[bflow](https://github.com/lightwebinc/bflow) are published as source.
+Their defaults are not listed here; the behavior above is what the
+specifications fix.
 
 > **Privacy and provenance.** On a link, a station in the middle sees
 > two gateway addresses, sizes and timing, and a signed record around a

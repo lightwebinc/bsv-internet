@@ -54,3 +54,5 @@ In [bsv-multicast](https://github.com/lightwebinc/bsv-multicast/tree/main/docs):
 |---|---|
 | [bcommon](https://github.com/lightwebinc/bcommon) | Internet Postage (packages `postage`, `door`, `carrier`, `mint`), certified addresses (package `bca`) and shared encodings |
 | [bvpc](https://github.com/lightwebinc/bvpc) | virtual network records, checks, lookup service and command line |
+| [bgateway](https://github.com/lightwebinc/bgateway) | BEEF over IP and IP over BEEF: the link, the topic, the site gateway and the transit station |
+| [bflow](https://github.com/lightwebinc/bflow) | the payment channel for metered service |

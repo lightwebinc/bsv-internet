@@ -80,6 +80,8 @@ Example addresses in every document use the documentation ranges
 The six specifications are proposed as BRC-283 to BRC-288 in a
 [pull request](https://github.com/bsv-blockchain/BRCs/pull/419) to the BRC repository. Nothing is frozen. Open
 implementations: [bcommon](https://github.com/lightwebinc/bcommon)
-(Internet Postage, certified addresses) and [bvpc](https://github.com/lightwebinc/bvpc)
-(virtual network records). No document yet has a second, independent
+(Internet Postage, certified addresses), [bvpc](https://github.com/lightwebinc/bvpc)
+(virtual network records), [bgateway](https://github.com/lightwebinc/bgateway)
+(BEEF over IP, IP over BEEF) and [bflow](https://github.com/lightwebinc/bflow)
+(the payment channel). No document yet has a second, independent
 implementation.
